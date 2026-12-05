@@ -548,8 +548,13 @@ function recarregarEstado(isLogin){
     entrarParticipante(st);
     if(!isLogin) toast('Sincronizado.');
   }).withFailureHandler(e=>{
-    setLoad(false); localStorage.removeItem('ai4b_v3_auth'); alert(e.message);
-    if(!isLogin) resetParaLogin();
+    setLoad(false);
+    if(isLogin){
+      localStorage.removeItem('ai4b_v3_auth');
+      alert(e.message);
+    } else {
+      toast('Oscilação momentânea na conexão. Seus dados na tela foram mantidos.');
+    }
   }).loginECarregarEstado(AUTH.email, AUTH.pin, AUTH.token);
 }
 
@@ -571,7 +576,9 @@ function entrarParticipante(st){
       if(!STATE) return; STATE.config=r.config; STATE.colegasMesa=r.colegasMesa; STATE.serverTime=r.serverTime;
       document.getElementById('syncText').textContent=`Atualizado às ${r.serverTime} · nova verificação a cada 20 segundos`;
       if(!CURRENT_TOOL) renderMateriaisGrid();
-    }).withFailureHandler(()=>resetParaLogin()).checarLiberacoes(AUTH.email, AUTH.pin, AUTH.token);
+    }).withFailureHandler(err => {
+      console.warn('Oscilação na sincronização (sessão mantida):', err);
+    }).checarLiberacoes(AUTH.email, AUTH.pin, AUTH.token);
   }, 20000);
 }
 
