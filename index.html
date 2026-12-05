@@ -672,25 +672,6 @@ function renderTool(id){
 }
 
 /* ==================== HELPERS DE CONTEXTO (MANHÃ -> TARDE) ==================== */
-function getIniciativasBaseB3(){
-  const saved = STATE.b3?.lab1?.iniciativas;
-  if(saved && saved.length) return [saved[0]||{}, saved[1]||{}, saved[2]||{}];
-  const n1 = STATE.matriz.avaliacoes[1]?.c1 || STATE.desafios[1]?.nome || '';
-  const n2 = STATE.matriz.avaliacoes[2]?.c1 || STATE.desafios[2]?.nome || '';
-  return [
-    { nome: n1, dono:'', alcada:'', impactos:[], gate:'' },
-    { nome: n2, dono:'', alcada:'', impactos:[], gate:'' },
-    { nome: '', dono:'', alcada:'', impactos:[], gate:'' }
-  ];
-}
-
-function getIniciativaPrincipalDefault(){
-  const b3Inics = (STATE.b3?.lab1?.iniciativas || []).filter(x => x.nome);
-  const prio = STATE.decisoes.posDebate?.prioAtual || STATE.decisoes.portfolio?.c1 || STATE.matriz.priorizacao?.d1 || '';
-  if(prio.startsWith('Caso Real 2') && b3Inics[1]) return { nome: b3Inics[1].nome, dono: b3Inics[1].dono || '' };
-  if(b3Inics[0]) return { nome: b3Inics[0].nome, dono: b3Inics[0].dono || '' };
-  return { nome: prio || STATE.desafios[1]?.nome || '', dono: '' };
-}
 
 function htmlResumoConsultaManha(){
   const c1 = STATE.desafios[1]?.nome || '—', c2 = STATE.desafios[2]?.nome || '—';
