@@ -6,6 +6,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+  .title-row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .ref-pill { display:inline-flex; align-items:center; gap:6px; font-family:var(--mono); font-size:0.72rem; font-weight:600; background:#F4F3F7; color:var(--plum); border:1px solid #DCD6E8; padding:3px 9px; border-radius:3px; }
+  .ref-strip { font-size:0.8rem; color:#3F3F46; background:#FAF9FC; border-left:3px solid var(--mint-solid); border-top:1px solid var(--line); border-right:1px solid var(--line); border-bottom:1px solid var(--line); padding:8px 12px; margin:6px 0 10px; line-height:1.45; }
+  .ref-strip b { color:var(--plum); }
   :root {
     --plum:#2D243C; --plum-dark:#221B2E; --mint:#6EE7B7; --mint-solid:#49B886;
     --bg:#F6F6F7; --surface:#FFFFFF; --ink:#18181B; --muted:#6B7280;
@@ -899,21 +903,68 @@ function salvarPosDebateUI(){
 }
 
 /* ==================== BLOCO 3 (TARDE) — GOVERNANÇA E ALÇADAS ==================== */
+function clipTxt(s, max){
+  const t = String(s||'').trim();
+  if(!t) return '';
+  return t.length > max ? t.slice(0, max - 1) + '…' : t;
+}
+function refPill(label, valTxt){
+  if(!valTxt) return '';
+  return `<span class="ref-pill">${esc(label)}: ${esc(clipTxt(valTxt, 55))}</span>`;
+}
+function refStrip(items){
+  const valid = items.filter(x => x && x[1]);
+  if(!valid.length) return '';
+  return `<div class="ref-strip">${valid.map(([k,v])=>`<div><b>${esc(k)}:</b> ${esc(clipTxt(v, 220))}</div>`).join('')}</div>`;
+}
+function getIniciativaB3Matching(nomeRef){
+  const list = (STATE.b3?.lab1?.iniciativas || []).filter(x => x.nome || x.dono);
+  if(!list.length) return {};
+  if(nomeRef){
+    const hit = list.find(x => x.nome && x.nome.toLowerCase() === String(nomeRef).toLowerCase());
+    if(hit) return hit;
+  }
+  return list[0] || {};
+}
+function syncB3CardTitle(i){
+  const el = document.getElementById(`b3_1_title_${i}`);
+  const nm = val(`b3_1_nome_${i}`);
+  if(el) el.textContent = nm ? `— ${nm}` : '';
+}
+function syncB4Titulo(){
+  const inic = val('b4_1_inic') || 'Iniciativa principal';
+  const dono = val('b4_1_dono');
+  const txt = dono ? `${clipTxt(inic, 44)} · Dono: ${clipTxt(dono, 28)}` : clipTxt(inic, 55);
+  document.querySelectorAll('.b4-live-inic').forEach(el => el.textContent = txt);
+}
+
 function renderB3Lab1(){
   const inics = getIniciativasBaseB3();
+  const prioManha = STATE.decisoes.posDebate?.prioAtual || STATE.decisoes.portfolio?.c1 || STATE.matriz.priorizacao?.d1 || '';
+  const critManha = STATE.matriz.criterios?.b3 || '';
+
   document.getElementById('toolContent').innerHTML = `
   <div class="card">
     <div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 3 · LABORATÓRIO 1 · ESQUELETO DE GOVERNANÇA</div>
     <h2>Donos, alçadas e gates</h2>
-    <p class="help">Liste até três iniciativas de IA da sua empresa. Para cada uma, nomeie um <b>dono com nome</b> (não uma área — responde também pelos dados e pela manutenção), defina a <b>alçada</b>, marque o <b>impacto</b> e estabeleça o <b>gate</b> antes de ir ao ar. Você pode salvar parcialmente a qualquer momento.</p>
+    <p class="help">Liste até três iniciativas de IA da sua empresa. Para cada uma, nomeie um <b>dono com nome</b> (não uma área — responde também pelos dados e pela manutenção), defina a <b>alçada</b>, marque o <b>impacto</b> e estabeleça o <b>gate</b> antes de ir ao ar. Salvamento livre.</p>
+    ${refStrip([['Prioridade da manhã', prioManha], ['Critério de valor (Bloco 2)', critManha]])}
     ${htmlResumoConsultaManha()}
   </div>
   ${[0,1,2].map(i=>{
     const it = inics[i] || {}, imps = Array.isArray(it.impactos) ? it.impactos : [];
+    const av = i < 2 ? (STATE.matriz.avaliacoes[i+1] || {}) : {};
+    const des = i < 2 ? (STATE.desafios[i+1] || {}) : {};
+    const origemTag = i < 2 && (des.nome || av.c1)
+      ? `<span class="ref-pill">Caso Real ${i+1}${av.c6 ? ` · Valor: ${esc(av.c6)}` : ''}${av.c14 ? ` · Viab: ${esc(av.c14)}` : ''}</span>`
+      : (i === 2 ? `<span class="st-tag">OPCIONAL</span>` : '');
     return `<div class="card">
-      <h3 style="margin-top:0;">Iniciativa ${i+1} ${i===2?'<span style="font-weight:400;color:var(--muted);">(opcional)</span>':''}</h3>
+      <div class="title-row" style="margin-bottom:6px;">
+        <h3 style="margin:0;">Iniciativa ${i+1} <span id="b3_1_title_${i}" style="font-weight:500;color:var(--ink);">${it.nome ? '— ' + esc(it.nome) : ''}</span></h3>
+        ${origemTag}
+      </div>
       <div class="grid-2">
-        <div><label>1. Nome da iniciativa</label><input type="text" id="b3_1_nome_${i}" value="${esc(it.nome)}" placeholder="Ex: Assistente de atendimento / Precificação dinâmica"></div>
+        <div><label>1. Nome da iniciativa</label><input type="text" id="b3_1_nome_${i}" value="${esc(it.nome)}" oninput="syncB3CardTitle(${i})" placeholder="Ex: Assistente de atendimento / Precificação dinâmica"></div>
         <div><label>2. Dono nomeado (pessoa, não área)</label><input type="text" id="b3_1_dono_${i}" value="${esc(it.dono)}" placeholder="Quem responde pelo uso, pelos dados e pela manutenção"></div>
       </div>
       <label>3. Alçada</label>
@@ -950,23 +1001,33 @@ function renderB3Lab2(){
   const l2 = STATE.b3?.lab2 || {};
   const auts = Array.isArray(l2.autonomia) ? l2.autonomia : [];
   const inv = l2.intervencao || {}, reg = l2.registro || {}, nd = l2.naoDelega || {};
+  const resumoInics = inics.filter(x => x.nome || x.dono).map((x, idx) =>
+    [`Iniciativa ${idx+1} — ${x.nome || 'Sem nome'}`, `Dono: ${x.dono || '—'} · Alçada: ${x.alcada || '—'}${x.gate ? ' · Gate: ' + x.gate : ''}`]
+  );
 
   document.getElementById('toolContent').innerHTML = `
   <div class="card">
     <div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 3 · LABORATÓRIO 2 · ESQUELETO DE GOVERNANÇA</div>
     <h2>Autonomia, intervenção, registro, monitoramento e política</h2>
-    <p class="help">Continue no mesmo esqueleto de governança (passos 5 a 9). Você pode salvar parcialmente a qualquer momento.</p>
-    ${htmlResumoConsultaB3()}
+    <p class="help">Continue no mesmo esqueleto de governança (passos 5 a 9). Os nomes, donos, alçadas e impactos do Laboratório 1 aparecem ao lado de cada etapa.</p>
+    ${refStrip(resumoInics)}
   </div>
 
   <div class="card">
     <h3 style="margin-top:0;">Passo 5 — Autonomia, nível de revisão e guardrail (por iniciativa)</h3>
     <p class="help">Para cada iniciativa: a IA <b>recomenda</b>, <b>decide</b> ou <b>executa</b>? Com qual nível de revisão humana e qual guardrail?</p>
     ${[0,1,2].map(i=>{
-      const nomeI = inics[i]?.nome || auts[i]?.iniciativa || (i<2?`Iniciativa ${i+1}`:'Iniciativa 3 (opcional)');
+      const it = inics[i] || {};
+      const nomeI = it.nome || auts[i]?.iniciativa || (i<2?`Iniciativa ${i+1}`:'Iniciativa 3 (opcional)');
       const a = auts[i] || {};
+      const impStr = (it.impactos || []).join(', ');
       return `<div class="subbox">
-        <div style="font-weight:700;font-size:.9rem;color:var(--plum);margin-bottom:6px;">${i+1}. ${esc(nomeI)}</div>
+        <div class="title-row" style="margin-bottom:6px;">
+          <div style="font-weight:700;font-size:.92rem;color:var(--plum);">${i+1}. ${esc(nomeI)}</div>
+          ${refPill('Dono', it.dono)}
+          ${refPill('Impacto', impStr)}
+        </div>
+        ${refStrip([['Alçada (Lab 1)', it.alcada], ['Gate (Lab 1)', it.gate]])}
         <div class="grid-2">
           <div><label style="margin-top:4px;">O que a IA faz (Autonomia)</label><select id="b3_2_aut_${i}">${optList(AUTONOMIA_OPT, a.nivel)}</select></div>
           <div><label style="margin-top:4px;">Nível de revisão (célula da matriz)</label><select id="b3_2_rev_${i}">${optList(REVISAO_OPT, a.revisao)}</select></div>
@@ -981,6 +1042,7 @@ function renderB3Lab2(){
 
   <div class="card">
     <h3 style="margin-top:0;">Passo 6 — Poder de intervenção: quem, e em que condição?</h3>
+    ${refStrip(inics.filter(x=>x.nome||x.dono).map((x,idx)=>[`${idx+1}. ${x.nome||'Iniciativa'}`, `Dono: ${x.dono||'—'} · Alçada: ${x.alcada||'—'}`]))}
     <p class="help">Poder sem condição escrita não é usado. Indique <b>quem</b> aciona e <b>quando</b>.</p>
     <div class="grid-3">
       <div><label>Vetar (impedir antes de valer)</label><textarea id="b3_2_vetar" placeholder="Quem veta e em que condição?">${esc(inv.vetar)}</textarea></div>
@@ -1001,6 +1063,7 @@ function renderB3Lab2(){
 
   <div class="card">
     <h3 style="margin-top:0;">Passo 8 — Monitoramento de erros e vieses</h3>
+    ${refStrip(inics.filter(x=>x.nome||x.dono).map((x,idx)=>[`${idx+1}. ${x.nome||'Iniciativa'}`, `Dono: ${x.dono||'—'}${(x.impactos||[]).length ? ' · Impacto: ' + x.impactos.join(', ') : ''}`]))}
     <label>Como erros e vieses serão monitorados por grupo, e quem olha?</label>
     <textarea id="b3_2_monit" placeholder="Descreva métricas de erro, hipótese de viés por grupo, frequência e nome/cargo de quem acompanha.">${esc(l2.monitoramento)}</textarea>
   </div>
@@ -1044,20 +1107,31 @@ function salvarB3Lab2UI(){
 
 function renderB3Debate2(){
   const d = STATE.b3?.debate2 || {};
+  const inics = (STATE.b3?.lab1?.iniciativas || []).filter(x => x.nome || x.dono);
+  const l2 = STATE.b3?.lab2 || {};
+  const alcResumo = inics.map(x => `${x.nome||'Iniciativa'} (${x.dono||'—'}): ${x.alcada||'—'}`).join(' | ');
+  const regResumo = [l2.registro?.informacao, l2.registro?.revisao, l2.registro?.justificativa].filter(Boolean).join(' · ');
+
   document.getElementById('toolContent').innerHTML = `
   <div class="card">
     <div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 3 · DEBATE CRÍTICO 2 &amp; REESCRITA</div>
-    <h2>Debate Crítico 2 (Teste pelo avesso) &amp; Reescrita do Esqueleto</h2>
-    <p class="help">Anote no próprio formulário os ataques que a sua Mesa trouxe nas três perguntas da rubrica e reescreva a parte do esqueleto atingida pelo furo mais grave.</p>
+    <div class="title-row">
+      <h2 style="margin:0;">Debate Crítico 2 (Teste pelo avesso) &amp; Reescrita</h2>
+      ${inics.map(x => refPill('Iniciativa', x.nome)).join('')}
+    </div>
+    <p class="help" style="margin-top:6px;">Anote os ataques que a sua Mesa trouxe nas três perguntas da rubrica e reescreva a parte do esqueleto atingida pelo furo mais grave.</p>
     ${htmlResumoConsultaB3()}
   </div>
   <div class="card">
     <h3 style="margin-top:0;">Ataques da Mesa — 3 perguntas do Teste pelo Avesso</h3>
     <label>1. Que decisão passaria por essas alçadas sem ser vista?</label>
+    ${refStrip([['Suas alçadas (Lab 1)', alcResumo]])}
     <textarea id="b3_d2_q1" placeholder="Anote o que a Mesa apontou...">${esc(d.q1Alcada)}</textarea>
     <label>2. Num dos dois dilemas, o registro mostraria quem decidiu, com que informação e por quê?</label>
+    ${refStrip([['Seu registro (Lab 2)', regResumo]])}
     <textarea id="b3_d2_q2" placeholder="Anote o que a Mesa apontou sobre revisão real vs. de fachada e rastreabilidade...">${esc(d.q2Registro)}</textarea>
     <label>3. Onde a política é impossível de cumprir, ou que risco de viés ficou de fora?</label>
+    ${refStrip([['Sua política (Lab 2)', l2.politica5], ['Monitoramento de erros/vieses', l2.monitoramento]])}
     <textarea id="b3_d2_q3" placeholder="Anote o que a Mesa apontou sobre política inexequível ou vieses não cobertos...">${esc(d.q3PoliticaVies)}</textarea>
   </div>
   <div class="card">
@@ -1086,33 +1160,52 @@ function salvarB3Debate2UI(){
 function renderB4Lab1(){
   const l1 = STATE.b4?.lab1 || {};
   const def = getIniciativaPrincipalDefault();
+  const inicCur = l1.iniciativa || def.nome || '';
+  const donoCur = l1.dono || def.dono || '';
+  const b3Match = getIniciativaB3Matching(inicCur);
   const red = l1.redesenhar || {}, pas = l1.passagens || {}, pm = l1.primeiroMovimento || {};
   const cens = Array.isArray(l1.cenarios) && l1.cenarios.length ? l1.cenarios : [{},{},{}];
+  const liveTxt = donoCur ? `${clipTxt(inicCur || 'Iniciativa principal', 44)} · Dono: ${clipTxt(donoCur, 28)}` : clipTxt(inicCur || 'Iniciativa principal', 55);
 
   document.getElementById('toolContent').innerHTML = `
   <div class="card">
     <div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 4 · LABORATÓRIO 1 · CENÁRIOS E ROADMAP</div>
-    <h2>O seu roadmap, testado em cenários</h2>
-    <p class="help">Sobre a iniciativa principal que você decidiu investir. Em cima, o caminho até a operação; embaixo, três cenários para daqui a 9 a 18 meses e o primeiro movimento que vale em todos eles.</p>
-    ${htmlResumoConsultaManha()}
+    <div class="title-row">
+      <h2 style="margin:0;">O seu roadmap, testado em cenários</h2>
+      <span class="ref-pill b4-live-inic">${esc(liveTxt)}</span>
+    </div>
+    <p class="help" style="margin-top:6px;">Sobre a iniciativa principal que você decidiu investir. Em cima, o caminho até a operação; embaixo, três cenários para daqui a 9 a 18 meses e o primeiro movimento que vale em todos eles.</p>
+    ${refStrip([
+      ['Critério de valor (Bloco 2)', STATE.matriz.criterios?.b3],
+      ['Alçada (Bloco 3)', b3Match.alcada],
+      ['Gate antes de ir ao ar (Bloco 3)', b3Match.gate],
+      ['Reescrita do Esqueleto (Debate 2)', STATE.b3?.debate2?.rodape]
+    ])}
     ${htmlResumoConsultaB3()}
   </div>
 
   <div class="card">
     <h3 style="margin-top:0;">Passo 1 — Iniciativa e Dono</h3>
     <div class="grid-2">
-      <div><label>Iniciativa principal</label><input type="text" id="b4_1_inic" value="${esc(l1.iniciativa || def.nome)}"></div>
-      <div><label>Dono (do Plano Inicial de Governança)</label><input type="text" id="b4_1_dono" value="${esc(l1.dono || def.dono)}"></div>
+      <div><label>Iniciativa principal</label><input type="text" id="b4_1_inic" value="${esc(inicCur)}" oninput="syncB4Titulo()"></div>
+      <div><label>Dono (do Plano Inicial de Governança)</label><input type="text" id="b4_1_dono" value="${esc(donoCur)}" oninput="syncB4Titulo()"></div>
     </div>
 
-    <h3>Passo 2 — Passagens: do Piloto à Operação Plena (e condições para avançar)</h3>
+    <div class="title-row" style="margin-top:18px;">
+      <h3 style="margin:0;">Passo 2 — Passagens: do Piloto à Operação Plena</h3>
+      <span class="ref-pill b4-live-inic">${esc(liveTxt)}</span>
+    </div>
+    ${refStrip([['Gate do Bloco 3 para considerar na passagem', b3Match.gate]])}
     <div class="grid-3">
       <div class="subbox"><label style="margin-top:0;">Etapa 1 — Piloto</label><textarea id="b4_1_piloto" placeholder="Escopo do piloto e condições mensuráveis para avançar...">${esc(pas.piloto)}</textarea></div>
       <div class="subbox"><label style="margin-top:0;">Etapa 2 — Operação assistida</label><textarea id="b4_1_assist" placeholder="Volume real com revisão reforçada e condições/gate para avançar...">${esc(pas.assistida)}</textarea></div>
       <div class="subbox"><label style="margin-top:0;">Etapa 3 — Operação plena</label><textarea id="b4_1_plena" placeholder="Novo fluxo como padrão e condições para manter...">${esc(pas.plena)}</textarea></div>
     </div>
 
-    <h3>Passo 3 — O que precisa ser redesenhado para o ganho ficar</h3>
+    <div class="title-row" style="margin-top:18px;">
+      <h3 style="margin:0;">Passo 3 — O que precisa ser redesenhado para o ganho ficar</h3>
+      <span class="ref-pill b4-live-inic">${esc(liveTxt)}</span>
+    </div>
     <div class="grid-2">
       <div><label>Fluxo</label><textarea id="b4_1_red_fluxo" placeholder="O que muda no processo de ponta a ponta?">${esc(red.fluxo)}</textarea></div>
       <div><label>Papéis</label><textarea id="b4_1_red_papeis" placeholder="Quem revisa (com que tempo) e quem trata exceções?">${esc(red.papeis)}</textarea></div>
@@ -1122,7 +1215,10 @@ function renderB4Lab1(){
   </div>
 
   <div class="card">
-    <h3 style="margin-top:0;">Passos 4 e 5 — Três cenários (9 a 18 meses): sinal, ajuste e continuidade</h3>
+    <div class="title-row" style="margin-bottom:6px;">
+      <h3 style="margin:0;">Passos 4 e 5 — Três cenários (9 a 18 meses): sinal, ajuste e continuidade</h3>
+      <span class="ref-pill b4-live-inic">${esc(liveTxt)}</span>
+    </div>
     <p class="help">Crie <b>dois cenários</b> entre as famílias (adesão, dados, modelo, regra) e <b>um cenário do seu setor</b>. Para cada um: nome + duas linhas, sinal que avisa, o que muda no roadmap e como a operação continua.</p>
     ${[0,1,2].map(i=>{
       const cn = cens[i] || {};
@@ -1142,7 +1238,10 @@ function renderB4Lab1(){
   </div>
 
   <div class="card">
-    <h3 style="margin-top:0;">Passo 6 — Revisar o roadmap e escolher o Primeiro Movimento</h3>
+    <div class="title-row" style="margin-bottom:6px;">
+      <h3 style="margin:0;">Passo 6 — Revisar o roadmap e escolher o Primeiro Movimento</h3>
+      <span class="ref-pill b4-live-inic">${esc(liveTxt)}</span>
+    </div>
     <p class="help">O primeiro movimento deve valer em <b>todos os cenários</b> e ser uma <b>ação concreta</b> (não a etapa inteira de piloto).</p>
     <label>Ajustes no roadmap à luz dos cenários</label>
     <textarea id="b4_1_rev" placeholder="O que mudou na ordem ou nas condições do seu roadmap depois de testá-lo nos 3 cenários?">${esc(l1.roadmapRevisado)}</textarea>
@@ -1177,23 +1276,35 @@ function salvarB4Lab1UI(){
 }
 
 function renderB4Lab2(){
+  const l1 = STATE.b4?.lab1 || {};
   const l2 = STATE.b4?.lab2 || {};
   const pubs = Array.isArray(l2.publicos) && l2.publicos.length ? l2.publicos : [{ordem:'1º'},{ordem:'2º'},{ordem:'3º'}];
   const comp = l2.compromissos || {};
-  const pm = STATE.b4?.lab1?.primeiroMovimento?.acao || '';
+  const pm = l1.primeiroMovimento || {};
+  const ndPes = STATE.b3?.lab2?.naoDelega?.pessoas || '';
 
   document.getElementById('toolContent').innerHTML = `
   <div class="card">
     <div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 4 · LABORATÓRIO 2 · PLANO DE COMUNICAÇÃO</div>
-    <h2>A conversa do primeiro movimento</h2>
-    <p class="help">Quem o seu primeiro movimento atinge? Escolha <b>3 públicos</b>, incluindo <b>quem mais perde</b>, e decida quem ouve antes de quem.</p>
-    ${pm ? `<div class="alert"><b>Seu Primeiro Movimento (Lab 1):</b> ${esc(pm)}</div>` : ''}
+    <div class="title-row">
+      <h2 style="margin:0;">A conversa do primeiro movimento</h2>
+      ${refPill('Iniciativa', l1.iniciativa)}
+      ${refPill('Dono', l1.dono)}
+    </div>
+    <p class="help" style="margin-top:6px;">Quem o seu primeiro movimento atinge? Escolha <b>3 públicos</b>, incluindo <b>quem mais perde</b>, e decida quem ouve antes de quem.</p>
+    ${refStrip([
+      ['Primeiro Movimento (Lab 1)', pm.acao ? `${pm.acao} · Interlocutor: ${pm.interlocutor||'—'} · Marco 60d: ${pm.marco60d||'—'}` : ''],
+      ['Papéis a redesenhar (Lab 1)', l1.redesenhar?.papeis]
+    ])}
   </div>
 
   ${[0,1,2].map(i=>{
     const p = pubs[i] || {};
     return `<div class="card">
-      <h3 style="margin-top:0;">Público ${i+1} ${i===0?'<span style="font-weight:400;color:var(--muted);">(comece por quem mais perde)</span>':''}</h3>
+      <div class="title-row" style="margin-bottom:4px;">
+        <h3 style="margin:0;">Público ${i+1} ${p.publico ? '— ' + esc(p.publico) : ''}</h3>
+        ${i===0 ? '<span class="ref-pill">Comece por quem mais perde</span>' : ''}
+      </div>
       <div class="grid-3">
         <div><label style="margin-top:4px;">Público</label><input type="text" id="b4_2_pub_${i}" value="${esc(p.publico)}" placeholder="Ex: Compradores / Atendentes / TI"></div>
         <div><label style="margin-top:4px;">Quem leva a mensagem</label><input type="text" id="b4_2_quem_${i}" value="${esc(p.quemLeva)}" placeholder="Ex: Dono da iniciativa, gestor direto..."></div>
@@ -1209,6 +1320,7 @@ function renderB4Lab2(){
 
   <div class="card">
     <h3 style="margin-top:0;">Compromissos honestos (o que a empresa pode e o que não pode prometer)</h3>
+    ${refStrip([['O que não se delega — Pessoas (Bloco 3)', ndPes]])}
     <p class="help">Promessa que não se cumpre destrói a conversa seguinte.</p>
     <div class="grid-2">
       <div><label>O que a empresa PODE prometer</label><textarea id="b4_2_pode" placeholder="Ex: compartilhar ganhos, planejar realocação antes de automatizar, manter decisões sobre pessoas com alguém com nome...">${esc(comp.podePrometer)}</textarea></div>
@@ -1232,12 +1344,20 @@ function salvarB4Lab2UI(){
 }
 
 function renderB4Debate3(){
+  const l1 = STATE.b4?.lab1 || {};
   const d = STATE.b4?.debate3 || {};
+  const pubs = (STATE.b4?.lab2?.publicos || []).filter(p => p.publico).map(p => `${p.ordem||''} ${p.publico} (quem leva: ${p.quemLeva||'—'})`).join(' | ');
+  const b3Match = getIniciativaB3Matching(l1.iniciativa);
+
   document.getElementById('toolContent').innerHTML = `
   <div class="card">
     <div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 4 · DEBATE CRÍTICO 3 &amp; AJUSTE DO ROADMAP</div>
-    <h2>Debate Crítico 3 (Áreas resistentes) &amp; Ajuste do Roadmap</h2>
-    <p class="help">Registre a objeção que ficou sem resposta diante das personas da Mesa e ajuste seu roadmap (e governança, se necessário).</p>
+    <div class="title-row">
+      <h2 style="margin:0;">Debate Crítico 3 (Áreas resistentes) &amp; Ajuste do Roadmap</h2>
+      ${refPill('Iniciativa', l1.iniciativa)}
+      ${refPill('Dono', l1.dono)}
+    </div>
+    <p class="help" style="margin-top:6px;">Registre a objeção que ficou sem resposta diante das personas da Mesa e ajuste seu roadmap (e governança, se necessário).</p>
     <div class="persona-chips">
       <span class="persona-chip">1. Gerente médio que teme perder a equipe</span>
       <span class="persona-chip">2. Especialista sênior chamado a treinar o agente</span>
@@ -1245,14 +1365,19 @@ function renderB4Debate3(){
       <span class="persona-chip">4. Linha de frente sobrecarregada</span>
       <span class="persona-chip">5. CFO cético quanto ao retorno e à ordem do roadmap</span>
     </div>
-    <div style="margin-top:10px;">${htmlResumoConsultaB4()}</div>
+    ${refStrip([
+      ['1º Movimento atual (Lab 1)', l1.primeiroMovimento?.acao],
+      ['Públicos e ordem (Lab 2)', pubs]
+    ])}
   </div>
   <div class="card">
     <label style="margin-top:0;">1. Que objeção ficou sem resposta?</label>
     <textarea id="b4_d3_obj" placeholder="Anote a objeção realista da Mesa que sua conversa ou roadmap não sustentou...">${esc(d.objecaoSemResposta)}</textarea>
     <label>2. O que muda no roadmap por causa dela?</label>
+    ${refStrip([['Condições do Piloto (Lab 1)', l1.passagens?.piloto], ['Roadmap revisado (Lab 1)', l1.roadmapRevisado]])}
     <textarea id="b4_d3_muda" style="min-height:90px;" placeholder="Uma condição para avançar, o primeiro movimento, o ritmo, a resposta a um cenário ou uma promessa?">${esc(d.mudaRoadmap)}</textarea>
     <label>3. Se mudou quem decide ou quem revisa, o que atualizar no Plano Inicial de Governança (Bloco 3)?</label>
+    ${refStrip([['Governança atual (Bloco 3)', b3Match.dono || b3Match.alcada ? `Dono: ${b3Match.dono||'—'} · Alçada: ${b3Match.alcada||'—'}` : '']])}
     <textarea id="b4_d3_gov" placeholder="Opcional — preencha se houve mudança de dono, alçada ou revisão">${esc(d.atualizaGov)}</textarea>
     <label>4. Em uma linha no rodapé: o que mudou e por quê</label>
     <input type="text" id="b4_d3_rodape" value="${esc(d.rodape)}" placeholder="Síntese em uma frase da mudança feita após o Debate Crítico 3">
@@ -1275,27 +1400,46 @@ function renderB5Plano(){
   const pl = STATE.b5?.plano || {};
   const conta = pl.conta || {}, ev = pl.evidencia || {};
   const coer = Array.isArray(pl.coerencia) && pl.coerencia.length ? pl.coerencia : [{},{},{},{}];
+  const l1B4 = STATE.b4?.lab1 || {};
+  const inicFoco = l1B4.iniciativa || getIniciativaPrincipalDefault().nome || '';
+  const donoFoco = l1B4.dono || getIniciativaPrincipalDefault().dono || '';
+  const b3Match = getIniciativaB3Matching(inicFoco);
+  const outrasInics = (STATE.b3?.lab1?.iniciativas || []).filter(x => x.nome && x.nome !== inicFoco).map(x => x.nome).join(', ');
+  const pub1 = (STATE.b4?.lab2?.publicos || [])[0] || {};
 
-  // Auto-sugestões vindas dos Blocos 3 e 4 caso o participante ainda não tenha preenchido
-  const b3Inic0 = (STATE.b3?.lab1?.iniciativas || [])[0] || {};
-  const defEstrut = !pl.oQueEstruturar && (b3Inic0.dono || STATE.b4?.lab1?.dono)
-    ? `Dono: ${STATE.b4?.lab1?.dono || b3Inic0.dono || '—'}. Alçada: ${b3Inic0.alcada || '—'}. Redesenho: ${STATE.b4?.lab1?.redesenhar?.fluxo || '—'}` : (pl.oQueEstruturar || '');
+  const defEstrut = !pl.oQueEstruturar && (donoFoco || b3Match.alcada)
+    ? `Dono: ${donoFoco || '—'}. Alçada: ${b3Match.alcada || '—'}. Gate: ${b3Match.gate || '—'}. Redesenho: ${l1B4.redesenhar?.fluxo || '—'}` : (pl.oQueEstruturar || '');
   const defCom = !pl.comoComunicar && STATE.b4?.lab2?.publicos?.length
     ? STATE.b4.lab2.publicos.filter(p=>p.publico).map(p=>`${p.ordem||''} ${p.publico} (quem leva: ${p.quemLeva||'—'})`).join('\n') : (pl.comoComunicar || '');
-  const defComc = !pl.porOndeComecar && STATE.b4?.lab1?.passagens
-    ? `Piloto: ${STATE.b4.lab1.passagens.piloto||'—'}\nOperação assistida: ${STATE.b4.lab1.passagens.assistida||'—'}\nOperação plena: ${STATE.b4.lab1.passagens.plena||'—'}\n1º movimento: ${STATE.b4.lab1.primeiroMovimento?.acao||'—'}` : (pl.porOndeComecar || '');
+  const defComc = !pl.porOndeComecar && l1B4.passagens
+    ? `Piloto: ${l1B4.passagens.piloto||'—'}\nOperação assistida: ${l1B4.passagens.assistida||'—'}\nOperação plena: ${l1B4.passagens.plena||'—'}\n1º movimento: ${l1B4.primeiroMovimento?.acao||'—'}` : (pl.porOndeComecar || '');
+
+  const coerRefs = [
+    inicFoco || l1B4.primeiroMovimento?.acao ? `Roadmap B4: ${inicFoco||'—'} · 1º movimento: ${l1B4.primeiroMovimento?.acao||'—'}` : '',
+    '',
+    l1B4.passagens?.piloto ? `Condições do Piloto (B4): ${l1B4.passagens.piloto}` : '',
+    pub1.publico || l1B4.primeiroMovimento?.acao ? `1º público (B4 Lab 2): ${pub1.publico||'—'} (${pub1.ordem||'—'}) · 1º mov.: ${l1B4.primeiroMovimento?.acao||'—'}` : ''
+  ];
 
   document.getElementById('toolContent').innerHTML = `
   <div class="card">
     <div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 5 · LABORATÓRIO · PLANO DE TRANSFORMAÇÃO AI-FIRST</div>
-    <h2>Plano de Transformação AI-first &amp; Teste de Coerência</h2>
-    <p class="help">Costure as peças produzidas ao longo do dia num plano de 1 a 2 páginas que se defende no seu conselho. Não precisa reescrever o que já decidiu.</p>
+    <div class="title-row">
+      <h2 style="margin:0;">Plano de Transformação AI-first &amp; Teste de Coerência</h2>
+      ${refPill('Iniciativa', inicFoco)}
+      ${refPill('Dono', donoFoco)}
+    </div>
+    <p class="help" style="margin-top:6px;">Costure as peças produzidas ao longo do dia num plano de 1 a 2 páginas que se defende no seu conselho. As referências dos blocos anteriores já aparecem em cada parte.</p>
     ${htmlResumoConsultaB3()}
     ${htmlResumoConsultaB4()}
   </div>
 
   <div class="card">
-    <h3 style="margin-top:0;">1. Onde investir</h3>
+    <div class="title-row"><h3 style="margin:0;">1. Onde investir</h3>${refPill('Iniciativa', inicFoco)}</div>
+    ${refStrip([
+      ['Critério de valor (Bloco 2)', STATE.matriz.criterios?.b3],
+      ['Outras iniciativas (para explicitar o que ficou de fora)', outrasInics]
+    ])}
     <label>A iniciativa, por que tem prioridade agora, as premissas e o que ficou de fora</label>
     <textarea id="b5_pl_investir" style="min-height:95px;">${esc(pl.ondeInvestir)}</textarea>
 
@@ -1310,6 +1454,10 @@ function renderB5Plano(){
     <input type="text" id="b5_pl_c_caixa" value="${esc(conta.caixaVira)}" placeholder="Ex: Acumulado positivo no fim do ano 2 / em X meses após operação assistida">
 
     <h3>3. A evidência que decide</h3>
+    ${refStrip([
+      ['Condições do Piloto (Bloco 4)', l1B4.passagens?.piloto],
+      ['Condições da Operação Assistida (Bloco 4)', l1B4.passagens?.assistida]
+    ])}
     <div class="grid-2">
       <div><label>O que faria TESTAR</label><textarea id="b5_pl_ev_tes" placeholder="Escopo inicial que se pede agora">${esc(ev.testar)}</textarea></div>
       <div><label>O que faria AMPLIAR</label><textarea id="b5_pl_ev_amp" placeholder="Condições de passagem do roadmap (Bloco 4)">${esc(ev.ampliar)}</textarea></div>
@@ -1321,10 +1469,13 @@ function renderB5Plano(){
   <div class="card">
     <h3 style="margin-top:0;">4, 5 e 6. Estruturar, Comunicar e Começar (costura dos Blocos 3 e 4)</h3>
     <label>4. O que estruturar (dono, alçadas, revisão, o que não se delega, processo a redesenhar)</label>
+    ${refStrip([['Reescrita Pós-Debate 2 (Bloco 3)', STATE.b3?.debate2?.rodape], ['Atualização Pós-Debate 3 (Bloco 4)', STATE.b4?.debate3?.atualizaGov]])}
     <textarea id="b5_pl_estrut" style="min-height:85px;">${esc(defEstrut)}</textarea>
     <label>5. Como comunicar (públicos, ordem e quem leva a mensagem)</label>
+    ${refStrip([['Ajuste Pós-Debate 3 (Bloco 4)', STATE.b4?.debate3?.rodape]])}
     <textarea id="b5_pl_com" style="min-height:85px;">${esc(defCom)}</textarea>
     <label>6. Por onde começar (passagens do roadmap e primeiro movimento)</label>
+    ${refStrip([['1º Movimento (Bloco 4)', l1B4.primeiroMovimento?.acao]])}
     <textarea id="b5_pl_comecar" style="min-height:85px;">${esc(defComc)}</textarea>
   </div>
 
@@ -1333,7 +1484,8 @@ function renderB5Plano(){
     ${COERENCIA_PERGUNTAS.map((q,i)=>{
       const it = coer[i] || {};
       return `<div class="subbox">
-        <div style="font-weight:600;font-size:.87rem;margin-bottom:6px;">${esc(q)}</div>
+        <div style="font-weight:600;font-size:.87rem;margin-bottom:4px;">${esc(q)}</div>
+        ${coerRefs[i] ? `<div class="help" style="margin-bottom:6px;"><i>Ref.: ${esc(clipTxt(coerRefs[i], 180))}</i></div>` : ''}
         <div class="grid-2">
           <div><select id="b5_pl_cr_${i}">${optList(['Sim','Não'], it.resp)}</select></div>
           <div><input type="text" id="b5_pl_ca_${i}" value="${esc(it.ajuste)}" placeholder="Se marcou Não, qual ajuste fez agora?"></div>
@@ -1361,21 +1513,35 @@ function salvarB5PlanoUI(){
 
 function renderB5Pitch(){
   const pt = STATE.b5?.pitch || {};
+  const pl = STATE.b5?.plano || {};
+  const l1B4 = STATE.b4?.lab1 || {};
+  const inicFoco = l1B4.iniciativa || getIniciativaPrincipalDefault().nome || '';
+  const donoFoco = l1B4.dono || getIniciativaPrincipalDefault().dono || '';
+  const contaRef = [pl.conta?.financeiro, pl.conta?.custoTotal ? 'Custo: ' + pl.conta.custoTotal : '', pl.conta?.caixaVira ? 'Caixa vira: ' + pl.conta.caixaVira : ''].filter(Boolean).join(' · ');
+
   document.getElementById('toolContent').innerHTML = `
   <div class="card">
     <div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 5 · DEFESA NO CONSELHO</div>
-    <h2>Seu Pitch de 3 minutos para o Conselho &amp; Defesa na Mesa</h2>
-    <p class="help">Estruture em tópicos (não em texto corrido). <b>Regra: termine com um pedido.</b> Pitch sem pedido vira apresentação.</p>
+    <div class="title-row">
+      <h2 style="margin:0;">Seu Pitch de 3 minutos para o Conselho &amp; Defesa na Mesa</h2>
+      ${refPill('Iniciativa', inicFoco)}
+      ${refPill('Dono', donoFoco)}
+    </div>
+    <p class="help" style="margin-top:6px;">Estruture em tópicos (não em texto corrido). <b>Regra: termine com um pedido.</b> Pitch sem pedido vira apresentação.</p>
   </div>
   <div class="card">
     <h3 style="margin-top:0;">Estrutura do Pitch (4 partes)</h3>
     <label>1. A aposta — Onde investir, por que agora e o que ficou de fora</label>
+    ${refStrip([['Do seu Plano AI-first', pl.ondeInvestir]])}
     <textarea id="b5_pt_aposta">${esc(pt.aposta)}</textarea>
     <label>2. A conta — Do ganho ao valor, com número, custo total e quando o caixa vira</label>
+    ${refStrip([['Da sua Conta (Plano AI-first)', contaRef]])}
     <textarea id="b5_pt_conta">${esc(pt.conta)}</textarea>
     <label>3. Como vamos governar e conduzir — Dono, alçadas, o que não delegamos e a conversa de mudança</label>
+    ${refStrip([['Estruturar (Plano AI-first)', pl.oQueEstruturar], ['Comunicar (Plano AI-first)', pl.comoComunicar]])}
     <textarea id="b5_pt_gov">${esc(pt.governarConduzir)}</textarea>
     <label>4. O pedido — A decisão que preciso do conselho, quem responde pela execução e o primeiro resultado verificável em 60 dias</label>
+    ${refStrip([['Marco em 60 dias (Bloco 4)', l1B4.primeiroMovimento?.marco60d], ['Evidência para ampliar (Plano)', pl.evidencia?.ampliar]])}
     <textarea id="b5_pt_pedido">${esc(pt.pedido)}</textarea>
   </div>
   <div class="card">
@@ -1400,17 +1566,30 @@ function salvarB5PitchUI(){
 
 function renderB5Pacto(){
   const pc = STATE.b5?.pacto || {};
-  const pmB4 = STATE.b4?.lab1?.primeiroMovimento || {};
+  const l1B4 = STATE.b4?.lab1 || {};
+  const pmB4 = l1B4.primeiroMovimento || {};
+  const inicFoco = l1B4.iniciativa || getIniciativaPrincipalDefault().nome || '';
+  const donoFoco = l1B4.dono || getIniciativaPrincipalDefault().dono || '';
   const movs = (Array.isArray(pc.movimentos) && pc.movimentos.length)
     ? pc.movimentos
     : [{ movimento: pmB4.acao || '', interlocutor: pmB4.interlocutor || '', marco: pmB4.marco60d || '' }, {}, {}];
   const pergDef = pc.pergunta60d || STATE.b5?.pitch?.perguntasMesa || '';
+  const pubsOrd = (STATE.b4?.lab2?.publicos || []).filter(p => p.publico).map(p => `${p.ordem||''} ${p.publico}`).join(' → ');
 
   document.getElementById('toolContent').innerHTML = `
   <div class="card">
     <div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 5 · COMPROMISSO DE 60 DIAS</div>
-    <h2>Pacto de Transformação (60 dias)</h2>
-    <p class="help">Os primeiros movimentos do roadmap — começando pelo do Bloco 4. <b>Teste do marco:</b> daqui a 60 dias, alguém de fora consegue verificar se aconteceu?</p>
+    <div class="title-row">
+      <h2 style="margin:0;">Pacto de Transformação (60 dias)</h2>
+      ${refPill('Iniciativa', inicFoco)}
+      ${refPill('Dono', donoFoco)}
+    </div>
+    <p class="help" style="margin-top:6px;">Os primeiros movimentos do roadmap — começando pelo do Bloco 4. <b>Teste do marco:</b> daqui a 60 dias, alguém de fora consegue verificar se aconteceu?</p>
+    ${refStrip([
+      ['Ordem das conversas (Bloco 4 Lab 2)', pubsOrd],
+      ['Ajuste Pós-Debate 3 (Bloco 4)', STATE.b4?.debate3?.rodape],
+      ['Pedido no Pitch (Bloco 5)', STATE.b5?.pitch?.pedido]
+    ])}
     ${[0,1,2].map(i=>{
       const m = movs[i] || {};
       return `<div class="subbox">
@@ -1438,7 +1617,7 @@ function salvarB5PactoUI(){
     .salvarB5Pacto(AUTH.email, AUTH.pin, AUTH.token, payload);
 }
 
-/* ==================== LEARNING LOG (SALVAMENTO LIVRE) ==================== */
+/* ==================== LEARNING LOG (SALVAMENTO LIVRE + CONTEXTO DO BLOCO) ==================== */
 function renderLL(k){
   const sp = LL_SPEC[k], reg = STATE.ll.registros[sp.campo] || {};
   const savedAuth = STATE.ll.devolucao?.autorizacao || '';
@@ -1446,6 +1625,28 @@ function renderLL(k){
     const r = STATE.ll.registros[s.campo];
     return `<tr><th>${esc(s.campo)}</th><td>${r ? `<b>Q1:</b> ${esc(r.q1)}<br><b>Q2:</b> ${r.q2 ? esc(r.q2) : '—'}` : '—'}</td><td>${r ? esc(r.status) : '—'}</td></tr>`;
   }).join('');
+
+  let ctxStrip = '';
+  const inicFoco = STATE.b4?.lab1?.iniciativa || getIniciativaPrincipalDefault().nome || '';
+  if(k === 'BLOCO_3_LL_PRESSUPOSTO'){
+    ctxStrip = refStrip([
+      ['Iniciativas do Esqueleto (Bloco 3)', (STATE.b3?.lab1?.iniciativas||[]).filter(x=>x.nome).map(x=>x.nome).join(' · ')],
+      ['O que mudou no Debate Crítico 2', STATE.b3?.debate2?.rodape]
+    ]);
+  } else if(k === 'BLOCO_5_LL_PONTO'){
+    const pub1 = (STATE.b4?.lab2?.publicos||[])[0]?.publico || '';
+    ctxStrip = refStrip([
+      ['Iniciativa em foco', inicFoco],
+      ['1º público impactado (Bloco 4)', pub1],
+      ['1º movimento do Pacto', STATE.b5?.pacto?.movimentos?.[0]?.movimento || STATE.b4?.lab1?.primeiroMovimento?.acao]
+    ]);
+  } else if(k === 'BLOCO_5_LL_MUDANCA'){
+    const marcos = (STATE.b5?.pacto?.movimentos||[]).filter(m=>m.marco).map((m,i)=>`${i+1}. ${m.marco}`).join(' | ') || STATE.b4?.lab1?.primeiroMovimento?.marco60d;
+    ctxStrip = refStrip([
+      ['Iniciativa em foco', inicFoco],
+      ['Marco(s) verificável(is) em 60 dias do seu Pacto', marcos]
+    ]);
+  }
 
   const authRadios = sp.hasAuth ? `
     <label style="margin-top:16px;">Você autoriza o compartilhamento deste aprendizado com os demais participantes da formação?</label>
@@ -1465,6 +1666,7 @@ function renderLL(k){
     </div>
     <h2 style="margin-top:8px;">${esc(sp.campo)} — ${esc(sp.guia)}</h2>
     <p class="help">O Learning Log não é lido em voz alta nem avaliado pelo conteúdo. Escreva para você. Salvamento livre.</p>
+    ${ctxStrip}
     <details><summary>Consultar meus registros anteriores do Learning Log</summary>
       <table><tr><th>Campo</th><th>Reflexão</th><th>Status</th></tr>${all}</table>
     </details>
