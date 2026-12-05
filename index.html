@@ -57,6 +57,7 @@
   .blocks-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:1px; background:var(--line); border:1px solid var(--line); }
   @media(max-width:860px){ .blocks-grid{ grid-template-columns:1fr; } .hero h1{ font-size:1.65rem; } }
   .block-cell { background:var(--surface); padding:26px 28px; min-height:215px; display:flex; flex-direction:column; justify-content:flex-start; }
+  .block-cell:last-child:nth-child(odd) { grid-column:1 / -1; }
   .block-head { margin-bottom:16px; }
   .block-eyebrow { font-family:var(--mono); font-size:0.72rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted); display:inline-flex; align-items:center; gap:8px; margin-bottom:6px; }
   .block-title { margin:0; font-size:1.15rem; font-weight:700; color:var(--ink); }
@@ -375,7 +376,6 @@ const ESTAGIOS = ['A. Oportunidade identificada, mas ainda não explorada.','B. 
 const DIMENSOES_VALOR = ['Aumento de receita','Redução de custos','Aumento da capacidade operacional','Redução de prazos','Melhoria da qualidade','Melhoria da experiência do cliente','Redução de riscos','Diferenciação competitiva','Desenvolvimento de novos produtos ou serviços','Aprendizado organizacional','Construção de capacidades para escala','Outra'];
 const NATUREZAS = ['Iniciativa que utiliza inteligência artificial.','Alternativa que não utiliza inteligência artificial.','Capacidade estruturante necessária para outras iniciativas.','Manutenção temporária da situação atual.','Solução ou abordagem ainda não definida.'];
 const DECISOES_OPT = ['A. Investir — Autorizar início, continuidade ou ampliação.','B. Iterar — Etapa adicional de experimentação ou validação.','C. Encerrar — Interromper iniciativa já iniciada.','D. Não iniciar — Não autorizar o início nas condições atuais.'];
-const AUTH_DEV_OPTS = ['Sim, com minha identificação.', 'Sim, desde que o registro seja anonimizado.', 'Não autorizo o compartilhamento.'];
 
 const IMPACTOS_B3 = ['Dados pessoais', 'Cliente', 'Pessoas', 'Dinheiro'];
 const AUTONOMIA_OPT = ['Recomenda (uma pessoa decide)', 'Decide (vale, salvo revisão)', 'Executa (age no mundo)', 'Evolui por etapa (detalhar na revisão)'];
@@ -412,13 +412,7 @@ const LL_SPEC = {
   BLOCO_5_LL_MUDANCA: {
     key:'BLOCO_5_LL_MUDANCA', campo:'Mudança esperada', passo:'Transformação', bloco:'Bloco Oficial 5', guia:'O que deve mudar e como eu saberei?',
     q1:'5.1 Que mudança concreta você espera promover na sua atuação ou organização?',
-    q2:'5.2 Que sinal observável vai mostrar que algo mudou? (Use o marco do seu Pacto de 60 dias.)'
-  },
-  CICLO60_LL_DEVOLUCAO: {
-    key:'CICLO60_LL_DEVOLUCAO', campo:'Devolução ao grupo', passo:'Comunidade', bloco:'Ciclo de 60 dias', guia:'O que disso serve aos outros?',
-    q1:'6.1 O que aprendi ao tentar aplicar os conhecimentos desta formação na minha organização que considero relevante compartilhar com os demais participantes?',
-    q2:'6.2 O que incorporei à minha compreensão ou à minha atuação profissional a partir das experiências e reflexões compartilhadas pelos demais participantes?',
-    hasAuth:true, q2Optional:true
+    q2:'5.2 Que sinal observável vai mostrar que algo mudou?'
   }
 };
 
@@ -448,12 +442,8 @@ const BLOCKS_DEF = [
   { eyebrow:'BLOCO 5', title:'Consolidação e defesa', items:[
     { id:'b5_plano', cfgKey:'BLOCO_5_PLANO', type:'LABORATÓRIO', name:'Plano de Transformação AI-first & Coerência', desc:'Onde investir, a conta (tarefa → processo → financeiro → custo total), evidência que decide, estruturar, comunicar, começar e teste de coerência.' },
     { id:'b5_pitch', cfgKey:'BLOCO_5_PITCH', type:'DEFESA', name:'Pitch de 3 min & Defesa na Mesa', desc:'Tópicos do pitch para o conselho (terminando com um pedido) e perguntas mais difíceis da Mesa.' },
-    { id:'b5_pacto', cfgKey:'BLOCO_5_PACTO', type:'PACTO 60 DIAS', name:'Pacto de Transformação (60 dias)', desc:'Primeiros movimentos do roadmap com interlocutor e marco verificável em 60 dias.' },
     { id:'ll_BLOCO_5_LL_PONTO', cfgKey:'BLOCO_5_LL_PONTO', type:'LEARNING LOG', name:'Campo 4 — Ponto de contato', desc:'Onde, na sua organização, o que você decidiu hoje vai tocar primeiro?' },
     { id:'ll_BLOCO_5_LL_MUDANCA', cfgKey:'BLOCO_5_LL_MUDANCA', type:'LEARNING LOG', name:'Campo 5 — Mudança esperada', desc:'Que sinal observável vai mostrar que algo mudou?' }
-  ]},
-  { eyebrow:'CICLO DE 60 DIAS', title:'Comunidade e acompanhamento', items:[
-    { id:'ll_CICLO60_LL_DEVOLUCAO', cfgKey:'CICLO60_LL_DEVOLUCAO', type:'LEARNING LOG', name:'Campo 6 — Devolução ao grupo', desc:'O que disso serve aos outros? Compartilhamento autorizado de aprendizados.' }
   ]}
 ];
 
@@ -624,7 +614,6 @@ function getStatusBadge(id){
   if(id==='b4_debate3') return STATE.b4?.statusDebate3==='Salvo'?'<span class="st-tag st-ok">SALVO</span>':'<span class="st-tag">PENDENTE</span>';
   if(id==='b5_plano') return STATE.b5?.statusPlano==='Salvo'?'<span class="st-tag st-ok">SALVO</span>':'<span class="st-tag">PENDENTE</span>';
   if(id==='b5_pitch') return STATE.b5?.statusPitch==='Salvo'?'<span class="st-tag st-ok">SALVO</span>':'<span class="st-tag">PENDENTE</span>';
-  if(id==='b5_pacto') return STATE.b5?.statusPacto==='Salvo'?'<span class="st-tag st-ok">SALVO</span>':'<span class="st-tag">PENDENTE</span>';
   if(id.startsWith('ll_')){
     const r = STATE.ll.registros[LL_SPEC[id.replace('ll_','')].campo];
     if(!r) return '<span class="st-tag">PENDENTE</span>';
@@ -666,7 +655,6 @@ function renderTool(id){
   if(id==='b4_debate3') return renderB4Debate3();
   if(id==='b5_plano') return renderB5Plano();
   if(id==='b5_pitch') return renderB5Pitch();
-  if(id==='b5_pacto') return renderB5Pacto();
   if(id==='relatorio_final') return renderRelatorioFinal();
   if(id.startsWith('ll_')) return renderLL(id.replace('ll_',''));
 }
@@ -704,7 +692,7 @@ function htmlResumoConsultaB4(){
   return `<details><summary>Consultar Bloco 4 — Roadmap, Cenários e Comunicação</summary>
     <div style="margin-top:8px;font-size:.83rem;">
       <b>Iniciativa / Dono:</b> ${esc(b4.lab1?.iniciativa||'—')} · ${esc(b4.lab1?.dono||'—')}<br>
-      <b>1º Movimento:</b> ${esc(pm.acao||'—')} (Interlocutor: ${esc(pm.interlocutor||'—')} · Marco 60d: ${esc(pm.marco60d||'—')})<br>
+      <b>1º Movimento:</b> ${esc(pm.acao||'—')} (Interlocutor: ${esc(pm.interlocutor||'—')} · Marco verificável: ${esc(pm.marco60d||'—')})<br>
       <b>Públicos (Comunicação):</b> ${pubs.length ? pubs.map(p=>`${esc(p.ordem||'')} ${esc(p.publico)} (${esc(p.quemLeva||'—')})`).join(' · ') : '—'}<br>
       ${b4.debate3?.rodape ? `<b>Ajuste Pós-Debate 3:</b> ${esc(b4.debate3.rodape)}` : ''}
     </div></details>`;
@@ -1342,7 +1330,7 @@ function renderB4Lab1(){
     <div class="grid-3">
       <div><label>Primeiro movimento (uma ação, não a etapa)</label><textarea id="b4_1_pm_acao" placeholder="Ação concreta imediata">${esc(pm.acao)}</textarea></div>
       <div><label>Interlocutor</label><textarea id="b4_1_pm_int" placeholder="Com quem na empresa você faz esse movimento acontecer?">${esc(pm.interlocutor)}</textarea></div>
-      <div><label>Marco verificável em 60 dias</label><textarea id="b4_1_pm_marco" placeholder="O que alguém de fora consegue verificar em 60 dias?">${esc(pm.marco60d)}</textarea></div>
+      <div><label>Marco verificável</label><textarea id="b4_1_pm_marco" placeholder="O que alguém de fora consegue verificar para saber se aconteceu?">${esc(pm.marco60d)}</textarea></div>
     </div>
     <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="salvarB4Lab1UI()">Salvar Laboratório 1 (Roadmap &amp; Cenários)</button></div>
   </div>`;
@@ -1389,7 +1377,7 @@ function renderB4Lab2(){
     </div>
     <p class="help" style="margin-top:6px;">Quem o seu primeiro movimento atinge? Escolha <b>3 públicos</b>, incluindo <b>quem mais perde</b>, e decida quem ouve antes de quem.</p>
     ${refStrip([
-      ['Primeiro Movimento (Lab 1)', pm.acao ? `${pm.acao} · Interlocutor: ${pm.interlocutor||'—'} · Marco 60d: ${pm.marco60d||'—'}` : ''],
+      ['Primeiro Movimento (Lab 1)', pm.acao ? `${pm.acao} · Interlocutor: ${pm.interlocutor||'—'} · Marco verificável: ${pm.marco60d||'—'}` : ''],
       ['Papéis a redesenhar (Lab 1)', l1.redesenhar?.papeis]
     ])}
   </div>
@@ -1657,14 +1645,14 @@ function renderB5Pitch(){
     <label>3. Como vamos governar e conduzir — Dono, alçadas, o que não delegamos e a conversa de mudança</label>
     ${refStrip([['Estruturar (Plano AI-first)', pl.oQueEstruturar], ['Comunicar (Plano AI-first)', pl.comoComunicar]])}
     <textarea id="b5_pt_gov">${esc(pt.governarConduzir)}</textarea>
-    <label>4. O pedido — A decisão que preciso do conselho, quem responde pela execução e o primeiro resultado verificável em 60 dias</label>
-    ${refStrip([['Marco em 60 dias (Bloco 4)', l1B4.primeiroMovimento?.marco60d], ['Evidência para ampliar (Plano)', pl.evidencia?.ampliar]])}
+    <label>4. O pedido — A decisão que preciso do conselho, quem responde pela execução e o primeiro resultado verificável</label>
+    ${refStrip([['Marco verificável (Bloco 4)', l1B4.primeiroMovimento?.marco60d], ['Evidência para ampliar (Plano)', pl.evidencia?.ampliar]])}
     <textarea id="b5_pt_pedido">${esc(pt.pedido)}</textarea>
   </div>
   <div class="card">
     <h3 style="margin-top:0;">Defesa na Mesa — Perguntas dos "Conselheiros"</h3>
     <label>Perguntas mais difíceis anotadas pela sua Mesa (sobre premissa, conta ou execução)</label>
-    <p class="help">Estas perguntas entram no seu Pacto: são o que você precisa conseguir responder em 60 dias.</p>
+    <p class="help">Registre as perguntas mais difíceis trazidas pela Mesa para fortalecer a defesa e a execução do seu plano.</p>
     <textarea id="b5_pt_perg" style="min-height:95px;" placeholder="Registre aqui as perguntas entregues pela Mesa ao fim da sua defesa...">${esc(pt.perguntasMesa)}</textarea>
     <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="salvarB5PitchUI()">Salvar Pitch &amp; Perguntas da Mesa</button></div>
   </div>`;
@@ -1681,63 +1669,9 @@ function salvarB5PitchUI(){
     .salvarB5Pitch(AUTH.email, AUTH.pin, AUTH.token, payload);
 }
 
-function renderB5Pacto(){
-  const pc = STATE.b5?.pacto || {};
-  const l1B4 = STATE.b4?.lab1 || {};
-  const pmB4 = l1B4.primeiroMovimento || {};
-  const inicFoco = l1B4.iniciativa || getIniciativaPrincipalDefault().nome || '';
-  const donoFoco = l1B4.dono || getIniciativaPrincipalDefault().dono || '';
-  const movs = (Array.isArray(pc.movimentos) && pc.movimentos.length)
-    ? pc.movimentos
-    : [{ movimento: pmB4.acao || '', interlocutor: pmB4.interlocutor || '', marco: pmB4.marco60d || '' }, {}, {}];
-  const pergDef = pc.pergunta60d || STATE.b5?.pitch?.perguntasMesa || '';
-  const pubsOrd = (STATE.b4?.lab2?.publicos || []).filter(p => p.publico).map(p => `${p.ordem||''} ${p.publico}`).join(' → ');
-
-  document.getElementById('toolContent').innerHTML = `
-  <div class="card">
-    <div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 5 · COMPROMISSO DE 60 DIAS</div>
-    <div class="title-row">
-      <h2 style="margin:0;">Pacto de Transformação (60 dias)</h2>
-      ${refPill('Iniciativa', inicFoco)}
-      ${refPill('Dono', donoFoco)}
-    </div>
-    <p class="help" style="margin-top:6px;">Os primeiros movimentos do roadmap — começando pelo do Bloco 4. <b>Teste do marco:</b> daqui a 60 dias, alguém de fora consegue verificar se aconteceu?</p>
-    ${refStrip([
-      ['Ordem das conversas (Bloco 4 Lab 2)', pubsOrd],
-      ['Ajuste Pós-Debate 3 (Bloco 4)', STATE.b4?.debate3?.rodape],
-      ['Pedido no Pitch (Bloco 5)', STATE.b5?.pitch?.pedido]
-    ])}
-    ${[0,1,2].map(i=>{
-      const m = movs[i] || {};
-      return `<div class="subbox">
-        <div style="font-weight:700;font-size:.88rem;color:var(--plum);margin-bottom:6px;">Movimento ${i+1} ${i===0?'(puxado do Bloco 4)':i===2?'(opcional)':''}</div>
-        <div class="grid-3">
-          <div><label style="margin-top:4px;">Movimento</label><textarea id="b5_pc_mov_${i}" placeholder="Ação concreta do roadmap">${esc(m.movimento)}</textarea></div>
-          <div><label style="margin-top:4px;">Interlocutor</label><textarea id="b5_pc_int_${i}" placeholder="Pessoa da empresa com quem você faz acontecer">${esc(m.interlocutor)}</textarea></div>
-          <div><label style="margin-top:4px;">Marco verificável em 60 dias</label><textarea id="b5_pc_mar_${i}" placeholder="Evidência objetiva verificável em 60 dias">${esc(m.marco)}</textarea></div>
-        </div>
-      </div>`;
-    }).join('')}
-    <label style="margin-top:16px;">Pergunta da Mesa para responder em 60 dias</label>
-    <textarea id="b5_pc_perg" placeholder="A pergunta mais difícil da defesa na Mesa que o piloto/execução precisará responder em 60 dias...">${esc(pergDef)}</textarea>
-    <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="salvarB5PactoUI()">Salvar Pacto de Transformação</button></div>
-  </div>`;
-}
-function salvarB5PactoUI(){
-  const payload = {
-    movimentos: [0,1,2].map(i=>({ movimento: val(`b5_pc_mov_${i}`), interlocutor: val(`b5_pc_int_${i}`), marco: val(`b5_pc_mar_${i}`) })),
-    pergunta60d: val('b5_pc_perg')
-  };
-  setLoad(true);
-  google.script.run.withSuccessHandler(()=>{ toast('Pacto de Transformação salvo!'); recarregarEstado(false); })
-    .withFailureHandler(e=>{ setLoad(false); alert(e.message); })
-    .salvarB5Pacto(AUTH.email, AUTH.pin, AUTH.token, payload);
-}
-
 /* ==================== LEARNING LOG (SALVAMENTO LIVRE + CONTEXTO DO BLOCO) ==================== */
 function renderLL(k){
   const sp = LL_SPEC[k], reg = STATE.ll.registros[sp.campo] || {};
-  const savedAuth = STATE.ll.devolucao?.autorizacao || '';
   const all = Object.values(LL_SPEC).map(s => {
     const r = STATE.ll.registros[s.campo];
     return `<tr><th>${esc(s.campo)}</th><td>${r ? `<b>Q1:</b> ${esc(r.q1)}<br><b>Q2:</b> ${r.q2 ? esc(r.q2) : '—'}` : '—'}</td><td>${r ? esc(r.status) : '—'}</td></tr>`;
@@ -1755,26 +1689,15 @@ function renderLL(k){
     ctxStrip = refStrip([
       ['Iniciativa em foco', inicFoco],
       ['1º público impactado (Bloco 4)', pub1],
-      ['1º movimento do Pacto', STATE.b5?.pacto?.movimentos?.[0]?.movimento || STATE.b4?.lab1?.primeiroMovimento?.acao]
+      ['1º movimento (Bloco 4)', STATE.b4?.lab1?.primeiroMovimento?.acao]
     ]);
   } else if(k === 'BLOCO_5_LL_MUDANCA'){
-    const marcos = (STATE.b5?.pacto?.movimentos||[]).filter(m=>m.marco).map((m,i)=>`${i+1}. ${m.marco}`).join(' | ') || STATE.b4?.lab1?.primeiroMovimento?.marco60d;
+    const marcos = STATE.b4?.lab1?.primeiroMovimento?.marco60d || '';
     ctxStrip = refStrip([
       ['Iniciativa em foco', inicFoco],
-      ['Marco(s) verificável(is) em 60 dias do seu Pacto', marcos]
+      ['Marco verificável do 1º movimento (Bloco 4)', marcos]
     ]);
   }
-
-  const authRadios = sp.hasAuth ? `
-    <label style="margin-top:16px;">Você autoriza o compartilhamento deste aprendizado com os demais participantes da formação?</label>
-    <p class="help">Nenhuma alternativa vem pré-selecionada.</p>
-    <div class="radio-group">
-      ${AUTH_DEV_OPTS.map((opt, idx) => `
-        <label class="radio-opt">
-          <input type="radio" name="ll_auth_radio" id="ll_auth_${idx}" value="${esc(opt)}" ${savedAuth === opt ? 'checked' : ''}>
-          <span>${esc(opt)}</span>
-        </label>`).join('')}
-    </div>` : '';
 
   document.getElementById('toolContent').innerHTML = `<div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
@@ -1789,22 +1712,16 @@ function renderLL(k){
     </details>
     <label>${esc(sp.q1)}</label><textarea id="ll_q1">${esc(reg.q1)}</textarea>
     <label>${esc(sp.q2)}</label><textarea id="ll_q2">${esc(reg.q2)}</textarea>
-    ${authRadios}
     <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="salvarLL('${k}')">Salvar ${esc(sp.campo)}</button></div>
   </div>`;
 }
 function salvarLL(k){
   const sp = LL_SPEC[k], q1 = val('ll_q1'), q2 = val('ll_q2');
-  let aut = '';
-  if(sp.hasAuth){
-    const sel = document.querySelector('input[name="ll_auth_radio"]:checked');
-    aut = sel ? sel.value : '';
-  }
   setLoad(true);
   google.script.run.withSuccessHandler(() => {
     toast(`"${sp.campo}" salvo no Learning Log!`);
     recarregarEstado(false);
-  }).withFailureHandler(e => { setLoad(false); alert(e.message); }).salvarLearningLog(AUTH.email, AUTH.pin, AUTH.token, sp, q1, q2, aut);
+  }).withFailureHandler(e => { setLoad(false); alert(e.message); }).salvarLearningLog(AUTH.email, AUTH.pin, AUTH.token, sp, q1, q2, '');
 }
 
 /* ==================== RELATÓRIO FINAL (PDF RESUMIDO + PDF COMPLETO + LEARNING LOG) ==================== */
@@ -1821,7 +1738,6 @@ function htmlResumoTardeParaRelatorio(st){
   const autsB3 = b3.lab2?.autonomia || [];
   const censB4 = (b4.lab1?.cenarios || []).filter(c=>c.nomeDesc||c.sinal);
   const pubsB4 = (b4.lab2?.publicos || []).filter(p=>p.publico);
-  const movsB5 = (b5.pacto?.movimentos || []).filter(m=>m.movimento||m.marco);
   const pl = b5.plano || {}, pt = b5.pitch || {};
 
   return `
@@ -1860,7 +1776,7 @@ function htmlResumoTardeParaRelatorio(st){
     ${censB4.length ? `<table><tr><th>Cenário</th><th>Sinal que avisa</th><th>O que muda no roadmap</th><th>Como a operação continua</th></tr>
       ${censB4.map(c=>`<tr><td><b>${esc(c.familia||'')}</b><br>${esc(c.nomeDesc||'—')}</td><td>${esc(c.sinal||'—')}</td><td>${esc(c.mudaRoadmap||'—')}</td><td>${esc(c.operacaoContinua||'—')}</td></tr>`).join('')}
     </table>` : ''}
-    ${b4.lab1?.primeiroMovimento?.acao ? `<div class="alert alert-ok"><b>Primeiro Movimento (Bloco 4):</b> ${esc(b4.lab1.primeiroMovimento.acao)} · <b>Interlocutor:</b> ${esc(b4.lab1.primeiroMovimento.interlocutor||'—')} · <b>Marco 60d:</b> ${esc(b4.lab1.primeiroMovimento.marco60d||'—')}</div>` : ''}
+    ${b4.lab1?.primeiroMovimento?.acao ? `<div class="alert alert-ok"><b>Primeiro Movimento (Bloco 4):</b> ${esc(b4.lab1.primeiroMovimento.acao)} · <b>Interlocutor:</b> ${esc(b4.lab1.primeiroMovimento.interlocutor||'—')} · <b>Marco verificável:</b> ${esc(b4.lab1.primeiroMovimento.marco60d||'—')}</div>` : ''}
     ${pubsB4.length ? `<h3 style="margin-top:12px;">Plano de Comunicação (3 Públicos)</h3>
       <table><tr><th>Público / Ordem</th><th>O que perde</th><th>O que ganha</th><th>Argumento</th><th>Quem leva</th></tr>
         ${pubsB4.map(p=>`<tr><td><b>${esc(p.publico)}</b><br>${esc(p.ordem||'')}</td><td>${esc(p.perde||'—')}</td><td>${esc(p.ganha||'—')}</td><td>${esc(p.argumento||'—')}</td><td>${esc(p.quemLeva||'—')}</td></tr>`).join('')}
@@ -1871,7 +1787,7 @@ function htmlResumoTardeParaRelatorio(st){
 
   <!-- BLOCO 5 COMPLETO -->
   <div class="card only-completo">
-    <div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 5 · PLANO AI-FIRST, PITCH &amp; PACTO DE 60 DIAS</div>
+    <div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 5 · PLANO AI-FIRST &amp; PITCH PARA O CONSELHO</div>
     ${b5.plano ? `<div class="alert">
       <b>Onde investir:</b> ${esc(pl.ondeInvestir||'—')}<br>
       <b>A conta:</b> Tarefa: ${esc(pl.conta?.tarefa||'—')} → Processo: ${esc(pl.conta?.processo||'—')} → Financeiro: ${esc(pl.conta?.financeiro||'—')} | Custo total: ${esc(pl.conta?.custoTotal||'—')} | Caixa vira: ${esc(pl.conta?.caixaVira||'—')}<br>
@@ -1881,24 +1797,18 @@ function htmlResumoTardeParaRelatorio(st){
       <b>Por onde começar:</b> ${esc(pl.porOndeComecar||'—')}
     </div>` : '<p class="help">Plano AI-first ainda não preenchido.</p>'}
     ${b5.pitch ? `<div class="alert"><b>Pitch para o Conselho:</b><br><b>1. Aposta:</b> ${esc(pt.aposta||'—')}<br><b>2. Conta:</b> ${esc(pt.conta||'—')}<br><b>3. Governar/Conduzir:</b> ${esc(pt.governarConduzir||'—')}<br><b>4. Pedido:</b> ${esc(pt.pedido||'—')}<br><b>Perguntas da Mesa:</b> ${esc(pt.perguntasMesa||'—')}</div>` : ''}
-    ${movsB5.length ? `<h3>Pacto de Transformação (60 dias)</h3>
-      <table><tr><th>Movimento</th><th>Interlocutor</th><th>Marco verificável em 60 dias</th></tr>
-        ${movsB5.map(m=>`<tr><td>${esc(m.movimento||'—')}</td><td>${esc(m.interlocutor||'—')}</td><td>${esc(m.marco||'—')}</td></tr>`).join('')}
-      </table>
-      ${b5.pacto?.pergunta60d?`<div class="help" style="margin-top:6px;"><b>Pergunta da Mesa para responder em 60 dias:</b> ${esc(b5.pacto.pergunta60d)}</div>`:''}` : ''}
   </div>`;
 }
 
 function renderRelatorioFinal(){
   const u=STATE.user, d1=STATE.desafios[1]||{}, d2=STATE.desafios[2]||{};
   const mc=STATE.matriz.criterios||{}, av1=STATE.matriz.avaliacoes[1]||{}, av2=STATE.matriz.avaliacoes[2]||{}, mp=STATE.matriz.priorizacao||{};
-  const llC=Object.keys(STATE.ll.registros||{}).length, cC=(STATE.desafios[1]?1:0)+(STATE.desafios[2]?1:0);
+  const llC=Object.values(LL_SPEC).filter(s=>STATE.ll.registros?.[s.campo]).length, cC=(STATE.desafios[1]?1:0)+(STATE.desafios[2]?1:0);
   const b3Ok = (STATE.b3?.statusLab1==='Salvo'||STATE.b3?.statusLab2==='Salvo')?1:0;
   const b4Ok = (STATE.b4?.statusLab1==='Salvo'||STATE.b4?.statusLab2==='Salvo')?1:0;
-  const b5Ok = (STATE.b5?.statusPlano==='Salvo'||STATE.b5?.statusPacto==='Salvo')?1:0;
+  const b5Ok = (STATE.b5?.statusPlano==='Salvo'||STATE.b5?.statusPitch==='Salvo')?1:0;
   const pct = Math.round((((cC===2?1:0)+(mp.d1?1:0)+b3Ok+b4Ok+b5Ok)/5)*100);
 
-  const movsResumo = (STATE.b5?.pacto?.movimentos || []).filter(m=>m.movimento||m.marco);
   const matRows = [
     ['C1. Nome', av1.c1, av2.c1], ['C2. Problema', av1.c2, av2.c2], ['C3. Resultado', av1.c3, av2.c3],
     ['C4. Natureza', av1.c4, av2.c4], ['C5. Alinhamento', av1.c5, av2.c5], ['C6. Potencial de valor', av1.c6, av2.c6],
@@ -1929,15 +1839,15 @@ function renderRelatorioFinal(){
     <div class="kpi-grid">
       <div class="kpi-box"><div class="kpi-lbl">Blocos (1 a 5)</div><div class="kpi-val">${pct}%</div></div>
       <div class="kpi-box"><div class="kpi-lbl">Casos Reais</div><div class="kpi-val">${cC}/2</div></div>
-      <div class="kpi-box"><div class="kpi-lbl">Pacto 60 dias</div><div class="kpi-val">${STATE.b5?.statusPacto==='Salvo'?'OK':'Pend.'}</div></div>
-      <div class="kpi-box"><div class="kpi-lbl">Learning Log</div><div class="kpi-val">${llC}/6</div></div>
+      <div class="kpi-box"><div class="kpi-lbl">Plano AI-first</div><div class="kpi-val">${STATE.b5?.statusPlano==='Salvo'?'OK':'Pend.'}</div></div>
+      <div class="kpi-box"><div class="kpi-lbl">Learning Log</div><div class="kpi-val">${llC}/5</div></div>
     </div>
   </div>
 
   <!-- INCLUÍDO EM AMBOS (RESUMIDO E COMPLETO) -->
   <div class="card" id="boxInsightsIA">
     <div class="block-eyebrow"><span class="sq sq-mint"></span> INSIGHTS EXECUTIVOS</div>
-    ${RELATORIO_IA?htmlInsights(RELATORIO_IA):'<p class="help">Clique em "Gerar Insights (Gemini)" para sintetizar sua jornada completa (portfólio, governança, roadmap e Pacto de 60 dias).</p>'}
+    ${RELATORIO_IA?htmlInsights(RELATORIO_IA):'<p class="help">Clique em "Gerar Insights (Gemini)" para sintetizar sua jornada completa (portfólio, governança, roadmap e Plano AI-first).</p>'}
   </div>
 
   <div class="card">
@@ -1947,9 +1857,6 @@ function renderRelatorioFinal(){
       <b>Critério de Valor (Bloco 2):</b> ${esc(mc.b3||'—')}<br>
       <b>Pedido ao Conselho (Bloco 5):</b> ${esc(STATE.b5?.pitch?.pedido || STATE.b5?.plano?.ondeInvestir || '—')}
     </div>
-    ${movsResumo.length ? `<table><tr><th>Pacto de 60 dias — Movimento</th><th>Interlocutor</th><th>Marco verificável</th></tr>
-      ${movsResumo.map(m=>`<tr><td>${esc(m.movimento||'—')}</td><td>${esc(m.interlocutor||'—')}</td><td>${esc(m.marco||'—')}</td></tr>`).join('')}
-    </table>` : ''}
     ${htmlCompSVG(av1,av2)}
     <div style="margin-top:14px;">${htmlMatrizGrafica(av1,av2)}</div>
   </div>
@@ -1982,7 +1889,6 @@ function renderRelatorioFinal(){
   <div class="card only-completo">
     <div class="block-eyebrow"><span class="sq sq-mint"></span> LEARNING LOG COMPLETO</div>
     <table><tr><th>Campo</th><th>Reflexões Registradas</th><th>Status</th></tr>${llRows}</table>
-    ${STATE.ll.devolucao?.autorizacao?`<div class="help" style="margin-top:8px;"><b>Autorização de compartilhamento:</b> ${esc(STATE.ll.devolucao.autorizacao)}</div>`:''}
   </div>`;
 
   if(!RELATORIO_IA && STATE.hasGemini) gerarInsightsUI(false);
@@ -1995,7 +1901,7 @@ function htmlInsights(ia){
       <div><h3>Pontos Fortes</h3><ul class="insight-list">${(ia.pontos_fortes||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
       <div><h3>Riscos &amp; Pontos Cegos</h3><ul class="insight-list">${(ia.riscos_pontos_cegos||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
     </div>
-    <h3>Plano para os Próximos 60 Dias</h3><ul class="insight-list">${(ia.plano_60_dias||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+    <h3>Próximos Passos Imediatos</h3><ul class="insight-list">${(ia.proximos_passos||ia.plano_60_dias||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
 }
 function gerarInsightsUI(forcar){
   const b=document.getElementById('boxInsightsIA'); if(b) b.innerHTML='<div class="block-eyebrow"><span class="sq sq-mint"></span> INSIGHTS EXECUTIVOS</div><p class="help">Analisando seu dossiê completo com Gemini...</p>';
@@ -2194,11 +2100,8 @@ function abrirDetalheMonitor(idx){
   } else if(det.tipo==='b5_pitch'){
     const p = det.pitch || {};
     body += `<div class="alert"><b>1. Aposta:</b> ${esc(p.aposta||'—')}<br><b>2. Conta:</b> ${esc(p.conta||'—')}<br><b>3. Governar/Conduzir:</b> ${esc(p.governarConduzir||'—')}<br><b>4. Pedido:</b> ${esc(p.pedido||'—')}<br><b>Perguntas da Mesa:</b> ${esc(p.perguntasMesa||'—')}</div>`;
-  } else if(det.tipo==='b5_pacto'){
-    const p = det.pacto || {};
-    body += `<table><tr><th>Movimento</th><th>Interlocutor</th><th>Marco 60 dias</th></tr>${(p.movimentos||[]).filter(m=>m.movimento||m.marco).map(m=>`<tr><td>${esc(m.movimento)}</td><td>${esc(m.interlocutor)}</td><td>${esc(m.marco)}</td></tr>`).join('')}</table><div class="alert"><b>Pergunta da Mesa (60d):</b> ${esc(p.pergunta60d||'—')}</div>`;
   } else if(det.tipo==='ll'){
-    body += `<div class="card" style="margin:0;"><h3>${esc(det.campo)} (${esc(det.reg.status)})</h3><p><b>Q1:</b><br>${esc(det.reg.q1||'—')}</p><p><b>Q2:</b><br>${esc(det.reg.q2||'—')}</p>${det.devolucao?`<p class="help"><b>Autorização:</b> ${esc(det.devolucao.autorizacao||'Não informada')}</p>`:''}</div>`;
+    body += `<div class="card" style="margin:0;"><h3>${esc(det.campo)} (${esc(det.reg.status)})</h3><p><b>Q1:</b><br>${esc(det.reg.q1||'—')}</p><p><b>Q2:</b><br>${esc(det.reg.q2||'—')}</p></div>`;
   } else {
     body += `<pre style="white-space:pre-wrap;font-size:.78rem;">${esc(JSON.stringify(det, null, 2))}</pre>`;
   }
