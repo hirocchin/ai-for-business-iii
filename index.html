@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>AI for Business III · Materiais da Imersão | Inteli</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --plum:#2D243C; --plum-dark:#221B2E; --mint:#6EE7B7; --mint-solid:#49B886;
+    --bg:#F6F6F7; --surface:#FFFFFF; --ink:#18181B; --muted:#6B7280;
+    --line:#E4E4E7; --line-strong:#D4D4D8; --warn-bg:#FFFBEB; --warn-ink:#92400E;
+    --ok-bg:#ECFDF5; --ok-ink:#065F46;
+    --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+    --sans:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); line-height:1.5; min-height:100vh; display:flex; flex-direction:column; }
+
+  .topbar { background:var(--surface); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:50; }
+  .site-footer { background:var(--surface); border-top:1px solid var(--line); margin-top:auto; }
+  .topbar-inner, .footer-inner { max-width:1120px; margin:0 auto; padding:14px 24px; display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; }
+  .brand { display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  .inteli-logo { display:flex; align-items:center; gap:4px; font-weight:600; font-size:1.2rem; letter-spacing:-0.03em; color:var(--plum); }
+  .course-meta { font-family:var(--mono); font-size:0.78rem; color:#52525B; }
+  .footer-right { font-family:var(--mono); font-size:0.74rem; color:var(--muted); }
+  .nav-right { display:flex; align-items:center; gap:10px; }
+  .nav-btn { font-family:var(--mono); font-size:0.8rem; padding:7px 14px; border-radius:3px; border:1px solid var(--line-strong); background:var(--surface); color:var(--ink); cursor:pointer; transition:border-color .15s, background .15s; }
+  .nav-btn.active { border-color:var(--plum); font-weight:500; }
+  .nav-btn:hover { border-color:var(--plum); background:#F4F3F7; color:var(--plum); }
+  .user-pill { font-family:var(--mono); font-size:0.75rem; color:var(--muted); }
+
+  .hero { background:var(--plum); color:#fff; padding:38px 24px 34px; }
+  .hero-inner { max-width:1120px; margin:0 auto; }
+  .eyebrow { font-family:var(--mono); font-size:0.74rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--mint); display:inline-flex; align-items:center; gap:8px; margin-bottom:12px; }
+  .sq { width:7px; height:7px; display:inline-block; flex-shrink:0; }
+  .sq-mint { background:var(--mint-solid); } .sq-mint-soft { background:#A7F3D0; } .sq-gray { background:#A1A1AA; }
+  .hero h1 { margin:0 0 10px; font-size:2.1rem; font-weight:700; letter-spacing:-0.025em; line-height:1.15; }
+  .hero p { margin:0 0 20px; color:#D4CFE0; max-width:660px; font-size:0.95rem; }
+  .hero-meta { display:flex; gap:20px; flex-wrap:wrap; font-family:var(--mono); font-size:0.78rem; color:#D4CFE0; }
+  .hero-meta span { display:inline-flex; align-items:center; gap:8px; }
+
+  body.is-auth .topbar-inner, body.is-auth .footer-inner { justify-content:center; text-align:center; }
+  body.is-auth .hero-inner { text-align:center; max-width:640px; }
+  body.is-auth .hero p { margin:0 auto 20px; }
+  body.is-auth .hero-meta { justify-content:center; }
+
+  .wrap { width:100%; max-width:1120px; margin:0 auto; padding:24px 24px 48px; flex:1; }
+  .sync-bar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px; font-family:var(--mono); font-size:0.76rem; color:var(--muted); }
+  .sync-left { display:inline-flex; align-items:center; gap:8px; }
+  .link-btn { background:none; border:none; padding:0; font-family:var(--mono); font-size:0.76rem; color:var(--plum); text-decoration:underline; cursor:pointer; }
+
+  .blocks-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:1px; background:var(--line); border:1px solid var(--line); }
+  @media(max-width:860px){ .blocks-grid{ grid-template-columns:1fr; } .hero h1{ font-size:1.65rem; } }
+  .block-cell { background:var(--surface); padding:26px 28px; min-height:215px; display:flex; flex-direction:column; justify-content:flex-start; }
+  .block-head { margin-bottom:16px; }
+  .block-eyebrow { font-family:var(--mono); font-size:0.72rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted); display:inline-flex; align-items:center; gap:8px; margin-bottom:6px; }
+  .block-title { margin:0; font-size:1.15rem; font-weight:700; color:var(--ink); }
+  .block-cell.locked .block-title { color:#71717A; font-weight:600; }
+  .locked-msg { font-family:var(--mono); font-size:0.78rem; color:var(--muted); margin-top:auto; padding-top:26px; }
+
+  .tool-list { display:flex; flex-direction:column; gap:12px; flex:1; }
+  .tool-item { width:100%; background:var(--surface); border:1px solid var(--line-strong); border-radius:3px; padding:15px 16px; display:grid; grid-template-columns:124px 1fr 20px; gap:14px; align-items:start; cursor:pointer; text-align:left; transition:border-color .15s, background .15s; }
+  .tool-item:hover { border-color:var(--plum); background:#FAFAFC; }
+  @media(max-width:560px){ .tool-item{ grid-template-columns:1fr 18px; } .tool-meta-col{ grid-column:1/-1; display:flex; gap:10px; align-items:center; } }
+  .tool-meta-col { display:flex; flex-direction:column; align-items:flex-start; gap:6px; padding-top:2px; }
+  .tool-type { font-family:var(--mono); font-size:0.68rem; letter-spacing:0.06em; text-transform:uppercase; color:var(--muted); }
+  .tool-name { font-weight:600; font-size:0.94rem; color:var(--ink); margin-bottom:3px; }
+  .tool-desc { font-size:0.82rem; color:var(--muted); line-height:1.42; }
+  .tool-arrow { font-family:var(--mono); color:#52525B; text-align:right; }
+  .st-tag { display:inline-block; font-family:var(--mono); font-size:0.64rem; padding:2px 7px; border-radius:2px; background:#F4F4F5; color:#52525B; white-space:nowrap; }
+  .st-ok { background:var(--ok-bg); color:var(--ok-ink); }
+  .st-warn { background:var(--warn-bg); color:var(--warn-ink); }
+
+  .report-banner { margin-top:18px; background:var(--plum); color:#fff; padding:22px 26px; display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; }
+  .report-banner h3 { margin:0 0 4px; color:#fff; font-size:1.06rem; }
+  .report-banner p { margin:0; font-size:0.84rem; color:#D4CFE0; }
+  .btn-mint { font-family:var(--mono); font-size:0.8rem; padding:10px 18px; border-radius:3px; border:1px solid var(--mint); background:var(--mint); color:var(--plum-dark); cursor:pointer; font-weight:600; transition:all .15s; }
+  .btn-mint:hover { background:var(--plum-dark); border-color:var(--mint); color:#ffffff; }
+
+  .auth-wrap { max-width:540px; margin:12px auto 0; background:var(--surface); border:1px solid var(--line); padding:28px; }
+  .auth-tabs { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:20px; }
+  .auth-tab { font-family:var(--mono); font-size:0.78rem; padding:10px 8px; border:1px solid var(--line-strong); background:#fff; cursor:pointer; color:var(--ink); transition:all .15s; }
+  .auth-tab:hover, .auth-tab.active { background:var(--plum); border-color:var(--plum); color:#ffffff; }
+
+  /* TODOS OS BOTÕES BRANCOS FORA DO MENU -> HOVER ESCURO COM LETRA BRANCA */
+  .btn { font-family:var(--mono); font-size:0.8rem; padding:10px 16px; border-radius:3px; border:1px solid var(--plum); background:var(--plum); color:#fff; cursor:pointer; font-weight:500; transition:all .15s; }
+  .btn:hover { background:var(--plum-dark); border-color:var(--plum-dark); color:#fff; }
+  .btn-ok { background:#166534; border-color:#166534; color:#fff; }
+  .btn-ok:hover { background:#14532D; border-color:#14532D; color:#fff; }
+  .btn-outline { background:#ffffff; color:var(--ink); border-color:var(--line-strong); }
+  .btn-outline:hover { background:var(--plum); border-color:var(--plum); color:#ffffff; }
+  .btn-sm { padding:6px 10px; font-size:0.72rem; }
+
+  .ws-bar { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
+  .card { background:var(--surface); border:1px solid var(--line); padding:24px; margin-bottom:16px; }
+  .card h2 { margin:0 0 6px; font-size:1.25rem; }
+  .card h3 { margin:16px 0 8px; font-size:1rem; color:var(--plum); }
+  label { display:block; font-weight:600; font-size:0.88rem; margin:14px 0 4px; }
+  .help { font-size:0.8rem; color:var(--muted); margin:0 0 6px; }
+  input[type=text], input[type=email], input[type=password], select, textarea { width:100%; padding:10px 12px; border:1px solid var(--line-strong); border-radius:3px; font-family:var(--sans); font-size:0.9rem; background:#fff; color:var(--ink); }
+  input:focus, select:focus, textarea:focus { outline:none; border-color:var(--plum); }
+  textarea { min-height:74px; resize:vertical; }
+  .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media(max-width:760px){ .grid-2{ grid-template-columns:1fr; } }
+
+  .alert { padding:12px 14px; border-left:3px solid var(--plum); background:#F4F3F7; font-size:0.85rem; margin:10px 0; }
+  .alert-warn { border-left-color:#D97706; background:var(--warn-bg); color:var(--warn-ink); }
+  .alert-ok { border-left-color:var(--mint-solid); background:var(--ok-bg); color:var(--ok-ink); }
+
+  /* BLOCO 4: DECISÕES VIGENTES VS HISTÓRICO (HOMOLOGAÇÃO 8.2) */
+  .vigente-card { border:2px solid var(--plum); background:#FAF9FC; padding:18px 20px; margin:14px 0; }
+  .vigente-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:12px; }
+  @media(max-width:700px){ .vigente-grid{ grid-template-columns:1fr; } }
+  .vigente-case { background:#fff; border:1px solid var(--line-strong); padding:14px; }
+  .dec-vigente { font-size:1.02rem; font-weight:700; color:var(--plum); margin:4px 0; }
+  .dec-hist { font-size:0.8rem; color:var(--muted); border-top:1px dashed var(--line); padding-top:6px; margin-top:8px; }
+
+  /* RADIO GROUP (HOMOLOGAÇÃO 8.5 - SEM PRÉ-SELEÇÃO) */
+  .radio-group { display:flex; flex-direction:column; gap:8px; margin-top:8px; }
+  .radio-opt { display:flex; align-items:flex-start; gap:10px; padding:10px 12px; border:1px solid var(--line-strong); border-radius:3px; background:#fff; cursor:pointer; font-weight:500; font-size:0.86rem; margin:0; }
+  .radio-opt:hover { border-color:var(--plum); background:#FAFAFC; }
+  .radio-opt input { width:auto; margin-top:3px; }
+
+  table { width:100%; border-collapse:collapse; font-size:0.83rem; margin-top:8px; }
+  th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+  th { background:#F8F8F9; font-weight:600; }
+  .checks { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:6px; }
+  .checks label { margin:0; font-weight:400; display:flex; align-items:center; gap:7px; font-size:0.84rem; cursor:pointer; }
+  .checks input { width:auto; }
+
+  .matrix-grid { display:grid; grid-template-columns:95px 1fr 1fr 1fr; gap:4px; margin-top:10px; }
+  .m-cell { border:1px solid var(--line); padding:8px; min-height:74px; font-size:0.78rem; background:#fff; }
+  .m-head { background:#F4F4F5; font-family:var(--mono); font-size:0.72rem; font-weight:600; display:flex; align-items:center; justify-content:center; text-align:center; padding:6px; }
+  .m-pill { display:block; background:var(--plum); color:#fff; padding:4px 7px; border-radius:2px; margin-top:4px; font-size:0.76rem; }
+
+  .kpi-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:14px 0; }
+  @media(max-width:720px){ .kpi-grid{ grid-template-columns:repeat(2,1fr); } }
+  .kpi-box { border:1px solid var(--line); background:#FAFAFA; padding:14px 16px; }
+  .kpi-lbl { font-family:var(--mono); font-size:0.68rem; text-transform:uppercase; color:var(--muted); }
+  .kpi-val { font-size:1.55rem; font-weight:700; color:var(--plum); margin-top:4px; }
+  .prog-track { width:100%; height:10px; background:#E4E4E7; border-radius:2px; overflow:hidden; margin-top:8px; }
+  .prog-fill { height:100%; background:var(--mint-solid); transition:width .3s; }
+  .chart-box { border:1px solid var(--line); padding:14px; background:#fff; margin-top:10px; }
+  .insight-list { margin:6px 0 0; padding-left:18px; font-size:0.88rem; }
+  .insight-list li { margin-bottom:4px; }
+
+  .pie-wrap { display:grid; grid-template-columns:210px 1fr; gap:24px; align-items:center; margin-top:14px; }
+  @media(max-width:680px){ .pie-wrap{ grid-template-columns:1fr; justify-items:center; } }
+  .legend-item { display:flex; gap:10px; align-items:flex-start; padding:8px 0; border-bottom:1px solid var(--line); }
+  .legend-dot { width:12px; height:12px; border-radius:2px; margin-top:4px; flex-shrink:0; }
+
+  .resp-btn { width:100%; text-align:left; background:#fff; border:1px solid var(--line-strong); border-radius:3px; padding:16px 18px; margin-bottom:10px; cursor:pointer; transition:all .15s; display:flex; justify-content:space-between; align-items:flex-start; gap:14px; }
+  .resp-btn:hover { background:var(--plum); border-color:var(--plum); color:#ffffff; }
+  .resp-btn:hover .resp-meta, .resp-btn:hover .resp-summary { color:#E4E1EC; }
+  .resp-btn:hover .st-tag { background:rgba(255,255,255,0.18); color:#fff; }
+  .resp-name { font-weight:700; font-size:0.96rem; margin-bottom:2px; }
+  .resp-meta { font-family:var(--mono); font-size:0.74rem; color:var(--muted); margin-bottom:6px; }
+  .resp-summary { font-size:0.85rem; color:#3F3F46; line-height:1.45; }
+
+  .pend-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:10px; margin-top:10px; }
+  .pend-card { background:#FAFAFA; border:1px dashed var(--line-strong); padding:12px 14px; font-size:0.83rem; }
+  .adm-row { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px 14px; border:1px solid var(--line-strong); border-radius:3px; background:#fff; margin-bottom:10px; flex-wrap:wrap; }
+  .adm-row-main { flex:1; min-width:200px; }
+
+  .modal-backdrop { position:fixed; inset:0; background:rgba(24,24,27,0.62); z-index:900; display:flex; align-items:center; justify-content:center; padding:18px; }
+  .modal-box { background:#fff; width:100%; max-width:860px; max-height:88vh; overflow-y:auto; border:1px solid var(--line); padding:24px; }
+  .modal-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; border-bottom:1px solid var(--line); padding-bottom:12px; margin-bottom:14px; flex-wrap:wrap; }
+
+  details { border:1px solid var(--line); background:#FAFAFA; padding:10px 14px; margin-bottom:12px; }
+  summary { cursor:pointer; font-family:var(--mono); font-size:0.8rem; font-weight:600; color:var(--plum); }
+  .hidden { display:none !important; }
+  #toast { position:fixed; bottom:20px; right:20px; background:var(--plum); color:#fff; font-family:var(--mono); font-size:0.8rem; padding:12px 18px; border-left:3px solid var(--mint); z-index:999; display:none; }
+  #loader { position:fixed; inset:0; background:rgba(255,255,255,0.75); display:none; align-items:center; justify-content:center; z-index:998; font-family:var(--mono); font-size:0.88rem; color:var(--plum); }
+
+  @media print {
+    * { -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
+    .no-print, .topbar, .site-footer, .hero, .ws-bar, .btn, .btn-mint, .report-banner { display:none !important; }
+    body.print-resumido .only-completo { display:none !important; }
+    body { background:#fff; }
+    .wrap { max-width:100%; padding:0; }
+    .card { border:1px solid #cbd5e1; page-break-inside:avoid; padding:16px; margin-bottom:12px; }
+    tr { page-break-inside:avoid; }
+  }
+</style>
+</head>
+<body class="is-auth">
+
+<div id="loader">Sincronizando com a base da turma...</div>
+<div id="toast"></div>
+
+<!-- MODAL DO ADMINISTRADOR -->
+<div id="adminModal" class="modal-backdrop hidden no-print" onclick="if(event.target===this) fecharModal()">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div>
+        <div class="block-eyebrow" id="modalEyebrow">RESPOSTAS DO PARTICIPANTE</div>
+        <h2 style="margin:0;" id="modalTitle">Nome</h2>
+        <div class="help" id="modalSub" style="margin-top:4px;"></div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-outline btn-sm" id="modalBtnDossie">Ver dossiê completo</button>
+        <button class="btn btn-outline btn-sm" onclick="fecharModal()">Fechar ✕</button>
+      </div>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="inteli-logo">
+        <span>inteli</span>
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="3" cy="11" r="1.1" fill="#2D243C"/><circle cx="7" cy="11" r="1.1" fill="#2D243C"/><circle cx="7" cy="7" r="1.1" fill="#2D243C"/><circle cx="11" cy="7" r="1.1" fill="#2D243C"/><circle cx="11" cy="3" r="1.1" fill="#2D243C"/></svg>
+      </div>
+      <div class="course-meta">AI for Business III · Estratégia e Governança · 05/12/2026</div>
+    </div>
+    <div class="nav-right hidden" id="navLogged">
+      <span class="user-pill" id="navUserPill"></span>
+      <button class="nav-btn active" id="navBtnMain" onclick="irHomeLogada()">Materiais</button>
+      <button class="nav-btn" onclick="logout()">Sair</button>
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero" id="heroBanner">
+  <div class="hero-inner">
+    <div class="eyebrow"><span class="sq sq-mint"></span> INTELI EXEC · TURMA ABERTA</div>
+    <h1 id="heroTitle">Acesso à Imersão</h1>
+    <p id="heroDesc">Crie seu cadastro no início da aula ou acesse com seu e-mail e PIN. Os materiais de cada bloco aparecem automaticamente no momento em que o docente os liberar.</p>
+    <div class="hero-meta">
+      <span><span class="sq sq-mint"></span> Sábado, 05/12/2026</span>
+      <span><span class="sq sq-mint"></span> Cinco blocos</span>
+      <span><span class="sq sq-mint"></span> Três Debates Críticos</span>
+    </div>
+  </div>
+</section>
+
+<!-- 1. AUTH UNIFICADO (CADASTRO / LOGIN) -->
+<main class="wrap" id="viewAuth">
+  <div class="auth-wrap">
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tabBtnCad" onclick="toggleAuthMode('cadastro')">Primeiro acesso (Cadastrar)</button>
+      <button class="auth-tab" id="tabBtnLog" onclick="toggleAuthMode('login')">Já tenho cadastro (Entrar)</button>
+    </div>
+
+    <div id="formCadastro">
+      <p class="help">Cadastro único por nome e e-mail. Suas respostas ficam isoladas na sua conta e pré-preenchem automaticamente os blocos seguintes.</p>
+      <label>Nome completo *</label><input type="text" id="cad_nome" placeholder="Ex: Maria Clara Mendes">
+      <label>E-mail (será seu login) *</label><input type="email" id="cad_email" placeholder="nome@empresa.com">
+      <div class="grid-2">
+        <div><label>Empresa / Organização *</label><input type="text" id="cad_empresa"></div>
+        <div><label>Cargo *</label><input type="text" id="cad_cargo"></div>
+      </div>
+      <div class="grid-2">
+        <div><label>Setor de atuação *</label><input type="text" id="cad_setor" placeholder="Ex: Financeiro, Indústria, Varejo"></div>
+        <div><label>Mesa de Decisão *</label><select id="cad_mesa"><option value="">Selecione...</option><option>Mesa 1</option><option>Mesa 2</option><option>Mesa 3</option><option>Mesa 4</option><option>Mesa 5</option></select></div>
+      </div>
+      <label>Crie um PIN numérico (4 dígitos) *</label><input type="password" id="cad_pin" inputmode="numeric" maxlength="8" placeholder="Ex: 1234">
+      <div style="margin-top:18px;"><button class="btn" style="width:100%" onclick="fazerCadastro()">Criar cadastro e acessar Materiais →</button></div>
+    </div>
+
+    <div id="formLogin" class="hidden">
+      <p class="help">Informe seu e-mail e PIN para recuperar todos os seus blocos salvos.</p>
+      <label>E-mail *</label><input type="email" id="log_email" placeholder="nome@empresa.com">
+      <label>PIN *</label><input type="password" id="log_pin" inputmode="numeric" maxlength="16" onkeydown="if(event.key==='Enter') fazerLogin()">
+      <div style="margin-top:18px;"><button class="btn" style="width:100%" onclick="fazerLogin()">Entrar →</button></div>
+    </div>
+  </div>
+</main>
+
+<!-- 2. MATERIAIS (PARTICIPANTE) -->
+<main class="wrap hidden" id="viewMateriais">
+  <div class="sync-bar">
+    <div class="sync-left"><span class="sq sq-mint-soft"></span><span id="syncText">Atualizado às --:-- · nova verificação a cada 20 segundos</span></div>
+    <button class="link-btn" onclick="recarregarEstado(false)">Atualizar agora</button>
+  </div>
+  <div class="blocks-grid" id="blocksGrid"></div>
+  <div class="report-banner">
+    <div>
+      <h3>Relatório Executivo Final · PDF Resumido &amp; PDF Completo</h3>
+      <p>Visualize gráficos, gere insights com Gemini e baixe tanto o resumo executivo quanto o dossiê completo com tudo que você preencheu no dia.</p>
+    </div>
+    <button class="btn-mint" onclick="openTool('relatorio_final')">Abrir Relatório Final →</button>
+  </div>
+</main>
+
+<!-- 3. WORKSPACE PARTICIPANTE -->
+<main class="wrap hidden" id="viewTool">
+  <div class="ws-bar no-print">
+    <button class="btn btn-outline" onclick="voltarMateriais()">← Voltar para Materiais</button>
+    <button class="btn btn-outline" id="btnPrintTop" onclick="imprimirSimples()">Imprimir / Salvar PDF</button>
+  </div>
+  <div id="toolContent"></div>
+</main>
+
+<!-- 4. PAINEL DOCENTE / ADMIN -->
+<main class="wrap hidden" id="viewAdmin">
+  <div class="sync-bar">
+    <div class="sync-left"><span class="sq sq-mint"></span><span id="adminSyncText">Painel Docente · atualização automática a cada 20s</span></div>
+    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+      <button class="btn btn-outline btn-sm hidden" id="btnAdminBack" onclick="adminVoltarOverview()">← Voltar aos Blocos</button>
+      <button class="btn btn-outline btn-sm" onclick="adminAuditarUI()">Auditar Isolamento</button>
+      <button class="link-btn" onclick="adminAtualizarAgora(false)">Atualizar agora</button>
+    </div>
+  </div>
+  <div id="adminContent"></div>
+</main>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="brand">
+      <div class="inteli-logo">
+        <span>inteli</span>
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="3" cy="11" r="1.1" fill="#2D243C"/><circle cx="7" cy="11" r="1.1" fill="#2D243C"/><circle cx="7" cy="7" r="1.1" fill="#2D243C"/><circle cx="11" cy="7" r="1.1" fill="#2D243C"/><circle cx="11" cy="3" r="1.1" fill="#2D243C"/></svg>
+      </div>
+      <div class="course-meta">AI for Business III · Estratégia e Governança · 05/12/2026</div>
+    </div>
+    <div class="footer-right">INTELI EXEC · TURMA ABERTA</div>
+  </div>
+</footer>
+
+<script>
+const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbyuYUWX2Jm9ELgUHD1VXwKAJy1JHmBNfBB8EUED-gckkmmH-BHNXdhbal89DRT0UUib/exec';
+
+if (!window.google || !window.google.script) {
+  window.google = window.google || {};
+  window.google.script = {
+    get run() {
+      const makeRunner = (onOk, onErr) => new Proxy({}, {
+        get(_, prop) {
+          if (prop === 'withSuccessHandler') return (fn) => makeRunner(fn, onErr);
+          if (prop === 'withFailureHandler') return (fn) => makeRunner(onOk, fn);
+          return (...args) => {
+            fetch(GAS_API_URL, {
+              method: 'POST',
+              redirect: 'follow',
+              credentials: 'omit',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ fn: prop, args })
+            })
+            .then(r => r.text())
+            .then(txt => {
+              let data;
+              try { data = JSON.parse(txt); }
+              catch (e) { throw new Error('Resposta inválida do servidor.'); }
+              if (data && data.__error) throw new Error(data.__error);
+              if (onOk) onOk(data.result);
+            })
+            .catch(err => {
+              if (onErr) onErr(err);
+              else console.error(prop, err);
+            });
+          };
+        }
+      });
+      return makeRunner(null, null);
+    }
+  };
+}
+
+let STATE = null, AUTH = { email:'', pin:'', token:'' }, CURRENT_TOOL = null, POLL_TIMER = null, RELATORIO_IA = null;
+let IS_ADMIN = false, ADMIN_AUTH = { email:'', pin:'' }, ADMIN_DATA = null, ADMIN_BLOCK = null, MONITOR_DATA = null;
+
+const PIE_COLORS = ['#2D243C', '#49B886', '#2563EB', '#D97706', '#7C3AED', '#DC2626', '#0891B2'];
+const ESTAGIOS = ['A. Oportunidade identificada, mas ainda não explorada.','B. Iniciativa em avaliação ou planejamento.','C. Experimentação ou prova de conceito em andamento.','D. Projeto-piloto em andamento ou concluído.','E. Solução implantada, mas enfrentando dificuldades.','F. Solução implantada, buscando ampliação ou escala.','G. Iniciativa anteriormente iniciada, mas suspensa ou interrompida.','H. Outro estágio.'];
+const DIMENSOES_VALOR = ['Aumento de receita','Redução de custos','Aumento da capacidade operacional','Redução de prazos','Melhoria da qualidade','Melhoria da experiência do cliente','Redução de riscos','Diferenciação competitiva','Desenvolvimento de novos produtos ou serviços','Aprendizado organizacional','Construção de capacidades para escala','Outra'];
+const NATUREZAS = ['Iniciativa que utiliza inteligência artificial.','Alternativa que não utiliza inteligência artificial.','Capacidade estruturante necessária para outras iniciativas.','Manutenção temporária da situação atual.','Solução ou abordagem ainda não definida.'];
+const DECISOES_OPT = ['A. Investir — Autorizar início, continuidade ou ampliação.','B. Iterar — Etapa adicional de experimentação ou validação.','C. Encerrar — Interromper iniciativa já iniciada.','D. Não iniciar — Não autorizar o início nas condições atuais.'];
+const AUTH_DEV_OPTS = [
+  'Sim, com minha identificação.',
+  'Sim, desde que o registro seja anonimizado.',
+  'Não autorizo o compartilhamento.'
+];
+
+const LL_SPEC = {
+  BLOCO_1_LL_CONTEXTO: {
+    key:'BLOCO_1_LL_CONTEXTO', campo:'Contexto', passo:'Tecnologias emergentes', bloco:'Bloco Oficial 1 (5 min)', guia:'O que mudou lá fora?',
+    q1:'1.1 Em que estágio minha organização realmente se encontra na jornada de adoção de inteligência artificial?',
+    q2:'1.2 O que eu vinha tratando como problema tecnológico que talvez seja um problema organizacional?'
+  },
+  BLOCO_2_LL_COMPREENSAO: {
+    key:'BLOCO_2_LL_COMPREENSAO', campo:'Compreensão', passo:'Conhecimento', bloco:'Bloco Oficial 2 (5 min)', guia:'O que eu entendi que não entendia?',
+    q1:'2.1 O que passei a compreender sobre geração de valor com inteligência artificial que não compreendia antes desta formação?',
+    q2:'2.2 Como eu avaliava anteriormente as iniciativas de inteligência artificial da minha organização e o que mudou na minha forma de avaliá-las?'
+  },
+  BLOCO_3_LL_PRESSUPOSTO: {
+    key:'BLOCO_3_LL_PRESSUPOSTO', campo:'Pressuposto em revisão', passo:'Reflexão', bloco:'Bloco Oficial 3', guia:'O que isso derruba do que eu achava?',
+    q1:'3.1 Que crença ou pressuposto sobre a adoção de inteligência artificial este bloco colocou em questão?',
+    q2:'3.2 Que decisão passo a tomar de outro modo em razão dessa revisão de pressuposto?'
+  },
+  BLOCO_5_LL_PONTO: {
+    key:'BLOCO_5_LL_PONTO', campo:'Ponto de contato', passo:'Aplicação', bloco:'Bloco Oficial 5', guia:'Onde isso encosta no real?',
+    q1:'4.1 Em qual situação concreta da minha organização os aprendizados desta formação encontram aplicação direta?',
+    q2:'4.2 O que essa situação exige de mim, como executivo ou líder, diante do que passei a compreender nesta formação?'
+  },
+  BLOCO_5_LL_MUDANCA: {
+    key:'BLOCO_5_LL_MUDANCA', campo:'Mudança esperada', passo:'Transformação', bloco:'Bloco Oficial 5', guia:'O que deve mudar e como eu saberei?',
+    q1:'5.1 Que mudança concreta espero promover na minha atuação profissional ou na minha organização a partir dos aprendizados desta formação?',
+    q2:'5.2 Qual sinal observável permitirá verificar se essa mudança efetivamente ocorreu?'
+  },
+  CICLO60_LL_DEVOLUCAO: {
+    key:'CICLO60_LL_DEVOLUCAO', campo:'Devolução ao grupo', passo:'Comunidade', bloco:'Ciclo de 60 dias', guia:'O que disso serve aos outros?',
+    q1:'6.1 O que aprendi ao tentar aplicar os conhecimentos desta formação na minha organização que considero relevante compartilhar com os demais participantes?',
+    q2:'6.2 O que incorporei à minha compreensão ou à minha atuação profissional a partir das experiências e reflexões compartilhadas pelos demais participantes?',
+    hasAuth:true, q2Optional:true
+  }
+};
+
+const BLOCKS_DEF = [
+  { eyebrow:'BLOCO 1', title:'Abertura e Mapa da Transformação', items:[
+    { id:'desafios', cfgKey:'BLOCO_1_DESAFIOS', type:'FORMULÁRIO', name:'Registro dos Desafios Organizacionais Reais', desc:'Registre os dois casos reais base de todo o dia (14 min).' },
+    { id:'ll_BLOCO_1_LL_CONTEXTO', cfgKey:'BLOCO_1_LL_CONTEXTO', type:'LEARNING LOG', name:'Campo 1 — Contexto', desc:'O que mudou lá fora? Estágio real da organização (5 min).' }
+  ]},
+  { eyebrow:'BLOCO 2', title:'Onde está o valor', items:[
+    { id:'matriz', cfgKey:'BLOCO_2_MATRIZ', type:'FERRAMENTA', name:'Matriz de Portfólio', desc:'Critério próprio de valor, avaliação comparativa e priorização (18 min).' },
+    { id:'decisoes', cfgKey:'BLOCO_2_DECISOES', type:'FERRAMENTA', name:'Registro de Decisões', desc:'Investir, iterar, encerrar ou não iniciar com premissas e trade-offs (15 min).' },
+    { id:'debate', cfgKey:'BLOCO_2_DEBATE', type:'DEBATE CRÍTICO', name:'Rubrica do Debate Crítico 1', desc:'Contraditório estruturado nas Mesas de Decisão (30 min).' },
+    { id:'pos_debate', cfgKey:'BLOCO_2_POS_DEBATE', type:'REVISÃO', name:'Revisão Pós-Debate Crítico 1', desc:'Reflexão sobre as críticas recebidas e decisão final (5 min).' },
+    { id:'ll_BLOCO_2_LL_COMPREENSAO', cfgKey:'BLOCO_2_LL_COMPREENSAO', type:'LEARNING LOG', name:'Campo 2 — Compreensão', desc:'O que eu entendi que não entendia sobre valor? (5 min).' }
+  ]},
+  { eyebrow:'BLOCO 3', title:'Governança e alçadas', items:[
+    { id:'ll_BLOCO_3_LL_PRESSUPOSTO', cfgKey:'BLOCO_3_LL_PRESSUPOSTO', type:'LEARNING LOG', name:'Campo 3 — Pressuposto em revisão', desc:'O que isso derruba do que eu achava sobre governança?' }
+  ]},
+  { eyebrow:'BLOCO 4', title:'Cenários, roadmap e comunicação da mudança', items:[
+    { id:'consulta_b4', cfgKey:'BLOCO_4_CONSULTA', type:'CONSULTA', name:'Painel Consolidado dos Artefatos', desc:'Insumo com suas decisões vigentes e reflexões para cenários, roadmap, resistências à adoção e comunicação da mudança.', noMonitor:true }
+  ]},
+  { eyebrow:'BLOCO 5', title:'Consolidação e Defesa do Plano', items:[
+    { id:'ll_BLOCO_5_LL_PONTO', cfgKey:'BLOCO_5_LL_PONTO', type:'LEARNING LOG', name:'Campo 4 — Ponto de contato', desc:'Onde isso encosta no real? Aplicação concreta.' },
+    { id:'ll_BLOCO_5_LL_MUDANCA', cfgKey:'BLOCO_5_LL_MUDANCA', type:'LEARNING LOG', name:'Campo 5 — Mudança esperada', desc:'O que deve mudar e qual sinal observável em 60 dias?' }
+  ]},
+  { eyebrow:'CICLO DE 60 DIAS', title:'Comunidade e acompanhamento', items:[
+    { id:'ll_CICLO60_LL_DEVOLUCAO', cfgKey:'CICLO60_LL_DEVOLUCAO', type:'LEARNING LOG', name:'Campo 6 — Devolução ao grupo', desc:'O que disso serve aos outros? Compartilhamento autorizado de aprendizados.' }
+  ]}
+];
+
+function setLoad(on){ document.getElementById('loader').style.display = on ? 'flex' : 'none'; }
+function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.style.display='block'; setTimeout(()=>t.style.display='none',3500); }
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function val(id){ return (document.getElementById(id)?.value||'').trim(); }
+function isLib(k, cfg){ const v=((cfg||STATE?.config)?.[k]||'NAO'); return v==='SIM'||v==='LIBERADO'; }
+function findItemMeta(toolId){ for(const b of BLOCKS_DEF) for(const it of b.items) if(it.id===toolId) return { bloco:b.eyebrow+' — '+b.title, ...it }; return { bloco:'', name:toolId }; }
+
+window.onload = function(){
+  const sa = localStorage.getItem('ai4b_v3_admin');
+  if(sa){ try{ ADMIN_AUTH=JSON.parse(sa); if(ADMIN_AUTH.email && ADMIN_AUTH.pin){ entrarAdmin(true); return; } }catch(e){} }
+  const su = localStorage.getItem('ai4b_v3_auth');
+  if(su){ try{ AUTH=JSON.parse(su); if(AUTH.email && AUTH.pin){ recarregarEstado(true); return; } }catch(e){} }
+};
+
+function toggleAuthMode(m){
+  document.getElementById('tabBtnCad').classList.toggle('active', m==='cadastro');
+  document.getElementById('tabBtnLog').classList.toggle('active', m==='login');
+  document.getElementById('formCadastro').classList.toggle('hidden', m!=='cadastro');
+  document.getElementById('formLogin').classList.toggle('hidden', m!=='login');
+}
+
+function irHomeLogada(){ if(IS_ADMIN) adminVoltarOverview(); else voltarMateriais(); }
+
+function resetParaLogin(){
+  if(POLL_TIMER){ clearInterval(POLL_TIMER); POLL_TIMER=null; }
+  STATE=null; CURRENT_TOOL=null; RELATORIO_IA=null; IS_ADMIN=false; ADMIN_DATA=null; ADMIN_BLOCK=null; MONITOR_DATA=null;
+  AUTH={email:'',pin:'',token:''}; ADMIN_AUTH={email:'',pin:''};
+  localStorage.removeItem('ai4b_v3_auth'); localStorage.removeItem('ai4b_v3_admin');
+  document.body.classList.remove('print-resumido','print-completo');
+  document.body.classList.add('is-auth');
+  ['navLogged','viewMateriais','viewTool','viewAdmin','adminModal'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+  document.getElementById('toolContent').innerHTML=''; document.getElementById('adminContent').innerHTML='';
+  document.getElementById('heroBanner').classList.remove('hidden');
+  document.getElementById('heroTitle').textContent='Acesso à Imersão';
+  document.getElementById('heroDesc').textContent='Crie seu cadastro no início da aula ou acesse com seu e-mail e PIN. Os materiais de cada bloco aparecem automaticamente no momento em que o docente os liberar.';
+  document.getElementById('viewAuth').classList.remove('hidden');
+  ['cad_pin','log_pin'].forEach(id=>{ const e=document.getElementById(id); if(e) e.value=''; });
+  toggleAuthMode('login');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function logout(){
+  if(!IS_ADMIN && AUTH.email && AUTH.pin){
+    const {email,pin,token}=AUTH;
+    resetParaLogin(); toast('Sessão encerrada com segurança.');
+    google.script.run.fazerLogoutServidor(email,pin,token);
+  } else { resetParaLogin(); toast('Sessão encerrada.'); }
+}
+
+function imprimirSimples(){
+  document.body.classList.remove('print-resumido');
+  document.body.classList.add('print-completo');
+  window.print();
+}
+
+function imprimirRelatorio(modo){
+  document.body.classList.remove('print-resumido','print-completo');
+  document.body.classList.add(modo === 'resumido' ? 'print-resumido' : 'print-completo');
+  const tag = document.getElementById('relModoPrintLabel');
+  if(tag) tag.textContent = modo === 'resumido' ? 'RELATÓRIO EXECUTIVO RESUMIDO' : 'DOSSIÊ COMPLETO DA IMERSÃO (TODOS OS BLOCOS)';
+  window.print();
+}
+
+function baixarLearningLogPDF(){
+  const url = (STATE?.config?.URL_LEARNING_LOG_PDF || '').trim();
+  if(!url || !url.startsWith('http')){
+    return alert('O link do PDF editável do Learning Log ainda não foi configurado na aba Config (URL_LEARNING_LOG_PDF).');
+  }
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
+
+/* ==================== LOGIN UNIFICADO & CADASTRO ==================== */
+function fazerCadastro(){
+  const d = { nome:val('cad_nome'), email:val('cad_email'), empresa:val('cad_empresa'), cargo:val('cad_cargo'), setor:val('cad_setor'), mesa:val('cad_mesa'), pin:val('cad_pin') };
+  if(!d.nome||!d.email||!d.empresa||!d.cargo||!d.setor||!d.mesa||d.pin.length<4) return alert('Preencha todos os campos e defina um PIN de pelo menos 4 dígitos.');
+  setLoad(true);
+  google.script.run.withSuccessHandler(st=>{
+    setLoad(false); AUTH={email:d.email.toLowerCase(), pin:d.pin, token:st.user.sessionToken};
+    entrarParticipante(st); toast('Cadastro criado!');
+  }).withFailureHandler(e=>{ setLoad(false); alert(e.message); }).registrarParticipante(d);
+}
+
+function fazerLogin(){
+  const email=val('log_email').toLowerCase(), pin=val('log_pin');
+  if(!email||!pin) return alert('Informe e-mail e PIN.');
+  setLoad(true);
+  google.script.run.withSuccessHandler(res=>{
+    setLoad(false);
+    if(res.role === 'admin'){
+      ADMIN_AUTH = { email, pin };
+      iniciarSessaoAdmin(res, true);
+    } else {
+      if(res.user.email !== email){ resetParaLogin(); return alert('Divergência de sessão detectada. Entre novamente.'); }
+      AUTH = { email, pin, token: res.user.sessionToken };
+      entrarParticipante(res);
+    }
+  }).withFailureHandler(e=>{
+    setLoad(false); alert(e.message);
+  }).autenticarUnificado(email, pin, '');
+}
+
+function recarregarEstado(isLogin){
+  setLoad(true);
+  google.script.run.withSuccessHandler(st=>{
+    setLoad(false);
+    if(st.user.email !== AUTH.email){ resetParaLogin(); return alert('Divergência de sessão detectada. Entre novamente.'); }
+    AUTH.token = st.user.sessionToken;
+    entrarParticipante(st);
+    if(!isLogin) toast('Sincronizado.');
+  }).withFailureHandler(e=>{
+    setLoad(false); localStorage.removeItem('ai4b_v3_auth'); alert(e.message);
+    if(!isLogin) resetParaLogin();
+  }).loginECarregarEstado(AUTH.email, AUTH.pin, AUTH.token);
+}
+
+function entrarParticipante(st){
+  IS_ADMIN=false; STATE=st; document.body.classList.remove('is-auth');
+  localStorage.setItem('ai4b_v3_auth', JSON.stringify(AUTH));
+  document.getElementById('viewAuth').classList.add('hidden');
+  document.getElementById('viewAdmin').classList.add('hidden');
+  document.getElementById('navLogged').classList.remove('hidden');
+  document.getElementById('navBtnMain').textContent='Materiais';
+  document.getElementById('navUserPill').textContent=`${st.user.nome} · ${st.user.mesa}`;
+  document.getElementById('heroTitle').textContent='Materiais da imersão';
+  document.getElementById('heroDesc').textContent='Os materiais de cada bloco aparecem aqui no momento em que o docente os liberar. Mantenha esta página aberta, ela se atualiza sozinha.';
+  if(CURRENT_TOOL) renderTool(CURRENT_TOOL); else voltarMateriais();
+  if(POLL_TIMER) clearInterval(POLL_TIMER);
+  POLL_TIMER = setInterval(()=>{
+    if(IS_ADMIN || !AUTH.email) return;
+    google.script.run.withSuccessHandler(r=>{
+      if(!STATE) return; STATE.config=r.config; STATE.colegasMesa=r.colegasMesa; STATE.serverTime=r.serverTime;
+      document.getElementById('syncText').textContent=`Atualizado às ${r.serverTime} · nova verificação a cada 20 segundos`;
+      if(!CURRENT_TOOL) renderMateriaisGrid();
+    }).withFailureHandler(()=>resetParaLogin()).checarLiberacoes(AUTH.email, AUTH.pin, AUTH.token);
+  }, 20000);
+}
+
+function voltarMateriais(){
+  CURRENT_TOOL=null;
+  document.getElementById('viewTool').classList.add('hidden');
+  document.getElementById('heroBanner').classList.remove('hidden');
+  document.getElementById('viewMateriais').classList.remove('hidden');
+  document.getElementById('syncText').textContent=`Atualizado às ${STATE.serverTime||'--:--'} · nova verificação a cada 20 segundos`;
+  renderMateriaisGrid(); window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function getStatusBadge(id){
+  if(id==='desafios'){ const c=(STATE.desafios[1]?1:0)+(STATE.desafios[2]?1:0); return c===2?'<span class="st-tag st-ok">2/2 SALVOS</span>':c===1?'<span class="st-tag st-warn">1/2 SALVO</span>':'<span class="st-tag">PENDENTE</span>'; }
+  if(id==='matriz') return STATE.matriz.priorizacao?.d1?'<span class="st-tag st-ok">CONCLUÍDA</span>':STATE.matriz.criterios?.b1?'<span class="st-tag st-warn">EM ANDAMENTO</span>':'<span class="st-tag">PENDENTE</span>';
+  if(id==='decisoes') return STATE.decisoes.travado?'<span class="st-tag st-ok">TRAVADO</span>':STATE.decisoes.portfolio?.c1?'<span class="st-tag st-warn">RASCUNHO</span>':'<span class="st-tag">PENDENTE</span>';
+  if(id==='debate') return '<span class="st-tag">MESA</span>';
+  if(id==='consulta_b4') return '<span class="st-tag st-ok">CONSOLIDADO</span>';
+  if(id==='pos_debate') return STATE.decisoes.posDebate?.r1?'<span class="st-tag st-ok">CONCLUÍDA</span>':STATE.rubricaRecebida?'<span class="st-tag st-warn">CRÍTICA PRONTA</span>':'<span class="st-tag">PENDENTE</span>';
+  if(id.startsWith('ll_')){
+    const r = STATE.ll.registros[LL_SPEC[id.replace('ll_','')].campo];
+    if(!r) return '<span class="st-tag">PENDENTE</span>';
+    return `<span class="st-tag ${r.status.indexOf('Parcial')===0?'st-warn':'st-ok'}">${esc(r.status.toUpperCase())}</span>`;
+  }
+  return '';
+}
+
+function renderMateriaisGrid(){
+  document.getElementById('blocksGrid').innerHTML = BLOCKS_DEF.map(blk=>{
+    const un = blk.items.filter(it=>isLib(it.cfgKey)), ok = un.length>0;
+    return `<div class="block-cell ${ok?'':'locked'}">
+      <div class="block-head"><div class="block-eyebrow"><span class="sq ${ok?'sq-mint':'sq-gray'}"></span> ${esc(blk.eyebrow)}</div><h2 class="block-title">${esc(blk.title)}</h2></div>
+      ${ok?`<div class="tool-list">${un.map(it=>`<button class="tool-item" onclick="openTool('${it.id}')"><div class="tool-meta-col"><div class="tool-type">${esc(it.type)}</div>${getStatusBadge(it.id)}</div><div><div class="tool-name">${esc(it.name)}</div><div class="tool-desc">${esc(it.desc)}</div></div><div class="tool-arrow">→</div></button>`).join('')}</div>`:`<div class="locked-msg">Aguardando liberação</div>`}
+    </div>`;
+  }).join('');
+}
+
+function openTool(id){
+  CURRENT_TOOL=id;
+  document.getElementById('heroBanner').classList.add('hidden');
+  document.getElementById('viewMateriais').classList.add('hidden');
+  document.getElementById('viewTool').classList.remove('hidden');
+  document.getElementById('btnPrintTop').classList.toggle('hidden', id === 'relatorio_final');
+  renderTool(id); window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function renderTool(id){
+  if(id==='desafios') return renderDesafios();
+  if(id==='matriz') return renderMatriz();
+  if(id==='decisoes') return renderDecisoes();
+  if(id==='debate') return renderDebate();
+  if(id==='pos_debate') return renderPosDebate();
+  if(id==='consulta_b4') return renderConsultaB4();
+  if(id==='relatorio_final') return renderRelatorioFinal();
+  if(id.startsWith('ll_')) return renderLL(id.replace('ll_',''));
+}
+
+/* ==================== HELPER: DECISÕES VIGENTES VS ORIGINAIS ==================== */
+function extrairDecisoesConsolidadas(st) {
+  const dc1 = st.decisoes.casos[1] || {}, dc2 = st.decisoes.casos[2] || {};
+  const dp = st.decisoes.portfolio || {}, pd = st.decisoes.posDebate || {};
+  const av1 = st.matriz.avaliacoes[1] || {}, av2 = st.matriz.avaliacoes[2] || {};
+  const temPos = !!pd.r1;
+  const origC1 = pd.decOrigC1 || dc1.b2 || '—', vigC1 = (temPos && pd.decAtualC1) ? pd.decAtualC1 : origC1;
+  const origC2 = pd.decOrigC2 || dc2.b2 || '—', vigC2 = (temPos && pd.decAtualC2) ? pd.decAtualC2 : origC2;
+  const prioOrig = pd.prioOrig || dp.c1 || st.matriz.priorizacao?.d1 || '—';
+  const prioVig = (temPos && pd.prioAtual) ? pd.prioAtual : prioOrig;
+  const renOrig = dp.c2 || '—', renVig = (temPos && pd.renunciaAtual) ? pd.renunciaAtual : renOrig;
+  const justOrig = dp.c3 || '—', justVig = (temPos && pd.justFinalAtual) ? pd.justFinalAtual : justOrig;
+  return {
+    temPos, nomeC1: av1.c1 || st.desafios[1]?.nome || 'Caso Real 1', nomeC2: av2.c1 || st.desafios[2]?.nome || 'Caso Real 2',
+    origC1, vigC1, altC1: temPos && vigC1 !== origC1, stC1: pd.statusConfC1 || (temPos ? 'Confirmada' : 'Pré-debate'),
+    origC2, vigC2, altC2: temPos && vigC2 !== origC2, stC2: pd.statusConfC2 || (temPos ? 'Confirmada' : 'Pré-debate'),
+    prioOrig, prioVig, altPrio: temPos && prioVig !== prioOrig,
+    renOrig, renVig, altRen: temPos && renVig !== renOrig,
+    justOrig, justVig, altJust: temPos && justVig !== justOrig, pd, dc1, dc2, av1, av2
+  };
+}
+
+function htmlPainelDecisoesVigentes(st, incluirTabelaComparativa) {
+  const x = extrairDecisoesConsolidadas(st);
+  const curto = s => String(s || '—').split('—')[0].trim();
+  const blocoDestaque = `
+    <div class="vigente-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <div class="block-eyebrow" style="margin:0;color:var(--plum);"><span class="sq sq-mint"></span> ${x.temPos ? 'DECISÕES VIGENTES APÓS O DEBATE CRÍTICO 1' : 'DECISÕES REGISTRADAS (PRÉ-DEBATE)'}</div>
+        ${x.temPos ? `<span class="st-tag st-ok">VERSÃO VIGENTE PÓS-DEBATE</span>` : `<span class="st-tag st-warn">AGUARDANDO REVISÃO PÓS-DEBATE</span>`}
+      </div>
+      <div class="vigente-grid">
+        <div class="vigente-case">
+          <div style="font-family:var(--mono);font-size:.7rem;color:var(--muted);">CASO REAL 1</div>
+          <div style="font-weight:700;font-size:.95rem;">${esc(x.nomeC1)}</div>
+          <div style="margin-top:8px;font-family:var(--mono);font-size:.68rem;color:var(--muted);">DECISÃO VIGENTE</div>
+          <div class="dec-vigente">${esc(x.vigC1)}</div>
+          <span class="st-tag ${x.stC1==='Confirmada'?'st-ok':'st-warn'}">${esc(x.stC1)}</span>
+          ${x.temPos ? `<div class="dec-hist"><b>Histórico (Decisão original pré-debate):</b> ${esc(curto(x.origC1))} · <em>${x.altC1 ? 'Alterada após debate' : 'Mantida'}</em></div>` : ''}
+        </div>
+        <div class="vigente-case">
+          <div style="font-family:var(--mono);font-size:.7rem;color:var(--muted);">CASO REAL 2</div>
+          <div style="font-weight:700;font-size:.95rem;">${esc(x.nomeC2)}</div>
+          <div style="margin-top:8px;font-family:var(--mono);font-size:.68rem;color:var(--muted);">DECISÃO VIGENTE</div>
+          <div class="dec-vigente">${esc(x.vigC2)}</div>
+          <span class="st-tag ${x.stC2==='Confirmada'?'st-ok':'st-warn'}">${esc(x.stC2)}</span>
+          ${x.temPos ? `<div class="dec-hist"><b>Histórico (Decisão original pré-debate):</b> ${esc(curto(x.origC2))} · <em>${x.altC2 ? 'Alterada após debate' : 'Mantida'}</em></div>` : ''}
+        </div>
+      </div>
+      <div style="margin-top:14px;font-size:.86rem;line-height:1.55;">
+        <div><b>Prioridade vigente do portfólio:</b> ${esc(x.prioVig)} ${x.altPrio ? `<span style="color:var(--muted);font-size:.78rem;">(Histórico pré-debate: ${esc(x.prioOrig)})</span>` : ''}</div>
+        <div style="margin-top:5px;"><b>Principal renúncia vigente:</b> ${esc(x.renVig)} ${x.altRen ? `<div style="color:var(--muted);font-size:.78rem;"><em>Histórico pré-debate:</em> ${esc(x.renOrig)}</div>` : ''}</div>
+        <div style="margin-top:5px;"><b>Justificativa final vigente:</b> ${esc(x.justVig)} ${x.altJust ? `<div style="color:var(--muted);font-size:.78rem;"><em>Histórico pré-debate:</em> ${esc(x.justOrig)}</div>` : ''}</div>
+      </div>
+      ${x.temPos ? `<div class="alert alert-ok" style="margin:12px 0 0;">
+        <b>Revisão Pós-Debate (${esc(x.pd.r1)}):</b> ${esc(x.pd.r3)}<br>
+        <b>Principal questionamento recebido:</b> ${esc(x.pd.r2)}
+      </div>` : ''}
+    </div>`;
+
+  if (!incluirTabelaComparativa) return blocoDestaque;
+  const rows = [
+    ['Nome do caso', esc(x.nomeC1), esc(x.nomeC2)],
+    ['Potencial de valor / Viabilidade global', `${esc(x.av1.c6||'—')} / ${esc(x.av1.c14||'—')}`, `${esc(x.av2.c6||'—')} / ${esc(x.av2.c14||'—')}`],
+    ['Decisão vigente (pós-debate)', `<b>${esc(x.vigC1)}</b> <span class="st-tag ${x.stC1==='Confirmada'?'st-ok':'st-warn'}">${esc(x.stC1)}</span>`, `<b>${esc(x.vigC2)}</b> <span class="st-tag ${x.stC2==='Confirmada'?'st-ok':'st-warn'}">${esc(x.stC2)}</span>`],
+    ['Decisão original (pré-debate · histórico)', esc(x.origC1), esc(x.origC2)],
+    ['Justificativa original', esc(x.dc1.b3||'—'), esc(x.dc2.b3||'—')],
+    ['Premissa principal', esc(x.dc1.b4||'—'), esc(x.dc2.b4||'—')],
+    ['Trade-off assumido', esc(x.dc1.b5||'—'), esc(x.dc2.b5||'—')],
+    ['Evidência necessária', esc(x.dc1.b6||'—'), esc(x.dc2.b6||'—')],
+    ['Condição de revisão', esc(x.dc1.b7||'—'), esc(x.dc2.b7||'—')]
+  ];
+  return blocoDestaque + `<div style="overflow-x:auto;"><table><tr><th style="width:215px;">Dimensão</th><th>Caso Real 1</th><th>Caso Real 2</th></tr>${rows.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table></div>`;
+}
+
+/* ==================== 1..6 FERRAMENTAS DO PARTICIPANTE ==================== */
+function renderDesafios(){
+  let html = `<div class="card"><div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 1 · FORMULÁRIO</div><h2>Registro dos Desafios Organizacionais Reais</h2><p class="help">Identifique <b>dois desafios reais</b> (14 min). Não inclua dados confidenciais.</p><div class="alert"><b>Participante:</b> ${esc(STATE.user.nome)} · ${esc(STATE.user.empresa)} (${esc(STATE.user.cargo)}) · ${esc(STATE.user.mesa)}</div></div>`;
+  [1,2].forEach(n=>{
+    const d=STATE.desafios[n]||{};
+    html += `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;"><h3 style="margin:0;">Caso Real ${n}</h3>${d.idCaso?`<span class="st-tag st-ok">SALVO EM ${esc(d.ultimaAtualizacao)}</span>`:`<span class="st-tag st-warn">PENDENTE</span>`}</div>
+      <label>1. Nome do desafio ou da iniciativa *</label><input type="text" id="des_${n}_nome" value="${esc(d.nome)}">
+      <label>2. Problema de negócio *</label><textarea id="des_${n}_prob">${esc(d.problema)}</textarea>
+      <label>3. Relevância para a organização *</label><textarea id="des_${n}_rel">${esc(d.relevancia)}</textarea>
+      <label>4. Estágio atual da iniciativa *</label><select id="des_${n}_est" onchange="document.getElementById('des_${n}_outro').classList.toggle('hidden',!this.value.startsWith('H.'))"><option value="">Selecione...</option>${ESTAGIOS.map(e=>`<option ${d.estagio===e?'selected':''}>${esc(e)}</option>`).join('')}</select>
+      <input type="text" id="des_${n}_outro" value="${esc(d.outroEstagio)}" placeholder="Especifique o outro estágio..." class="${d.estagio?.startsWith('H.')?'':'hidden'}" style="margin-top:6px;">
+      <label>5. Resultado esperado *</label><textarea id="des_${n}_res">${esc(d.resultado)}</textarea>
+      <label>6. Principais obstáculos *</label><textarea id="des_${n}_obs">${esc(d.obstaculos)}</textarea>
+      <label>7. Decisão executiva pendente *</label><textarea id="des_${n}_dec">${esc(d.decisaoPendente)}</textarea>
+      <div style="margin-top:14px;"><button class="btn btn-ok no-print" onclick="salvarDesafioUI(${n})">Salvar Caso Real ${n}</button></div></div>`;
+  });
+  if(STATE.desafios[1]&&STATE.desafios[2]) html+=`<div class="card alert-ok"><b>Seus dois desafios organizacionais reais foram registrados</b> e serão recuperados automaticamente nos blocos seguintes.</div>`;
+  document.getElementById('toolContent').innerHTML = html;
+}
+function salvarDesafioUI(n){
+  const d={nome:val(`des_${n}_nome`),problema:val(`des_${n}_prob`),relevancia:val(`des_${n}_rel`),estagio:val(`des_${n}_est`),outroEstagio:val(`des_${n}_outro`),resultado:val(`des_${n}_res`),obstaculos:val(`des_${n}_obs`),decisaoPendente:val(`des_${n}_dec`)};
+  if(!d.nome||!d.problema||!d.relevancia||!d.estagio||!d.resultado||!d.obstaculos||!d.decisaoPendente) return alert('Preencha todos os 7 campos obrigatórios.');
+  if(d.estagio.startsWith('H.')&&!d.outroEstagio) return alert('Especifique o outro estágio.');
+  setLoad(true);
+  google.script.run.withSuccessHandler(()=>{ toast(`Caso Real ${n} salvo!`); recarregarEstado(false); }).withFailureHandler(e=>{ setLoad(false); alert(e.message); }).salvarDesafio(AUTH.email,AUTH.pin,AUTH.token,n,d);
+}
+
+function renderMatriz(){
+  const c=STATE.matriz.criterios||{}, sel=(c.b2||'').split(' | ').filter(Boolean);
+  let outraTxt=''; sel.forEach(x=>{ if(x.startsWith('Outra:')) outraTxt=x.replace('Outra:','').trim(); });
+  const opt=(a,v)=>'<option value="">Selecione...</option>'+a.map(x=>`<option ${v===x?'selected':''}>${esc(x)}</option>`).join('');
+  const q1=['Alto','Médio','Baixo','Informações insuficientes para avaliar'], q2=['Alta','Média','Baixa','Informações insuficientes para avaliar'], q3=[...q2,'Não aplicável'];
+  const qC=['Alta — avaliação sustentada por evidências disponíveis.','Média — avaliação parcialmente sustentada por evidências.','Baixa — avaliação predominantemente baseada em hipóteses.'];
+  const n1=STATE.matriz.avaliacoes[1]?.c1||STATE.desafios[1]?.nome||'Caso Real 1', n2=STATE.matriz.avaliacoes[2]?.c1||STATE.desafios[2]?.nome||'Caso Real 2';
+  const prioOpts=[`Caso Real 1 — ${n1}`,`Caso Real 2 — ${n2}`,'Nenhuma das duas iniciativas deveria receber prioridade neste momento.','Informações insuficientes para estabelecer uma prioridade.'];
+  const p=STATE.matriz.priorizacao||{};
+  document.getElementById('toolContent').innerHTML = `<div class="card"><div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 2 · ARTEFATO 1</div><h2>Matriz de Portfólio de IA</h2><p class="help">Defina seu critério de valor e avalie qualitativamente os dois casos recuperados do Bloco 1 (18 min).</p></div>
+  <div class="card"><h3>Seção B — Critério Próprio de Valor</h3>
+    <label>B1. Principal prioridade empresarial *</label><textarea id="m_b1">${esc(c.b1)}</textarea>
+    <label>B2. Dimensões de valor prioritárias (até 3) *</label>
+    <div class="checks">${DIMENSOES_VALOR.map(dim=>`<label><input type="checkbox" class="dim-chk" value="${esc(dim)}" ${sel.some(x=>x===dim||(dim==='Outra'&&x.startsWith('Outra:')))?'checked':''} onchange="checkMaxDim(this)"> ${esc(dim)}</label>`).join('')}</div>
+    <input type="text" id="m_b2_outra" value="${esc(outraTxt)}" placeholder="Especifique a outra dimensão..." class="${outraTxt||sel.includes('Outra')?'':'hidden'}" style="margin-top:8px;">
+    <label>B3. Critério próprio de geração de valor *</label><textarea id="m_b3">${esc(c.b3)}</textarea>
+    <label>B4. Restrições inegociáveis *</label><textarea id="m_b4">${esc(c.b4)}</textarea></div>
+  <div class="card"><h3>Seção C — Avaliação dos Dois Casos Reais</h3><div class="grid-2">${[1,2].map(n=>{
+    const des=STATE.desafios[n]||{}, av=STATE.matriz.avaliacoes[n]||{};
+    return `<div style="border:1px solid var(--line);padding:14px;background:#FAFAFA;"><h3 style="margin-top:0;">Caso Real ${n}</h3>
+      <label>C1. Nome do desafio *</label><input type="text" id="mc_${n}_1" value="${esc(av.c1||des.nome)}">
+      <label>C2. Problema de negócio *</label><textarea id="mc_${n}_2">${esc(av.c2||des.problema)}</textarea>
+      <label>C3. Resultado esperado *</label><textarea id="mc_${n}_3">${esc(av.c3||des.resultado)}</textarea>
+      <label>C4. Natureza da iniciativa *</label><select id="mc_${n}_4">${opt(NATUREZAS,av.c4)}</select>
+      <label>C5. Alinhamento com critério próprio *</label><select id="mc_${n}_5">${opt(q1,av.c5)}</select>
+      <label>C6. Potencial de geração de valor *</label><select id="mc_${n}_6">${opt(q1,av.c6)}</select>
+      <label>C7. Viabilidade técnica *</label><select id="mc_${n}_7">${opt(q3,av.c7)}</select>
+      <label>C8. Prontidão organizacional *</label><select id="mc_${n}_8">${opt(q2,av.c8)}</select>
+      <label>C9. Esforço de implantação *</label><select id="mc_${n}_9">${opt(q1,av.c9)}</select>
+      <label>C10. Exposição a riscos *</label><select id="mc_${n}_10">${opt(q2,av.c10)}</select>
+      <label>C11. Restrições e dependências relevantes *</label><textarea id="mc_${n}_11">${esc(av.c11)}</textarea>
+      <label>C12. Confiança na avaliação *</label><select id="mc_${n}_12">${opt(qC,av.c12)}</select>
+      <label>C13. Justificativa da avaliação *</label><textarea id="mc_${n}_13">${esc(av.c13)}</textarea>
+      <label>C14. Viabilidade global de implantação *</label><select id="mc_${n}_14">${opt(q3,av.c14)}</select></div>`;
+  }).join('')}</div></div>
+  <div class="card"><h3>Seção D — Comparação, Matriz Gráfica e Priorização</h3>
+    <button class="btn btn-outline no-print" onclick="renderResumoMatriz()">↻ Atualizar Comparação e Matriz</button>
+    <div id="matrizComparativoWrap" style="overflow-x:auto;margin-top:10px;"></div><div id="matrizGraficaWrap" style="margin-top:14px;"></div>
+    <label>D1. Priorização *</label><select id="m_d1">${opt(prioOpts,p.d1)}</select>
+    <label>D2. Justificativa da priorização *</label><textarea id="m_d2">${esc(p.d2)}</textarea>
+    <label>D3. Informações que poderiam alterar a priorização *</label><textarea id="m_d3">${esc(p.d3)}</textarea>
+    <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="salvarMatrizUI()">Salvar Matriz de Portfólio</button></div></div>`;
+  renderResumoMatriz();
+}
+function checkMaxDim(el){ if(document.querySelectorAll('.dim-chk:checked').length>3){ el.checked=false; alert('Escolha no máximo 3 dimensões.'); } document.getElementById('m_b2_outra').classList.toggle('hidden', ![...document.querySelectorAll('.dim-chk')].find(x=>x.value==='Outra').checked); }
+function lerMatrizDOM(){ const dims=[...document.querySelectorAll('.dim-chk:checked')].map(x=>x.value==='Outra'?'Outra: '+val('m_b2_outra'):x.value).join(' | '), av={}; [1,2].forEach(n=>{ av[n]={}; for(let k=1;k<=14;k++) av[n]['c'+k]=val(`mc_${n}_${k}`); }); return {criterios:{b1:val('m_b1'),b2:dims,b3:val('m_b3'),b4:val('m_b4')},avaliacoes:av,priorizacao:{d1:val('m_d1'),d2:val('m_d2'),d3:val('m_d3')}}; }
+function htmlMatrizGrafica(a1,a2){
+  const vL=['Alto','Médio','Baixo'], gL=['Baixa','Média','Alta'], lbl={'Alto-Alta':'Quick Wins','Alto-Baixa':'Estruturantes','Baixo-Alta':'Seletiva','Baixo-Baixa':'Despriorizar'}, col={}, fora=[];
+  [1,2].forEach(n=>{ const a=n===1?(a1||{}):(a2||{}); if(vL.includes(a.c6)&&gL.includes(a.c14)){ const k=a.c6+'-'+a.c14; (col[k]=col[k]||[]).push(`Caso ${n}: ${a.c1||'Sem nome'}`); } else if(a.c1) fora.push(`Caso ${n}: Valor=${a.c6||'—'} / Viab=${a.c14||'—'}`); });
+  let h=`<div style="font-family:var(--mono);font-size:.74rem;font-weight:600;">MATRIZ GRÁFICA (POTENCIAL DE VALOR × VIABILIDADE GLOBAL)</div><div class="matrix-grid"><div class="m-head">Valor ↓ / Viab. →</div><div class="m-head">Baixa</div><div class="m-head">Média</div><div class="m-head">Alta</div>`;
+  vL.forEach(v=>{ h+=`<div class="m-head">${v}</div>`; gL.forEach(g=>{ const k=v+'-'+g; h+=`<div class="m-cell"><div style="font-size:.7rem;color:var(--muted);">${lbl[k]||''}</div>${(col[k]||[]).map(x=>`<span class="m-pill">${esc(x)}</span>`).join('')}</div>`; }); });
+  h+='</div>'; if(fora.length) h+=`<div class="alert alert-warn"><b>Fora da matriz gráfica:</b> ${fora.map(esc).join(' • ')}</div>`; return h;
+}
+function renderResumoMatriz(){
+  const m=lerMatrizDOM(), a1=m.avaliacoes[1], a2=m.avaliacoes[2];
+  const rows=[['Nome',a1.c1,a2.c1],['Problema',a1.c2,a2.c2],['Resultado',a1.c3,a2.c3],['Natureza',a1.c4,a2.c4],['Alinhamento',a1.c5,a2.c5],['Valor',a1.c6,a2.c6],['Viab. técnica',a1.c7,a2.c7],['Prontidão',a1.c8,a2.c8],['Esforço',a1.c9,a2.c9],['Riscos',a1.c10,a2.c10],['Restrições',a1.c11,a2.c11],['Confiança',a1.c12,a2.c12],['Justificativa',a1.c13,a2.c13],['Viab. global',a1.c14,a2.c14]];
+  document.getElementById('matrizComparativoWrap').innerHTML=`<div class="alert"><b>Critério:</b> ${esc(m.criterios.b3||'—')}<br><b>Restrições:</b> ${esc(m.criterios.b4||'—')}</div><table><tr><th>Dimensão</th><th>Caso 1</th><th>Caso 2</th></tr>${rows.map(r=>`<tr><th>${r[0]}</th><td>${esc(r[1]||'—')}</td><td>${esc(r[2]||'—')}</td></tr>`).join('')}</table>`;
+  document.getElementById('matrizGraficaWrap').innerHTML=htmlMatrizGrafica(a1,a2);
+}
+function salvarMatrizUI(){
+  const m=lerMatrizDOM(); if(!m.criterios.b1||!m.criterios.b2||!m.criterios.b3||!m.criterios.b4||!m.priorizacao.d1||!m.priorizacao.d2||!m.priorizacao.d3) return alert('Preencha as Seções B e D.');
+  setLoad(true); google.script.run.withSuccessHandler(()=>{ toast('Matriz salva!'); recarregarEstado(false); }).withFailureHandler(e=>{ setLoad(false); alert(e.message); }).salvarMatriz(AUTH.email,AUTH.pin,AUTH.token,m);
+}
+
+function renderDecisoes(){
+  const mc=STATE.matriz.criterios||{}, mp=STATE.matriz.priorizacao||{}, dp=STATE.decisoes.portfolio||{}, tr=STATE.decisoes.travado, dis=tr?'disabled':'';
+  const opt=(a,v)=>'<option value="">Selecione...</option>'+a.map(x=>`<option ${v===x?'selected':''}>${esc(x)}</option>`).join('');
+  const n1=STATE.matriz.avaliacoes[1]?.c1||STATE.desafios[1]?.nome||'Caso Real 1', n2=STATE.matriz.avaliacoes[2]?.c1||STATE.desafios[2]?.nome||'Caso Real 2';
+  const pOpts=[`Caso Real 1 — ${n1}`,`Caso Real 2 — ${n2}`,'Nenhuma das duas iniciativas deveria receber prioridade neste momento.','Informações insuficientes para estabelecer uma prioridade.'];
+  document.getElementById('toolContent').innerHTML=`<div class="card"><div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 2 · ARTEFATO 2</div><h2>Registro de Decisões</h2><details><summary>Consultar Matriz de Portfólio</summary><div style="margin-top:8px;font-size:.84rem;"><b>Critério:</b> ${esc(mc.b3||'—')}<br><b>Restrições:</b> ${esc(mc.b4||'—')}<br><b>Prioridade Matriz:</b> ${esc(mp.d1||'—')}</div></details>${tr?'<div class="alert alert-ok"><b>Versão Pré-Debate preservada!</b> Eventuais alterações pós-debate devem ser registradas em "Revisão Pós-Debate Crítico 1".</div>':''}</div>
+  <div class="card"><h3>Seção B — Decisão Individual</h3><div class="grid-2">${[1,2].map(n=>{
+    const av=STATE.matriz.avaliacoes[n]||{}, des=STATE.desafios[n]||{}, dc=STATE.decisoes.casos[n]||{};
+    return `<div style="border:1px solid var(--line);padding:14px;background:#FAFAFA;"><h3 style="margin-top:0;">Caso ${n}: ${esc(av.c1||des.nome||'—')}</h3>
+      <label>B2. Decisão executiva *</label><select id="dec_${n}_b2" ${dis}>${opt(DECISOES_OPT,dc.b2)}</select>
+      <label>B3. Justificativa da decisão *</label><textarea id="dec_${n}_b3" ${dis}>${esc(dc.b3)}</textarea>
+      <label>B4. Premissa principal *</label><textarea id="dec_${n}_b4" ${dis}>${esc(dc.b4)}</textarea>
+      <label>B5. Trade-off assumido *</label><textarea id="dec_${n}_b5" ${dis}>${esc(dc.b5)}</textarea>
+      <label>B6. Evidência necessária *</label><textarea id="dec_${n}_b6" ${dis}>${esc(dc.b6)}</textarea>
+      <label>B7. Condição de revisão *</label><textarea id="dec_${n}_b7" ${dis}>${esc(dc.b7)}</textarea></div>`;
+  }).join('')}</div></div>
+  <div class="card"><h3>Seção C — Síntese de Portfólio</h3>
+    <label>C1. Principal prioridade de alocação de recursos *</label><select id="d_c1" ${dis}>${opt(pOpts,dp.c1||mp.d1)}</select>
+    <label>C2. Principal renúncia *</label><textarea id="d_c2" ${dis}>${esc(dp.c2)}</textarea>
+    <label>C3. Justificativa final da alocação de recursos *</label><textarea id="d_c3" ${dis}>${esc(dp.c3)}</textarea>
+    <div style="margin:14px 0;padding:10px;background:#F4F4F5;border:1px solid var(--line);"><label style="margin:0;display:flex;gap:8px;align-items:center;cursor:pointer;font-weight:500;"><input type="checkbox" id="d_authMesa" ${dp.autorizadoMesa?'checked':''} style="width:auto;"> Autorizo minha Mesa de Decisão a consultar esta síntese no Debate Crítico 1.</label></div>
+    <div class="no-print" style="display:flex;gap:10px;flex-wrap:wrap;">${tr?`<button class="btn" onclick="salvarDecisaoUI(true)">Atualizar Permissão da Mesa</button>`:`<button class="btn btn-outline" onclick="salvarDecisaoUI(false)">Salvar Rascunho</button><button class="btn btn-ok" onclick="salvarDecisaoUI(true)">Concluir e Preservar Pré-Debate</button>`}</div></div>
+  <div class="card"><h3>Síntese Pré-Debate (para Apresentação na Mesa)</h3>${htmlSinteseDecOrig(STATE)}</div>`;
+}
+function htmlSinteseDecOrig(st){
+  const dc1=st.decisoes.casos[1]||{}, dc2=st.decisoes.casos[2]||{}, av1=st.matriz.avaliacoes[1]||{}, av2=st.matriz.avaliacoes[2]||{}, dp=st.decisoes.portfolio||{};
+  const rows=[['Nome',av1.c1||st.desafios[1]?.nome,av2.c1||st.desafios[2]?.nome],['Valor / Viab.',`${av1.c6||'—'} / ${av1.c14||'—'}`,`${av2.c6||'—'} / ${av2.c14||'—'}`],['Decisão (pré-debate)',dc1.b2,dc2.b2],['Justificativa',dc1.b3,dc2.b3],['Premissa',dc1.b4,dc2.b4],['Trade-off',dc1.b5,dc2.b5],['Evidência',dc1.b6,dc2.b6],['Revisão',dc1.b7,dc2.b7]];
+  return `<div class="help"><b>Prioridade:</b> ${esc(dp.c1||'—')} · <b>Renúncia:</b> ${esc(dp.c2||'—')}</div><table><tr><th>Dimensão</th><th>Caso 1</th><th>Caso 2</th></tr>${rows.map(r=>`<tr><th>${r[0]}</th><td>${esc(r[1]||'—')}</td><td>${esc(r[2]||'—')}</td></tr>`).join('')}</table>`;
+}
+function salvarDecisaoUI(tr){
+  const p={casos:{1:{},2:{}},criterioValor:STATE.matriz.criterios?.b3||'',restricoes:STATE.matriz.criterios?.b4||'',prioridadeMatriz:STATE.matriz.priorizacao?.d1||'',c1:val('d_c1'),c2:val('d_c2'),c3:val('d_c3'),autorizadoMesa:document.getElementById('d_authMesa').checked};
+  [1,2].forEach(n=>{ p.casos[n]={nomeDesafio:STATE.matriz.avaliacoes[n]?.c1||STATE.desafios[n]?.nome||'',natureza:STATE.matriz.avaliacoes[n]?.c4||'',estagio:STATE.desafios[n]?.estagio||'',b2:val(`dec_${n}_b2`),b3:val(`dec_${n}_b3`),b4:val(`dec_${n}_b4`),b5:val(`dec_${n}_b5`),b6:val(`dec_${n}_b6`),b7:val(`dec_${n}_b7`)}; });
+  if(tr && !STATE.decisoes.travado){ if(!p.casos[1].b2||!p.casos[2].b2||!p.c1||!p.c2||!p.c3) return alert('Preencha as decisões e a síntese antes de travar.'); if(!confirm('Confirmar e preservar versão pré-debate?')) return; }
+  setLoad(true); google.script.run.withSuccessHandler(r=>{ toast(r.msg||'Salvo!'); recarregarEstado(false); }).withFailureHandler(e=>{ setLoad(false); alert(e.message); }).salvarDecisoesPreDebate(AUTH.email,AUTH.pin,AUTH.token,p,tr);
+}
+
+function renderDebate(){
+  document.getElementById('toolContent').innerHTML=`<div class="card"><div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 2 · DEBATE CRÍTICO 1</div><h2>Rubrica do Debate Crítico 1</h2><label>Autor em análise (${esc(STATE.user.mesa)}) *</label><select id="deb_autor" onchange="carregarAutorDebate()"><option value="">Selecione um colega da sua mesa...</option>${STATE.colegasMesa.map(c=>`<option value="${esc(c.id)}">${esc(c.nome)} — ${esc(c.empresa)}</option>`).join('')}</select></div>
+  <div id="debFormWrap" class="hidden"><div class="card"><details open><summary>Síntese do Autor</summary><div id="debSinteseAutor" style="margin-top:8px;"></div></details></div>
+  <div class="card"><h3>4 Critérios Oficiais de Contraditório</h3>
+    <label>1. A premissa se sustenta? *</label><select id="deb_c1a"><option value="">Selecione...</option><option>Sim.</option><option>Parcialmente.</option><option>Não.</option><option>Informações insuficientes para avaliar.</option></select>
+    <label>Qual premissa questionar? *</label><textarea id="deb_c1q"></textarea>
+    <label>2. O critério de valor é aplicável? *</label><select id="deb_c2a"><option value="">Selecione...</option><option>Sim.</option><option>Parcialmente.</option><option>Não.</option><option>Informações insuficientes para avaliar.</option></select>
+    <label>Aspecto do critério a questionar *</label><textarea id="deb_c2q"></textarea>
+    <label>3. O trade-off declarado é o real? *</label><select id="deb_c3a"><option value="">Selecione...</option><option>Sim.</option><option>Parcialmente.</option><option>Não.</option><option>Informações insuficientes para avaliar.</option></select>
+    <label>Renúncia não explicitada *</label><textarea id="deb_c3q"></textarea>
+    <label>4. Qual iniciativa a mesa encerraria? *</label><select id="deb_c4i"></select>
+    <label>Justificativa *</label><textarea id="deb_c4j"></textarea>
+    <label>D1. Principal questionamento *</label><textarea id="deb_d1"></textarea>
+    <label>D2. Divergências relevantes (opcional)</label><textarea id="deb_d2"></textarea>
+    <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="salvarRubricaUI()">Salvar Rubrica (Libera ao Autor)</button></div></div></div>`;
+}
+function carregarAutorDebate(){
+  const idA=val('deb_autor'); if(!idA){ document.getElementById('debFormWrap').classList.add('hidden'); return; }
+  setLoad(true);
+  google.script.run.withSuccessHandler(res=>{
+    setLoad(false); document.getElementById('debFormWrap').classList.remove('hidden');
+    document.getElementById('debSinteseAutor').innerHTML = (res.autorizado && res.portfolio)
+      ? `<div class="alert"><b>Critério:</b> ${esc(res.portfolio.criterioValor)}<br><b>Prioridade:</b> ${esc(res.portfolio.c1)}</div><table><tr><th>Dimensão</th><th>C1: ${esc(res.casos[1].nome)}</th><th>C2: ${esc(res.casos[2].nome)}</th></tr><tr><th>Decisão</th><td>${esc(res.casos[1].decisao)}</td><td>${esc(res.casos[2].decisao)}</td></tr><tr><th>Premissa</th><td>${esc(res.casos[1].premissa)}</td><td>${esc(res.casos[2].premissa)}</td></tr><tr><th>Trade-off</th><td>${esc(res.casos[1].tradeoff)}</td><td>${esc(res.casos[2].tradeoff)}</td></tr></table>`
+      : `<div class="alert alert-warn">Autor ainda não autorizou visualização da síntese. Peça apresentação verbal ou autorização.</div>`;
+    const c4=[`Caso Real 1 — ${res.casos[1].nome}`,`Caso Real 2 — ${res.casos[2].nome}`,'Ambos os casos.','Nenhum dos casos.','Informações insuficientes para recomendar o encerramento, a suspensão ou o não início de uma iniciativa.','Não aplicável — o autor não decidiu manter ou iniciar nenhuma das iniciativas.'];
+    const r=res.rubricaExistente||{};
+    document.getElementById('deb_c4i').innerHTML='<option value="">Selecione...</option>'+c4.map(x=>`<option ${r.c4Inic===x?'selected':''}>${esc(x)}</option>`).join('');
+    ['c1a','c1q','c2a','c2q','c3a','c3q','c4j','d1','d2'].forEach((k,i)=>{ const vals=[r.c1Aval,r.c1Quest,r.c2Aval,r.c2Quest,r.c3Aval,r.c3Quest,r.c4Just,r.d1Principal,r.d2Diverg]; document.getElementById('deb_'+k).value=vals[i]||''; });
+  }).withFailureHandler(e=>{ setLoad(false); alert(e.message); }).getDadosParaDebate(AUTH.email,AUTH.pin,AUTH.token,idA);
+}
+function salvarRubricaUI(){
+  const d={c1Aval:val('deb_c1a'),c1Quest:val('deb_c1q'),c2Aval:val('deb_c2a'),c2Quest:val('deb_c2q'),c3Aval:val('deb_c3a'),c3Quest:val('deb_c3q'),c4Inic:val('deb_c4i'),c4Just:val('deb_c4j'),d1Principal:val('deb_d1'),d2Diverg:val('deb_d2')};
+  if(!d.c1Aval||!d.c1Quest||!d.c2Aval||!d.c2Quest||!d.c3Aval||!d.c3Quest||!d.c4Inic||!d.c4Just||!d.d1Principal) return alert('Preencha todos os critérios obrigatórios.');
+  setLoad(true); google.script.run.withSuccessHandler(()=>{ setLoad(false); toast('Rubrica salva e liberada ao autor!'); }).withFailureHandler(e=>{ setLoad(false); alert(e.message); }).salvarRubricaDebate(AUTH.email,AUTH.pin,AUTH.token,val('deb_autor'),d);
+}
+
+function renderPosDebate(){
+  const rub=STATE.rubricaRecebida, pd=STATE.decisoes.posDebate||{}, dp=STATE.decisoes.portfolio||{};
+  const opt=(a,v)=>'<option value="">Selecione...</option>'+a.map(x=>`<option ${v===x?'selected':''}>${esc(x)}</option>`).join('');
+  const n1=STATE.matriz.avaliacoes[1]?.c1||STATE.desafios[1]?.nome||'Caso Real 1', n2=STATE.matriz.avaliacoes[2]?.c1||STATE.desafios[2]?.nome||'Caso Real 2';
+  const pOpts=[`Caso Real 1 — ${n1}`,`Caso Real 2 — ${n2}`,'Nenhuma das duas iniciativas deveria receber prioridade neste momento.','Informações insuficientes para estabelecer uma prioridade.'];
+  document.getElementById('toolContent').innerHTML=`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;"><div><div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 2 · REVISÃO PÓS-DEBATE</div><h2>Revisão após o Debate Crítico 1 (5 min)</h2></div><button class="btn btn-outline no-print" onclick="recarregarEstado(false)">↻ Buscar Crítica da Mesa</button></div>
+    ${rub?`<div class="alert alert-warn" style="margin-top:12px;"><b>Crítica registrada por ${esc(rub.relator)}:</b> ${esc(rub.d1Principal)}<table><tr><th>Critério</th><th>Avaliação</th><th>Questionamento</th></tr><tr><td>Premissas</td><td>${esc(rub.c1Aval)}</td><td>${esc(rub.c1Quest)}</td></tr><tr><td>Critério valor</td><td>${esc(rub.c2Aval)}</td><td>${esc(rub.c2Quest)}</td></tr><tr><td>Trade-off</td><td>${esc(rub.c3Aval)}</td><td>${esc(rub.c3Quest)}</td></tr><tr><td>Encerrar</td><td>${esc(rub.c4Inic)}</td><td>${esc(rub.c4Just)}</td></tr></table></div>`:`<div class="alert">Aguardando registro da Rubrica pela sua Mesa.</div>`}</div>
+  <div class="card">
+    <label>R1. Posição após os questionamentos recebidos *</label><select id="r_r1">${opt(['Mantive todas as decisões.','Modifiquei pelo menos uma decisão.','Preciso obter informações adicionais antes de confirmar uma ou mais decisões.'],pd.r1)}</select>
+    <label>R2. Principal questionamento recebido *</label><textarea id="r_r2">${esc(pd.r2||rub?.d1Principal)}</textarea>
+    <label>R3. Revisão realizada ou informação adicional necessária *</label><textarea id="r_r3">${esc(pd.r3)}</textarea>
+    <label>R4. Justificativa da posição final *</label><textarea id="r_r4">${esc(pd.r4)}</textarea>
+    <div class="grid-2"><div><label>Decisão Atualizada — Caso 1</label><select id="r_decC1">${opt(DECISOES_OPT,pd.decAtualC1||STATE.decisoes.casos[1]?.b2)}</select><label>Status de confirmação — Caso 1</label><select id="r_stC1"><option ${(pd.statusConfC1||'Confirmada')==='Confirmada'?'selected':''}>Confirmada</option><option ${pd.statusConfC1==='Pendente de informações adicionais'?'selected':''}>Pendente de informações adicionais</option></select></div>
+    <div><label>Decisão Atualizada — Caso 2</label><select id="r_decC2">${opt(DECISOES_OPT,pd.decAtualC2||STATE.decisoes.casos[2]?.b2)}</select><label>Status de confirmação — Caso 2</label><select id="r_stC2"><option ${(pd.statusConfC2||'Confirmada')==='Confirmada'?'selected':''}>Confirmada</option><option ${pd.statusConfC2==='Pendente de informações adicionais'?'selected':''}>Pendente de informações adicionais</option></select></div></div>
+    <label>Prioridade Atualizada do Portfólio</label><select id="r_prioAtual">${opt(pOpts,pd.prioAtual||dp.c1)}</select>
+    <label>Principal Renúncia Atualizada</label><textarea id="r_renunciaAtual">${esc(pd.renunciaAtual||dp.c2)}</textarea>
+    <label>Justificativa Final Atualizada</label><textarea id="r_justFinalAtual">${esc(pd.justFinalAtual||dp.c3)}</textarea>
+    <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="salvarPosDebateUI()">Salvar Revisão Pós-Debate</button></div></div>`;
+}
+function salvarPosDebateUI(){
+  const d={r1:val('r_r1'),r2:val('r_r2'),r3:val('r_r3'),r4:val('r_r4'),decOrigC1:STATE.decisoes.casos[1]?.b2||'',decAtualC1:val('r_decC1'),statusConfC1:val('r_stC1'),decOrigC2:STATE.decisoes.casos[2]?.b2||'',decAtualC2:val('r_decC2'),statusConfC2:val('r_stC2'),prioOrig:STATE.decisoes.portfolio?.c1||'',prioAtual:val('r_prioAtual'),renunciaAtual:val('r_renunciaAtual'),justFinalAtual:val('r_justFinalAtual')};
+  if(!d.r1||!d.r2||!d.r3||!d.r4) return alert('Preencha os campos R1 a R4.');
+  setLoad(true); google.script.run.withSuccessHandler(()=>{ toast('Revisão salva e Painel Consolidado atualizado!'); recarregarEstado(false); }).withFailureHandler(e=>{ setLoad(false); alert(e.message); }).salvarRevisaoPosDebate(AUTH.email,AUTH.pin,AUTH.token,d);
+}
+
+/* ==================== BLOCO 4 — PAINEL CONSOLIDADO (HOMOLOGAÇÃO 8.2) ==================== */
+function renderConsultaB4(){
+  const mc = STATE.matriz.criterios || {};
+  const llRows = Object.values(LL_SPEC).map(sp => {
+    const r = STATE.ll.registros[sp.campo];
+    return `<tr>
+      <th style="width:190px;">${esc(sp.campo)}<div style="font-weight:400;font-size:.72rem;color:var(--muted);">${esc(sp.bloco)}</div></th>
+      <td>${r ? `<b>Q1:</b> ${esc(r.q1)}<br><b>Q2:</b> ${r.q2 ? esc(r.q2) : '<em style="color:var(--muted);">Aguardando complementação (6.2)</em>'}` : '<span style="color:var(--muted);">Ainda não preenchido</span>'}</td>
+      <td style="width:120px;">${r ? `<span class="st-tag ${r.status.indexOf('Parcial')===0?'st-warn':'st-ok'}">${esc(r.status)}</span>` : '<span class="st-tag">Pendente</span>'}</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('toolContent').innerHTML = `
+  <div class="card">
+    <div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO OFICIAL 4 · PAINEL CONSOLIDADO DOS ARTEFATOS</div>
+    <h2>Painel Consolidado dos Artefatos</h2>
+    <p class="help" style="font-size:0.88rem;color:var(--ink);">
+      O Bloco 4 não exige o preenchimento de um novo campo específico do Learning Log. Utilize este painel consolidado como insumo para a construção dos cenários, do roadmap de transformação e do plano de comunicação da mudança, incorporando seus aprendizados aos registros do Bloco 5.
+    </p>
+    <div class="alert">
+      <b>Critério próprio de valor:</b> ${esc(mc.b3||'—')}<br>
+      <b>Restrições inegociáveis:</b> ${esc(mc.b4||'—')}
+    </div>
+    ${htmlPainelDecisoesVigentes(STATE, true)}
+  </div>
+  <div class="card">
+    <div class="block-eyebrow"><span class="sq sq-mint"></span> PERCURSO DOS SEIS CAMPOS DO LEARNING LOG</div>
+    <table><tr><th>Campo</th><th>Reflexões registradas</th><th>Status</th></tr>${llRows}</table>
+  </div>`;
+}
+
+/* ==================== LEARNING LOG (HOMOLOGAÇÃO 8.5) ==================== */
+function renderLL(k){
+  const sp = LL_SPEC[k], reg = STATE.ll.registros[sp.campo] || {};
+  const savedAuth = STATE.ll.devolucao?.autorizacao || '';
+  const all = Object.values(LL_SPEC).map(s => {
+    const r = STATE.ll.registros[s.campo];
+    return `<tr><th>${esc(s.campo)}</th><td>${r ? `<b>Q1:</b> ${esc(r.q1)}<br><b>Q2:</b> ${r.q2 ? esc(r.q2) : '<em style="color:var(--muted);">Aguardando complementação</em>'}` : '—'}</td><td>${r ? esc(r.status) : '—'}</td></tr>`;
+  }).join('');
+
+  const authRadios = sp.hasAuth ? `
+    <label style="margin-top:16px;">Você autoriza o compartilhamento deste aprendizado com os demais participantes da formação? *</label>
+    <p class="help">Manifeste expressamente sua opção antes de salvar (nenhuma alternativa vem pré-selecionada).</p>
+    <div class="radio-group">
+      ${AUTH_DEV_OPTS.map((opt, idx) => `
+        <label class="radio-opt">
+          <input type="radio" name="ll_auth_radio" id="ll_auth_${idx}" value="${esc(opt)}" ${savedAuth === opt ? 'checked' : ''}>
+          <span>${esc(opt)}</span>
+        </label>`).join('')}
+    </div>` : '';
+
+  document.getElementById('toolContent').innerHTML = `<div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <div class="block-eyebrow" style="margin:0;"><span class="sq sq-mint"></span> LEARNING LOG · ${esc(sp.bloco)} · PASSO: ${esc(sp.passo)}</div>
+      ${reg.status ? `<span class="st-tag ${reg.status.indexOf('Parcial')===0?'st-warn':'st-ok'}">${esc(reg.status.toUpperCase())} (v${reg.versao})</span>` : '<span class="st-tag">PENDENTE</span>'}
+    </div>
+    <h2 style="margin-top:8px;">${esc(sp.campo)} — ${esc(sp.guia)}</h2>
+    <p class="help">Registre de forma objetiva e autêntica a evolução do seu entendimento. Suas versões anteriores são preservadas no histórico.</p>
+    <details><summary>Consultar meus registros anteriores do Learning Log e casos reais</summary>
+      <div class="help" style="margin-top:8px;"><b>Caso 1:</b> ${esc(STATE.desafios[1]?.nome || '—')} · <b>Caso 2:</b> ${esc(STATE.desafios[2]?.nome || '—')}</div>
+      <table><tr><th>Campo</th><th>Reflexão</th><th>Status</th></tr>${all}</table>
+    </details>
+    <label>${esc(sp.q1)} *</label><textarea id="ll_q1">${esc(reg.q1)}</textarea>
+    <label>${esc(sp.q2)} ${sp.q2Optional ? '<span style="font-weight:400;color:var(--muted);">(opcional agora — pode ser complementada após a troca com os pares)</span>' : '*'}</label>
+    <textarea id="ll_q2">${esc(reg.q2)}</textarea>
+    ${authRadios}
+    <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="salvarLL('${k}')">Salvar ${esc(sp.campo)}</button></div>
+  </div>`;
+}
+
+function salvarLL(k){
+  const sp = LL_SPEC[k], q1 = val('ll_q1'), q2 = val('ll_q2');
+  if(!q1) return alert('Preencha a primeira questão reflexiva antes de salvar.');
+  if(!sp.q2Optional && !q2) return alert('Preencha as duas questões reflexivas antes de salvar.');
+  let aut = '';
+  if(sp.hasAuth){
+    const sel = document.querySelector('input[name="ll_auth_radio"]:checked');
+    if(!sel) return alert('Selecione expressamente uma das três opções de autorização de compartilhamento.');
+    aut = sel.value;
+  }
+  setLoad(true);
+  google.script.run.withSuccessHandler(r => {
+    toast(r.status === 'Parcial (6.1 salva)' ? 'Questão 6.1 salva! Você poderá complementar a 6.2 posteriormente.' : `"${sp.campo}" salvo no Learning Log!`);
+    recarregarEstado(false);
+  }).withFailureHandler(e => { setLoad(false); alert(e.message); }).salvarLearningLog(AUTH.email, AUTH.pin, AUTH.token, sp, q1, q2, aut);
+}
+
+/* ==================== RELATÓRIO FINAL (PDF RESUMIDO + PDF COMPLETO) ==================== */
+function lvPct(v){ const s=String(v||'').toLowerCase(); return s.startsWith('alt')?100:s.startsWith('méd')||s.startsWith('med')?62:s.startsWith('baix')?28:0; }
+function htmlCompSVG(a1,a2){
+  const dims=[['Alinhamento',a1?.c5,a2?.c5],['Potencial de Valor',a1?.c6,a2?.c6],['Viab. Técnica',a1?.c7,a2?.c7],['Prontidão Org.',a1?.c8,a2?.c8],['Esforço',a1?.c9,a2?.c9],['Exposição a Riscos',a1?.c10,a2?.c10],['Viab. Global',a1?.c14,a2?.c14]];
+  const bars=dims.map((d,i)=>{ const y=22+i*42, w1=Math.round(lvPct(d[1])*2.6), w2=Math.round(lvPct(d[2])*2.6); return `<text x="0" y="${y+12}" font-size="11" font-weight="600" fill="#18181B">${esc(d[0])}</text><rect x="165" y="${y}" width="260" height="11" fill="#F1F5F9" rx="2"/><rect x="165" y="${y}" width="${w1}" height="11" fill="#2D243C" rx="2"/><text x="${170+w1}" y="${y+9}" font-size="9.5" fill="#2D243C">${esc(d[1]||'—')}</text><rect x="165" y="${y+15}" width="260" height="11" fill="#F1F5F9" rx="2"/><rect x="165" y="${y+15}" width="${w2}" height="11" fill="#49B886" rx="2"/><text x="${170+w2}" y="${y+24}" font-size="9.5" fill="#065F46">${esc(d[2]||'—')}</text>`; }).join('');
+  return `<div class="chart-box"><div style="font-family:var(--mono);font-size:.74rem;font-weight:600;margin-bottom:8px;">COMPARATIVO QUALITATIVO · <span style="color:#2D243C;">■ Caso 1</span> · <span style="color:#49B886;">■ Caso 2</span></div><svg viewBox="0 0 580 ${dims.length*42+28}" width="100%" style="max-width:660px;display:block;">${bars}</svg></div>`;
+}
+
+function renderRelatorioFinal(){
+  const u=STATE.user, d1=STATE.desafios[1]||{}, d2=STATE.desafios[2]||{};
+  const mc=STATE.matriz.criterios||{}, av1=STATE.matriz.avaliacoes[1]||{}, av2=STATE.matriz.avaliacoes[2]||{}, mp=STATE.matriz.priorizacao||{};
+  const pd=STATE.decisoes.posDebate||{}, rub=STATE.rubricaRecebida;
+  const llC=Object.keys(STATE.ll.registros||{}).length, cC=(STATE.desafios[1]?1:0)+(STATE.desafios[2]?1:0);
+  const pct=Math.round((((cC===2?1:0)+(mp.d1?1:0)+(STATE.decisoes.portfolio?.c1?1:0)+(pd.r1?1:0)+(llC>=2?1:0))/5)*100);
+
+  const matRows = [
+    ['C1. Nome', av1.c1, av2.c1], ['C2. Problema de negócio', av1.c2, av2.c2], ['C3. Resultado esperado', av1.c3, av2.c3],
+    ['C4. Natureza da iniciativa', av1.c4, av2.c4], ['C5. Alinhamento com critério', av1.c5, av2.c5], ['C6. Potencial de valor', av1.c6, av2.c6],
+    ['C7. Viabilidade técnica', av1.c7, av2.c7], ['C8. Prontidão organizacional', av1.c8, av2.c8], ['C9. Esforço de implantação', av1.c9, av2.c9],
+    ['C10. Exposição a riscos', av1.c10, av2.c10], ['C11. Restrições e dependências', av1.c11, av2.c11], ['C12. Confiança na avaliação', av1.c12, av2.c12],
+    ['C13. Justificativa da avaliação', av1.c13, av2.c13], ['C14. Viabilidade global', av1.c14, av2.c14]
+  ];
+
+  const llRows=Object.values(LL_SPEC).map(s=>{
+    const r=STATE.ll.registros[s.campo];
+    return `<tr><th style="width:185px;">${esc(s.campo)}<div style="font-weight:400;font-size:.72rem;color:var(--muted);">${esc(s.bloco)}</div></th><td>${r?`<b>Q1:</b> ${esc(r.q1)}<br><b>Q2:</b> ${r.q2?esc(r.q2):'—'}`:'<span style="color:var(--muted);">Não preenchido</span>'}</td><td style="width:105px;">${r?esc(r.status)+' (v'+r.versao+')':'—'}</td></tr>`;
+  }).join('');
+
+  document.getElementById('toolContent').innerHTML=`
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;">
+      <div>
+        <div class="block-eyebrow"><span class="sq sq-mint"></span> <span id="relModoPrintLabel">DOSSIÊ DA IMERSÃO · AI FOR BUSINESS III</span></div>
+        <h2 style="margin-bottom:4px;">${esc(u.nome)}</h2>
+        <div class="help">${esc(u.cargo)} · ${esc(u.empresa)} (${esc(u.setor)}) · ${esc(u.mesa)} · 05/12/2026</div>
+      </div>
+      <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn" onclick="gerarInsightsUI(true)">✨ ${RELATORIO_IA?'Atualizar':'Gerar'} Insights (Gemini)</button>
+        <button class="btn btn-outline" onclick="imprimirRelatorio('resumido')">📄 Baixar PDF Resumido</button>
+        <button class="btn btn-ok" onclick="imprimirRelatorio('completo')">📑 Baixar PDF Completo (Tudo)</button>
+        <button class="btn btn-outline" onclick="baixarLearningLogPDF()">📘 Baixar Learning Log</button>
+      </div>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi-box"><div class="kpi-lbl">Jornada</div><div class="kpi-val">${pct}%</div></div>
+      <div class="kpi-box"><div class="kpi-lbl">Casos Reais</div><div class="kpi-val">${cC}/2</div></div>
+      <div class="kpi-box"><div class="kpi-lbl">Pós-Debate</div><div class="kpi-val">${pd.r1?'OK':'Pend.'}</div></div>
+      <div class="kpi-box"><div class="kpi-lbl">Learning Log</div><div class="kpi-val">${llC}/6</div></div>
+    </div>
+  </div>
+
+  <!-- INCLUÍDO EM AMBOS (RESUMIDO E COMPLETO) -->
+  <div class="card" id="boxInsightsIA">
+    <div class="block-eyebrow"><span class="sq sq-mint"></span> INSIGHTS EXECUTIVOS</div>
+    ${RELATORIO_IA?htmlInsights(RELATORIO_IA):'<p class="help">Clique em "Gerar Insights (Gemini)" para sintetizar seu portfólio, riscos e ações de 60 dias.</p>'}
+  </div>
+
+  <div class="card">
+    <div class="block-eyebrow"><span class="sq sq-mint"></span> SÍNTESE DAS DECISÕES VIGENTES &amp; VISÃO GRÁFICA</div>
+    <div class="alert"><b>Prioridade Empresarial:</b> ${esc(mc.b1||'—')}<br><b>Critério de Valor:</b> ${esc(mc.b3||'—')}<br><b>Restrições Inegociáveis:</b> ${esc(mc.b4||'—')}</div>
+    ${htmlPainelDecisoesVigentes(STATE, false)}
+    ${htmlCompSVG(av1,av2)}
+    <div style="margin-top:14px;">${htmlMatrizGrafica(av1,av2)}</div>
+  </div>
+
+  <!-- SEÇÕES DETALHADAS: APARECEM NA TELA E NO PDF COMPLETO -->
+  <div class="card only-completo">
+    <div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 1 · REGISTRO COMPLETO DOS DESAFIOS ORGANIZACIONAIS REAIS</div>
+    <table>
+      <tr><th style="width:190px;">Questão</th><th>Caso Real 1: ${esc(d1.nome||'—')}</th><th>Caso Real 2: ${esc(d2.nome||'—')}</th></tr>
+      <tr><th>2. Problema de negócio</th><td>${esc(d1.problema||'—')}</td><td>${esc(d2.problema||'—')}</td></tr>
+      <tr><th>3. Relevância</th><td>${esc(d1.relevancia||'—')}</td><td>${esc(d2.relevancia||'—')}</td></tr>
+      <tr><th>4. Estágio atual</th><td>${esc(d1.estagio||'—')} ${esc(d1.outroEstagio)}</td><td>${esc(d2.estagio||'—')} ${esc(d2.outroEstagio)}</td></tr>
+      <tr><th>5. Resultado esperado</th><td>${esc(d1.resultado||'—')}</td><td>${esc(d2.resultado||'—')}</td></tr>
+      <tr><th>6. Principais obstáculos</th><td>${esc(d1.obstaculos||'—')}</td><td>${esc(d2.obstaculos||'—')}</td></tr>
+      <tr><th>7. Decisão pendente</th><td>${esc(d1.decisaoPendente||'—')}</td><td>${esc(d2.decisaoPendente||'—')}</td></tr>
+    </table>
+  </div>
+
+  <div class="card only-completo">
+    <div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 2 · ARTEFATO 1 — MATRIZ DE PORTFÓLIO COMPLETA</div>
+    <div class="alert"><b>B1. Prioridade empresarial:</b> ${esc(mc.b1||'—')}<br><b>B2. Dimensões prioritárias:</b> ${esc(mc.b2||'—')}<br><b>B3. Critério de valor:</b> ${esc(mc.b3||'—')}<br><b>B4. Restrições inegociáveis:</b> ${esc(mc.b4||'—')}</div>
+    <table><tr><th style="width:195px;">Dimensão</th><th>Caso Real 1</th><th>Caso Real 2</th></tr>
+      ${matRows.map(r=>`<tr><th>${r[0]}</th><td>${esc(r[1]||'—')}</td><td>${esc(r[2]||'—')}</td></tr>`).join('')}
+    </table>
+    <div class="alert" style="margin-top:10px;"><b>D1. Priorização na Matriz:</b> ${esc(mp.d1||'—')}<br><b>D2. Justificativa:</b> ${esc(mp.d2||'—')}<br><b>D3. O que alteraria a priorização:</b> ${esc(mp.d3||'—')}</div>
+  </div>
+
+  <div class="card only-completo">
+    <div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 2 · ARTEFATO 2 — DECISÕES PRÉ-DEBATE, DEBATE CRÍTICO 1 E REVISÃO</div>
+    ${htmlPainelDecisoesVigentes(STATE, true)}
+    ${rub ? `<div class="alert alert-warn" style="margin-top:12px;">
+      <b>Rubrica do Debate Crítico 1 (Relator: ${esc(rub.relator)} · ${esc(rub.timestamp)}):</b>
+      <table><tr><th>Critério</th><th>Avaliação</th><th>Questionamento</th></tr>
+        <tr><td>1. Sustentação das premissas</td><td>${esc(rub.c1Aval)}</td><td>${esc(rub.c1Quest)}</td></tr>
+        <tr><td>2. Aplicabilidade do critério</td><td>${esc(rub.c2Aval)}</td><td>${esc(rub.c2Quest)}</td></tr>
+        <tr><td>3. Consistência do trade-off</td><td>${esc(rub.c3Aval)}</td><td>${esc(rub.c3Quest)}</td></tr>
+        <tr><td>4. Iniciativa a encerrar</td><td>${esc(rub.c4Inic)}</td><td>${esc(rub.c4Just)}</td></tr>
+      </table>
+      <div style="margin-top:8px;"><b>D1. Principal questionamento:</b> ${esc(rub.d1Principal)}${rub.d2Diverg?'<br><b>D2. Divergências:</b> '+esc(rub.d2Diverg):''}</div>
+    </div>` : ''}
+    ${pd.r1 ? `<div class="alert alert-ok" style="margin-top:10px;"><b>R4. Justificativa da posição final:</b> ${esc(pd.r4)}</div>` : ''}
+  </div>
+
+  <div class="card only-completo">
+    <div class="block-eyebrow"><span class="sq sq-mint"></span> LEARNING LOG COMPLETO (TODOS OS 6 CAMPOS)</div>
+    <table><tr><th>Campo</th><th>Reflexões Registradas</th><th>Status</th></tr>${llRows}</table>
+    ${STATE.ll.devolucao?.autorizacao?`<div class="help" style="margin-top:8px;"><b>Autorização de compartilhamento (Ciclo 60 dias):</b> ${esc(STATE.ll.devolucao.autorizacao)}</div>`:''}
+  </div>`;
+
+  if(!RELATORIO_IA && STATE.hasGemini) gerarInsightsUI(false);
+}
+
+function htmlInsights(ia){
+  return `${ia.aviso?`<div class="alert alert-warn">Aviso Gemini: ${esc(ia.aviso)}</div>`:''}
+    <div class="alert ${ia.modo==='gemini'?'alert-ok':''}"><b>Síntese (${ia.modo==='gemini'?'Gemini AI':'Resumo Local'} · ${esc(ia.geradoEm)}):</b><br>${esc(ia.sintese_executiva)}</div>
+    <div class="grid-2">
+      <div><h3>Pontos Fortes</h3><ul class="insight-list">${(ia.pontos_fortes||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+      <div><h3>Riscos &amp; Pontos Cegos</h3><ul class="insight-list">${(ia.riscos_pontos_cegos||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+    </div>
+    <h3>Plano para os Próximos 60 Dias</h3><ul class="insight-list">${(ia.plano_60_dias||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+}
+function gerarInsightsUI(forcar){
+  const b=document.getElementById('boxInsightsIA'); if(b) b.innerHTML='<div class="block-eyebrow"><span class="sq sq-mint"></span> INSIGHTS EXECUTIVOS</div><p class="help">Analisando seu dossiê completo com Gemini...</p>';
+  google.script.run.withSuccessHandler(r=>{ RELATORIO_IA=r; if(CURRENT_TOOL==='relatorio_final'&&document.getElementById('boxInsightsIA')) document.getElementById('boxInsightsIA').innerHTML='<div class="block-eyebrow"><span class="sq sq-mint"></span> INSIGHTS EXECUTIVOS</div>'+htmlInsights(r); }).withFailureHandler(e=>alert(e.message)).gerarRelatorioIA(AUTH.email,AUTH.pin,AUTH.token,!!forcar);
+}
+
+/* ==================== PAINEL ADMINISTRADOR / DOCENTE ==================== */
+function iniciarSessaoAdmin(res, isLogin){
+  IS_ADMIN=true; ADMIN_DATA=res;
+  localStorage.setItem('ai4b_v3_admin', JSON.stringify(ADMIN_AUTH));
+  document.body.classList.remove('is-auth');
+  ['viewAuth','viewMateriais','viewTool'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+  document.getElementById('navLogged').classList.remove('hidden');
+  document.getElementById('navBtnMain').textContent='Painel Docente';
+  document.getElementById('navUserPill').textContent=`Admin · ${res.total} participantes`;
+  document.getElementById('heroBanner').classList.remove('hidden');
+  document.getElementById('heroTitle').textContent='Painel Docente & Monitoramento';
+  document.getElementById('heroDesc').textContent='Acompanhe o avanço em tempo real por bloco, libere materiais e visualize agrupamentos temáticos e resumos gerados pelo Gemini.';
+  document.getElementById('viewAdmin').classList.remove('hidden');
+  if(ADMIN_BLOCK) adminAbrirBloco(ADMIN_BLOCK, false); else adminRenderOverview();
+  if(POLL_TIMER) clearInterval(POLL_TIMER);
+  POLL_TIMER = setInterval(()=>{ if(IS_ADMIN) adminAtualizarAgora(true); }, 20000);
+  if(isLogin) toast('Acesso docente ativado.');
+}
+
+function entrarAdmin(isLogin){
+  setLoad(true);
+  google.script.run.withSuccessHandler(res=>{ setLoad(false); iniciarSessaoAdmin(res, isLogin); })
+    .withFailureHandler(e=>{ setLoad(false); localStorage.removeItem('ai4b_v3_admin'); alert(e.message); })
+    .adminCarregarOverview(ADMIN_AUTH.email, ADMIN_AUTH.pin);
+}
+
+function adminAtualizarAgora(silencioso){
+  if(ADMIN_BLOCK) adminAbrirBloco(ADMIN_BLOCK, false, silencioso);
+  else {
+    if(!silencioso) setLoad(true);
+    google.script.run.withSuccessHandler(res=>{
+      if(!silencioso) setLoad(false);
+      ADMIN_DATA=res; document.getElementById('navUserPill').textContent=`Admin · ${res.total} participantes`;
+      adminRenderOverview();
+    }).adminCarregarOverview(ADMIN_AUTH.email, ADMIN_AUTH.pin);
+  }
+}
+
+function adminVoltarOverview(){
+  ADMIN_BLOCK=null; MONITOR_DATA=null;
+  document.getElementById('btnAdminBack').classList.add('hidden');
+  document.getElementById('heroBanner').classList.remove('hidden');
+  adminAtualizarAgora(false);
+}
+
+function adminRenderOverview(){
+  const d=ADMIN_DATA, total=d.total||0;
+  document.getElementById('adminSyncText').textContent=`Painel Docente atualizado às ${d.serverTime} · ${total} cadastrados · Gemini ${d.admin.hasGemini?'ATIVO':'OFF (configure GEMINI_API_KEY)'}`;
+  const grid = BLOCKS_DEF.map(blk=>{
+    const itemsHtml = blk.items.map(it=>{
+      const lib = isLib(it.cfgKey, d.config), done = d.stats[it.id] || 0, pct = total ? Math.round((done/total)*100) : 0;
+      return `<div class="adm-row">
+        <div class="adm-row-main">
+          <div style="font-family:var(--mono);font-size:.68rem;color:var(--muted);">${esc(it.type)} · ${lib?'<span style="color:#166534;font-weight:700;">LIBERADO</span>':'<span>BLOQUEADO</span>'}</div>
+          <div style="font-weight:600;font-size:.92rem;">${esc(it.name)}</div>
+          ${it.noMonitor?'':`<div style="font-family:var(--mono);font-size:.72rem;color:var(--muted);margin-top:4px;">${done}/${total} concluídos (${pct}%)</div><div class="prog-track" style="height:6px;"><div class="prog-fill" style="width:${pct}%"></div></div>`}
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" onclick="adminToggleLib('${it.cfgKey}','${lib?'NAO':'SIM'}')">${lib?'Bloquear':'Liberar'}</button>
+          ${it.noMonitor?'':`<button class="btn btn-sm" onclick="adminAbrirBloco('${it.id}',false)">Monitor →</button>`}
+        </div>
+      </div>`;
+    }).join('');
+    return `<div class="block-cell"><div class="block-head"><div class="block-eyebrow"><span class="sq sq-mint"></span> ${esc(blk.eyebrow)}</div><h2 class="block-title">${esc(blk.title)}</h2></div>${itemsHtml}</div>`;
+  }).join('');
+
+  const sessoesHtml = d.participantes.map(p=>`<tr>
+    <td><b>${esc(p.id)}</b></td><td>${esc(p.nome)}</td><td>${esc(p.empresa)}</td><td>${esc(p.mesa)}</td><td>${esc(p.email)}</td>
+    <td>${p.sessaoAtiva?'<span class="st-tag st-ok">CONECTADO</span>':'<span class="st-tag">OFFLINE</span>'}</td>
+    <td style="white-space:nowrap;">
+      <button class="btn btn-outline btn-sm" onclick="adminAbrirDossieModal('${esc(p.id)}')">Dossiê</button>
+      ${p.sessaoAtiva?`<button class="btn btn-outline btn-sm" onclick="adminLiberarSessaoUI('${esc(p.id)}')">Liberar sessão</button>`:''}
+    </td></tr>`).join('');
+
+  document.getElementById('adminContent').innerHTML = `<div class="blocks-grid">${grid}</div>
+  <div class="card" style="margin-top:18px;">
+    <div class="block-eyebrow"><span class="sq sq-mint"></span> PARTICIPANTES CADASTRADOS (${total}) &amp; CONTROLE DE SESSÃO ÚNICA</div>
+    <div style="overflow-x:auto;"><table><tr><th>ID</th><th>Nome</th><th>Empresa</th><th>Mesa</th><th>E-mail</th><th>Sessão</th><th>Ações</th></tr>${sessoesHtml||'<tr><td colspan="7">Nenhum participante cadastrado.</td></tr>'}</table></div>
+  </div>`;
+}
+
+function adminToggleLib(chave, novo){
+  setLoad(true);
+  google.script.run.withSuccessHandler(r=>{ setLoad(false); ADMIN_DATA.config=r.config; adminRenderOverview(); toast(`${chave}: ${novo}`); })
+    .withFailureHandler(e=>{ setLoad(false); alert(e.message); }).adminToggleLiberacao(ADMIN_AUTH.email, ADMIN_AUTH.pin, chave, novo);
+}
+
+function adminLiberarSessaoUI(idPart){
+  if(!confirm('Desconectar a sessão ativa deste participante?')) return;
+  setLoad(true);
+  google.script.run.withSuccessHandler(()=>{ setLoad(false); toast('Sessão liberada!'); adminAtualizarAgora(false); })
+    .withFailureHandler(e=>{ setLoad(false); alert(e.message); }).adminLiberarSessao(ADMIN_AUTH.email, ADMIN_AUTH.pin, idPart);
+}
+
+function adminAuditarUI(){
+  setLoad(true);
+  google.script.run.withSuccessHandler(r=>{
+    setLoad(false);
+    alert(r.ok ? `Auditoria concluída: ZERO cruzamentos ou duplicidades em ${r.totalParticipantes} participantes.` : 'Problemas detectados:\n\n' + r.problemas.join('\n'));
+  }).withFailureHandler(e=>{ setLoad(false); alert(e.message); }).adminAuditarIntegridade(ADMIN_AUTH.email, ADMIN_AUTH.pin);
+}
+
+function adminAbrirBloco(toolId, forcarIA, silencioso){
+  ADMIN_BLOCK = toolId;
+  document.getElementById('btnAdminBack').classList.remove('hidden');
+  document.getElementById('heroBanner').classList.add('hidden');
+  if(!silencioso) setLoad(true);
+  google.script.run.withSuccessHandler(res=>{
+    if(!silencioso) setLoad(false);
+    MONITOR_DATA = res; renderMonitorBloco(res);
+  }).withFailureHandler(e=>{ if(!silencioso) setLoad(false); alert(e.message); }).adminMonitorBloco(ADMIN_AUTH.email, ADMIN_AUTH.pin, toolId, !!forcarIA);
+}
+
+function htmlPieSVG(tematicas){
+  if(!tematicas || !tematicas.length) return '<p class="help">Aguardando respostas para gerar agrupamento temático.</p>';
+  const totalQtd = tematicas.reduce((s,t)=>s+(Number(t.quantidade)||1), 0) || 1;
+  let paths = '', startAngle = -Math.PI/2;
+  if(tematicas.length === 1) paths = `<circle cx="100" cy="100" r="88" fill="${PIE_COLORS[0]}" />`;
+  else tematicas.forEach((t,i)=>{
+    const angle = ((Number(t.quantidade)||1)/totalQtd) * Math.PI * 2, endAngle = startAngle + angle;
+    const x1 = 100 + 88*Math.cos(startAngle), y1 = 100 + 88*Math.sin(startAngle);
+    const x2 = 100 + 88*Math.cos(endAngle), y2 = 100 + 88*Math.sin(endAngle);
+    paths += `<path d="M100,100 L${x1.toFixed(2)},${y1.toFixed(2)} A88,88 0 ${angle>Math.PI?1:0},1 ${x2.toFixed(2)},${y2.toFixed(2)} Z" fill="${PIE_COLORS[i%PIE_COLORS.length]}" stroke="#ffffff" stroke-width="1.5"/>`;
+    startAngle = endAngle;
+  });
+  const legend = tematicas.map((t,i)=>`<div class="legend-item"><div class="legend-dot" style="background:${PIE_COLORS[i%PIE_COLORS.length]};"></div><div><div style="font-weight:700;font-size:.88rem;">${esc(t.tema)} <span style="font-family:var(--mono);color:var(--plum);">(${t.percentual}% · ${t.quantidade})</span></div><div style="font-size:.8rem;color:var(--muted);">${esc(t.resumo)}</div></div></div>`).join('');
+  return `<div class="pie-wrap"><svg viewBox="0 0 200 200" width="200" height="200">${paths}<circle cx="100" cy="100" r="36" fill="#ffffff"/></svg><div>${legend}</div></div>`;
+}
+
+function renderMonitorBloco(res){
+  const meta = findItemMeta(res.toolId);
+  document.getElementById('adminSyncText').textContent = `Monitor em tempo real · atualizado às ${res.serverTime} (auto-refresh 20s)`;
+  const concluidosHtml = res.concluidos.length
+    ? res.concluidos.map((c, idx)=>`<button class="resp-btn" onclick="abrirDetalheMonitor(${idx})">
+        <div><div class="resp-name">${esc(c.nome)}</div><div class="resp-meta">${esc(c.empresa)} · ${esc(c.mesa)} · ${esc(c.cargo)}</div><div class="resp-summary">${esc(c.resumo)}</div></div>
+        <span class="st-tag st-ok">VER RESPOSTAS →</span></button>`).join('')
+    : '<div class="alert">Nenhuma resposta concluída neste bloco ainda.</div>';
+  const pendentesHtml = res.pendentes.length
+    ? `<div class="pend-grid">${res.pendentes.map(p=>`<div class="pend-card"><div style="font-weight:600;">${esc(p.nome)}</div><div style="font-family:var(--mono);font-size:.72rem;color:var(--muted);">${esc(p.empresa)} · ${esc(p.mesa)}</div><div style="margin-top:6px;"><span class="st-tag ${p.parcial?'st-warn':''}">${esc(p.parcial||'NÃO INICIADO')}</span></div></div>`).join('')}</div>`
+    : '<div class="alert alert-ok">100% dos participantes concluíram este bloco!</div>';
+
+  document.getElementById('adminContent').innerHTML = `
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;">
+      <div><div class="block-eyebrow"><span class="sq sq-mint"></span> ${esc(meta.bloco)}</div><h2>${esc(meta.name)}</h2></div>
+      <button class="btn btn-outline btn-sm" onclick="adminAbrirBloco('${esc(res.toolId)}', true)">✨ Reanalisar com Gemini</button>
+    </div>
+    <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);">
+      <div class="kpi-box"><div class="kpi-lbl">Conclusão do Bloco</div><div class="kpi-val">${res.pct}%</div><div class="prog-track"><div class="prog-fill" style="width:${res.pct}%"></div></div></div>
+      <div class="kpi-box"><div class="kpi-lbl">Concluíram</div><div class="kpi-val">${res.concluidosCount} <span style="font-size:.9rem;color:var(--muted);">/ ${res.total}</span></div></div>
+      <div class="kpi-box"><div class="kpi-lbl">Pendentes</div><div class="kpi-val">${res.pendentesCount}</div></div>
+    </div>
+  </div>
+  <div class="card"><div class="block-eyebrow"><span class="sq sq-mint"></span> ASSOCIAÇÃO DE TEMÁTICAS &amp; INTERESSES (${res.analiseIA.modo==='gemini'?'GEMINI AI':'AGRUPAMENTO LOCAL'})</div>${res.analiseIA.erro?`<div class="alert alert-warn">Aviso Gemini: ${esc(res.analiseIA.erro)}</div>`:''}${htmlPieSVG(res.analiseIA.tematicas)}</div>
+  <div class="card"><div class="block-eyebrow"><span class="sq sq-mint"></span> RESPOSTAS CONCLUÍDAS (${res.concluidosCount}) — CLIQUE PARA ABRIR</div><div style="margin-top:10px;">${concluidosHtml}</div></div>
+  <div class="card"><div class="block-eyebrow"><span class="sq sq-gray"></span> AINDA NÃO CONCLUÍRAM (${res.pendentesCount})</div>${pendentesHtml}</div>`;
+}
+
+function abrirDetalheMonitor(idx){
+  const item = MONITOR_DATA?.concluidos?.[idx]; if(!item) return;
+  document.getElementById('modalEyebrow').textContent = findItemMeta(MONITOR_DATA.toolId).name.toUpperCase();
+  document.getElementById('modalTitle').textContent = item.nome;
+  document.getElementById('modalSub').textContent = `${item.cargo} · ${item.empresa} (${item.setor}) · ${item.mesa}`;
+  const btnD = document.getElementById('modalBtnDossie');
+  btnD.classList.remove('hidden'); btnD.onclick = () => adminAbrirDossieModal(item.id);
+
+  const det = item.detalhes;
+  let body = `<div class="alert alert-ok"><b>Resumo (Gemini / Sistema):</b> ${esc(item.resumo)}</div>`;
+  if(det.tipo==='desafios'){
+    const c1=det.c1||{}, c2=det.c2||{};
+    body += `<table><tr><th>Campo</th><th>Caso 1: ${esc(c1.nome)}</th><th>Caso 2: ${esc(c2.nome)}</th></tr><tr><th>Problema</th><td>${esc(c1.problema)}</td><td>${esc(c2.problema)}</td></tr><tr><th>Relevância</th><td>${esc(c1.relevancia)}</td><td>${esc(c2.relevancia)}</td></tr><tr><th>Estágio</th><td>${esc(c1.estagio)} ${esc(c1.outroEstagio)}</td><td>${esc(c2.estagio)} ${esc(c2.outroEstagio)}</td></tr><tr><th>Resultado</th><td>${esc(c1.resultado)}</td><td>${esc(c2.resultado)}</td></tr><tr><th>Obstáculos</th><td>${esc(c1.obstaculos)}</td><td>${esc(c2.obstaculos)}</td></tr><tr><th>Decisão pendente</th><td>${esc(c1.decisaoPendente)}</td><td>${esc(c2.decisaoPendente)}</td></tr></table>`;
+  } else if(det.tipo==='matriz'){
+    const mc=det.matriz.criterios||{}, a1=det.matriz.avaliacoes[1]||{}, a2=det.matriz.avaliacoes[2]||{}, mp=det.matriz.priorizacao||{};
+    body += `<div class="alert"><b>Prioridade:</b> ${esc(mc.b1)}<br><b>Dimensões:</b> ${esc(mc.b2)}<br><b>Critério:</b> ${esc(mc.b3)}<br><b>Restrições:</b> ${esc(mc.b4)}</div><table><tr><th>Dimensão</th><th>Caso 1: ${esc(a1.c1)}</th><th>Caso 2: ${esc(a2.c1)}</th></tr><tr><th>Natureza</th><td>${esc(a1.c4)}</td><td>${esc(a2.c4)}</td></tr><tr><th>Valor / Viab. Global</th><td>${esc(a1.c6)} / ${esc(a1.c14)}</td><td>${esc(a2.c6)} / ${esc(a2.c14)}</td></tr><tr><th>Prontidão / Riscos</th><td>${esc(a1.c8)} / ${esc(a1.c10)}</td><td>${esc(a2.c8)} / ${esc(a2.c10)}</td></tr><tr><th>Justificativa</th><td>${esc(a1.c13)}</td><td>${esc(a2.c13)}</td></tr></table><div class="alert" style="margin-top:10px;"><b>Priorização:</b> ${esc(mp.d1)}<br><b>Justificativa:</b> ${esc(mp.d2)}<br><b>O que alteraria:</b> ${esc(mp.d3)}</div>`;
+  } else if(det.tipo==='decisoes'){
+    body += htmlPainelDecisoesVigentes({ desafios:det.desafios, matriz:det.matriz||{avaliacoes:{1:{},2:{}}}, decisoes:det.decisoes }, true);
+  } else if(det.tipo==='debate'){
+    const r=det.rubrica;
+    body += `<div class="help">Registrado por: <b>${esc(r.relator)}</b> em ${esc(r.timestamp)}</div><table><tr><th>Critério</th><th>Avaliação</th><th>Questionamento</th></tr><tr><td>Premissas</td><td>${esc(r.c1Aval)}</td><td>${esc(r.c1Quest)}</td></tr><tr><td>Critério valor</td><td>${esc(r.c2Aval)}</td><td>${esc(r.c2Quest)}</td></tr><tr><td>Trade-off</td><td>${esc(r.c3Aval)}</td><td>${esc(r.c3Quest)}</td></tr><tr><td>Encerrar</td><td>${esc(r.c4Inic)}</td><td>${esc(r.c4Just)}</td></tr></table><div class="alert alert-warn" style="margin-top:10px;"><b>Principal questionamento:</b> ${esc(r.d1Principal)}<br><b>Divergências:</b> ${esc(r.d2Diverg||'—')}</div>`;
+  } else if(det.tipo==='pos_debate'){
+    const pd=det.posDebate;
+    body += `<div class="alert"><b>Posição:</b> ${esc(pd.r1)}<br><b>Principal crítica recebida:</b> ${esc(pd.r2)}<br><b>Revisão:</b> ${esc(pd.r3)}<br><b>Justificativa final:</b> ${esc(pd.r4)}</div><table><tr><th>Caso</th><th>Original (Pré-Debate)</th><th>Vigente (Pós-Debate)</th><th>Confirmação</th></tr><tr><td>Caso 1</td><td>${esc(pd.decOrigC1)}</td><td><b>${esc(pd.decAtualC1)}</b></td><td>${esc(pd.statusConfC1)}</td></tr><tr><td>Caso 2</td><td>${esc(pd.decOrigC2)}</td><td><b>${esc(pd.decAtualC2)}</b></td><td>${esc(pd.statusConfC2)}</td></tr></table>`;
+  } else if(det.tipo==='ll'){
+    body += `<div class="card" style="margin:0;"><h3>${esc(det.campo)} (${esc(det.reg.status)})</h3><p><b>Questão 1:</b><br>${esc(det.reg.q1)}</p><p><b>Questão 2:</b><br>${det.reg.q2?esc(det.reg.q2):'<em style="color:var(--muted);">Aguardando complementação (6.2)</em>'}</p>${det.devolucao?`<p class="help"><b>Autorização:</b> ${esc(det.devolucao.autorizacao)}</p>`:''}</div>`;
+  }
+  document.getElementById('modalBody').innerHTML = body;
+  document.getElementById('adminModal').classList.remove('hidden');
+}
+
+function adminAbrirDossieModal(idPart){
+  setLoad(true);
+  google.script.run.withSuccessHandler(d=>{
+    setLoad(false);
+    document.getElementById('modalEyebrow').textContent = 'DOSSIÊ COMPLETO DO PARTICIPANTE';
+    document.getElementById('modalTitle').textContent = `${d.user.nome} (${d.user.id})`;
+    document.getElementById('modalSub').textContent = `${d.user.cargo} · ${d.user.empresa} (${d.user.setor}) · ${d.user.mesa}`;
+    document.getElementById('modalBtnDossie').classList.add('hidden');
+    const c1=d.desafios[1]||{}, c2=d.desafios[2]||{}, mc=d.matriz.criterios||{};
+    const llRows=Object.values(LL_SPEC).map(s=>{ const r=d.ll.registros[s.campo]; return `<tr><th>${esc(s.campo)}</th><td>${r?`<b>Q1:</b> ${esc(r.q1)}<br><b>Q2:</b> ${r.q2?esc(r.q2):'—'}`:'—'}</td></tr>`; }).join('');
+    document.getElementById('modalBody').innerHTML = `
+      <h3>Bloco 1 — Desafios Reais</h3>
+      <table><tr><th>Caso 1: ${esc(c1.nome||'—')}</th><th>Caso 2: ${esc(c2.nome||'—')}</th></tr><tr><td>${esc(c1.problema||'—')}<br><small><b>Obstáculos:</b> ${esc(c1.obstaculos||'—')}</small></td><td>${esc(c2.problema||'—')}<br><small><b>Obstáculos:</b> ${esc(c2.obstaculos||'—')}</small></td></tr></table>
+      <h3>Bloco 2 &amp; 4 — Critério, Decisões Vigentes e Histórico</h3>
+      <div class="alert"><b>Critério:</b> ${esc(mc.b3||'—')}<br><b>Restrições:</b> ${esc(mc.b4||'—')}</div>
+      ${htmlPainelDecisoesVigentes(d, true)}
+      <h3>Learning Log</h3><table><tr><th>Campo</th><th>Reflexões</th></tr>${llRows}</table>
+      ${d.ll.devolucao?.autorizacao?`<div class="help" style="margin-top:8px;"><b>Autorização de compartilhamento:</b> ${esc(d.ll.devolucao.autorizacao)}</div>`:''}`;
+    document.getElementById('adminModal').classList.remove('hidden');
+  }).withFailureHandler(e=>{ setLoad(false); alert(e.message); }).adminGetDossie(ADMIN_AUTH.email, ADMIN_AUTH.pin, idPart);
+}
+
+function fecharModal(){ document.getElementById('adminModal').classList.add('hidden'); }
+</script>
+</body>
+</html>
