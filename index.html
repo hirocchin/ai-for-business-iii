@@ -917,25 +917,131 @@ function refStrip(items){
   if(!valid.length) return '';
   return `<div class="ref-strip">${valid.map(([k,v])=>`<div><b>${esc(k)}:</b> ${esc(clipTxt(v, 220))}</div>`).join('')}</div>`;
 }
+
+function getCasosManhaLista(){
+  return [1, 2].map(n => {
+    const des = STATE.desafios[n] || {};
+    const av = STATE.matriz.avaliacoes[n] || {};
+    const nome = av.c1 || des.nome || '';
+    if(!nome) return null;
+    return {
+      num: n, nome,
+      problema: av.c2 || des.problema || '',
+      resultado: av.c3 || des.resultado || '',
+      valor: av.c6 || '', viabilidade: av.c14 || '',
+      decisao: STATE.decisoes.posDebate?.[`decAtualC${n}`] || STATE.decisoes.casos[n]?.b2 || ''
+    };
+  }).filter(Boolean);
+}
+
+function getCasoManhaMatching(nomeRef){
+  if(!nomeRef) return null;
+  const target = String(nomeRef).trim().toLowerCase();
+  return getCasosManhaLista().find(c => c.nome.trim().toLowerCase() === target) || null;
+}
+
+function getIniciativasBaseB3(){
+  const saved = STATE.b3?.lab1?.iniciativas;
+  if(saved && saved.some(x => x && (x.nome || x.dono || x.alcada || x.gate))) {
+    return [saved[0]||{}, saved[1]||{}, saved[2]||{}];
+  }
+  const n1 = STATE.matriz.avaliacoes[1]?.c1 || STATE.desafios[1]?.nome || '';
+  const n2 = STATE.matriz.avaliacoes[2]?.c1 || STATE.desafios[2]?.nome || '';
+  return [
+    { nome: n1, dono:'', alcada:'', impactos:[], gate:'' },
+    { nome: n2, dono:'', alcada:'', impactos:[], gate:'' },
+    { nome: '', dono:'', alcada:'', impactos:[], gate:'' }
+  ];
+}
+
 function getIniciativaB3Matching(nomeRef){
   const list = (STATE.b3?.lab1?.iniciativas || []).filter(x => x.nome || x.dono);
-  if(!list.length) return {};
-  if(nomeRef){
-    const hit = list.find(x => x.nome && x.nome.toLowerCase() === String(nomeRef).toLowerCase());
-    if(hit) return hit;
-  }
-  return list[0] || {};
+  if(!list.length || !nomeRef) return {};
+  const target = String(nomeRef).trim().toLowerCase();
+  return list.find(x => x.nome && x.nome.trim().toLowerCase() === target) || {};
 }
+
+function getIniciativaPrincipalDefault(){
+  const b3Inics = (STATE.b3?.lab1?.iniciativas || []).filter(x => x.nome);
+  const prio = STATE.decisoes.posDebate?.prioAtual || STATE.decisoes.portfolio?.c1 || STATE.matriz.priorizacao?.d1 || '';
+  if(prio.startsWith('Caso Real 2')){
+    const n2 = STATE.matriz.avaliacoes[2]?.c1 || STATE.desafios[2]?.nome || '';
+    const m2 = getIniciativaB3Matching(n2);
+    return { nome: m2.nome || b3Inics[1]?.nome || n2, dono: m2.dono || b3Inics[1]?.dono || '' };
+  }
+  if(prio.startsWith('Caso Real 1')){
+    const n1 = STATE.matriz.avaliacoes[1]?.c1 || STATE.desafios[1]?.nome || '';
+    const m1 = getIniciativaB3Matching(n1);
+    return { nome: m1.nome || b3Inics[0]?.nome || n1, dono: m1.dono || b3Inics[0]?.dono || '' };
+  }
+  if(b3Inics[0]) return { nome: b3Inics[0].nome, dono: b3Inics[0].dono || '' };
+  return { nome: STATE.matriz.avaliacoes[1]?.c1 || STATE.desafios[1]?.nome || '', dono: '' };
+}
+
 function syncB3CardTitle(i){
   const el = document.getElementById(`b3_1_title_${i}`);
   const nm = val(`b3_1_nome_${i}`);
   if(el) el.textContent = nm ? `— ${nm}` : '';
+  const tagEl = document.getElementById(`b3_1_tag_${i}`);
+  if(tagEl){
+    const mManha = getCasoManhaMatching(nm);
+    if(mManha){
+      tagEl.innerHTML = `<span class="ref-pill">Caso Real ${mManha.num}${mManha.valor ? ` · Valor: ${esc(mManha.valor)}` : ''}${mManha.viabilidade ? ` · Viab: ${esc(mManha.viabilidade)}` : ''}</span>`;
+    } else {
+      tagEl.innerHTML = i === 2 ? `<span class="st-tag">OPCIONAL</span>` : `<span class="st-tag">NOVA INICIATIVA</span>`;
+    }
+  }
 }
+
+function reinserirCasosManhaNoB3(){
+  const casos = getCasosManhaLista();
+  if(!casos.length) return alert('Nenhum caso da manhã encontrado para reinserir.');
+  casos.forEach((c, idx) => {
+    const inp = document.getElementById(`b3_1_nome_${idx}`);
+    if(inp){ inp.value = c.nome; syncB3CardTitle(idx); }
+  });
+  toast('Casos Reais da manhã reinseridos nas Iniciativas 1 e 2.');
+}
+
+function selecionarOrigemNoB4(valor){
+  if(!valor) return;
+  if(valor.startsWith('b3:')){
+    const idx = Number(valor.slice(3));
+    const list = (STATE.b3?.lab1?.iniciativas || []).filter(x => x.nome || x.dono);
+    const it = list[idx];
+    if(!it) return;
+    document.getElementById('b4_1_inic').value = it.nome || '';
+    document.getElementById('b4_1_dono').value = it.dono || '';
+  } else if(valor.startsWith('manha:')){
+    const num = Number(valor.slice(6));
+    const c = getCasosManhaLista().find(x => x.num === num);
+    if(!c) return;
+    const matchB3 = getIniciativaB3Matching(c.nome);
+    document.getElementById('b4_1_inic').value = c.nome;
+    document.getElementById('b4_1_dono').value = matchB3.dono || '';
+  }
+  syncB4Titulo();
+  toast('Dados da iniciativa carregados no Roadmap.');
+}
+
 function syncB4Titulo(){
-  const inic = val('b4_1_inic') || 'Iniciativa principal';
+  const inicRaw = val('b4_1_inic');
+  const inic = inicRaw || 'Iniciativa principal';
   const dono = val('b4_1_dono');
   const txt = dono ? `${clipTxt(inic, 44)} · Dono: ${clipTxt(dono, 28)}` : clipTxt(inic, 55);
   document.querySelectorAll('.b4-live-inic').forEach(el => el.textContent = txt);
+
+  const mB3 = getIniciativaB3Matching(inicRaw);
+  const mManha = getCasoManhaMatching(inicRaw);
+  const refEl = document.getElementById('b4_1_b3ref');
+  if(refEl) refEl.innerHTML = refStrip([
+    mManha ? [`Caso Real ${mManha.num} (Manhã)`, `${mManha.problema}${mManha.resultado ? ' · Resultado: ' + mManha.resultado : ''}${mManha.valor ? ' · Valor: ' + mManha.valor : ''}${mManha.viabilidade ? ' / Viab.: ' + mManha.viabilidade : ''}`] : null,
+    ['Alçada (Bloco 3)', mB3.alcada],
+    ['Gate antes de ir ao ar (Bloco 3)', mB3.gate],
+    ['Reescrita do Esqueleto (Debate 2)', STATE.b3?.debate2?.rodape]
+  ]);
+  const gateEl = document.getElementById('b4_1_gateref');
+  if(gateEl) gateEl.innerHTML = refStrip([['Gate do Bloco 3 para considerar na passagem', mB3.gate]]);
 }
 
 function renderB3Lab1(){
@@ -947,21 +1053,21 @@ function renderB3Lab1(){
   <div class="card">
     <div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 3 · LABORATÓRIO 1 · ESQUELETO DE GOVERNANÇA</div>
     <h2>Donos, alçadas e gates</h2>
-    <p class="help">Liste até três iniciativas de IA da sua empresa. Para cada uma, nomeie um <b>dono com nome</b> (não uma área — responde também pelos dados e pela manutenção), defina a <b>alçada</b>, marque o <b>impacto</b> e estabeleça o <b>gate</b> antes de ir ao ar. Salvamento livre.</p>
+    <p class="help">Liste até três iniciativas de IA da sua empresa (você pode seguir com os casos da manhã ou digitar novas iniciativas). Para cada uma, nomeie um <b>dono com nome</b> (não uma área — responde também pelos dados e pela manutenção), defina a <b>alçada</b>, marque o <b>impacto</b> e estabeleça o <b>gate</b> antes de ir ao ar. Salvamento livre.</p>
     ${refStrip([['Prioridade da manhã', prioManha], ['Critério de valor (Bloco 2)', critManha]])}
     ${htmlResumoConsultaManha()}
+    ${getCasosManhaLista().length ? `<div class="no-print" style="margin-top:8px;"><button class="btn btn-outline btn-sm" onclick="reinserirCasosManhaNoB3()">↻ Reinserir Casos Reais da manhã</button></div>` : ''}
   </div>
   ${[0,1,2].map(i=>{
     const it = inics[i] || {}, imps = Array.isArray(it.impactos) ? it.impactos : [];
-    const av = i < 2 ? (STATE.matriz.avaliacoes[i+1] || {}) : {};
-    const des = i < 2 ? (STATE.desafios[i+1] || {}) : {};
-    const origemTag = i < 2 && (des.nome || av.c1)
-      ? `<span class="ref-pill">Caso Real ${i+1}${av.c6 ? ` · Valor: ${esc(av.c6)}` : ''}${av.c14 ? ` · Viab: ${esc(av.c14)}` : ''}</span>`
-      : (i === 2 ? `<span class="st-tag">OPCIONAL</span>` : '');
+    const mManha = getCasoManhaMatching(it.nome);
+    const origemTag = mManha
+      ? `<span class="ref-pill">Caso Real ${mManha.num}${mManha.valor ? ` · Valor: ${esc(mManha.valor)}` : ''}${mManha.viabilidade ? ` · Viab: ${esc(mManha.viabilidade)}` : ''}</span>`
+      : (i === 2 ? `<span class="st-tag">OPCIONAL</span>` : `<span class="st-tag">NOVA INICIATIVA</span>`);
     return `<div class="card">
       <div class="title-row" style="margin-bottom:6px;">
         <h3 style="margin:0;">Iniciativa ${i+1} <span id="b3_1_title_${i}" style="font-weight:500;color:var(--ink);">${it.nome ? '— ' + esc(it.nome) : ''}</span></h3>
-        ${origemTag}
+        <span id="b3_1_tag_${i}">${origemTag}</span>
       </div>
       <div class="grid-2">
         <div><label>1. Nome da iniciativa</label><input type="text" id="b3_1_nome_${i}" value="${esc(it.nome)}" oninput="syncB3CardTitle(${i})" placeholder="Ex: Assistente de atendimento / Precificação dinâmica"></div>
@@ -1162,10 +1268,20 @@ function renderB4Lab1(){
   const def = getIniciativaPrincipalDefault();
   const inicCur = l1.iniciativa || def.nome || '';
   const donoCur = l1.dono || def.dono || '';
-  const b3Match = getIniciativaB3Matching(inicCur);
   const red = l1.redesenhar || {}, pas = l1.passagens || {}, pm = l1.primeiroMovimento || {};
   const cens = Array.isArray(l1.cenarios) && l1.cenarios.length ? l1.cenarios : [{},{},{}];
   const liveTxt = donoCur ? `${clipTxt(inicCur || 'Iniciativa principal', 44)} · Dono: ${clipTxt(donoCur, 28)}` : clipTxt(inicCur || 'Iniciativa principal', 55);
+
+  const b3List = (STATE.b3?.lab1?.iniciativas || []).filter(x => x.nome || x.dono);
+  const manhaList = getCasosManhaLista();
+  const pickerB3 = (b3List.length || manhaList.length)
+    ? `<div style="margin-bottom:10px;"><label style="margin-top:0;">Continuar com iniciativa do Bloco 3 ou caso da manhã (ou digite uma nova abaixo)</label>
+       <select onchange="selecionarOrigemNoB4(this.value)">
+         <option value="">Selecionar para reinserir dados...</option>
+         ${b3List.length ? `<optgroup label="Do Esqueleto de Governança (Bloco 3)">${b3List.map((x, idx) => `<option value="b3:${idx}">${idx+1}. ${esc(x.nome || 'Sem nome')}${x.dono ? ' · Dono: ' + esc(x.dono) : ''}</option>`).join('')}</optgroup>` : ''}
+         ${manhaList.length ? `<optgroup label="Dos Casos Reais da Manhã (Blocos 1 e 2)">${manhaList.map(c => `<option value="manha:${c.num}">Caso Real ${c.num} — ${esc(c.nome)}${c.valor ? ' (Valor: ' + esc(c.valor) + ')' : ''}</option>`).join('')}</optgroup>` : ''}
+       </select></div>`
+    : '';
 
   document.getElementById('toolContent').innerHTML = `
   <div class="card">
@@ -1174,18 +1290,15 @@ function renderB4Lab1(){
       <h2 style="margin:0;">O seu roadmap, testado em cenários</h2>
       <span class="ref-pill b4-live-inic">${esc(liveTxt)}</span>
     </div>
-    <p class="help" style="margin-top:6px;">Sobre a iniciativa principal que você decidiu investir. Em cima, o caminho até a operação; embaixo, três cenários para daqui a 9 a 18 meses e o primeiro movimento que vale em todos eles.</p>
-    ${refStrip([
-      ['Critério de valor (Bloco 2)', STATE.matriz.criterios?.b3],
-      ['Alçada (Bloco 3)', b3Match.alcada],
-      ['Gate antes de ir ao ar (Bloco 3)', b3Match.gate],
-      ['Reescrita do Esqueleto (Debate 2)', STATE.b3?.debate2?.rodape]
-    ])}
+    <p class="help" style="margin-top:6px;">Escolha uma iniciativa do Bloco 3, um caso da manhã ou digite uma nova iniciativa abaixo. Em cima, o caminho até a operação; embaixo, três cenários para 9 a 18 meses e o primeiro movimento.</p>
+    ${refStrip([['Critério de valor da empresa (Bloco 2)', STATE.matriz.criterios?.b3]])}
+    <div id="b4_1_b3ref"></div>
     ${htmlResumoConsultaB3()}
   </div>
 
   <div class="card">
     <h3 style="margin-top:0;">Passo 1 — Iniciativa e Dono</h3>
+    ${pickerB3}
     <div class="grid-2">
       <div><label>Iniciativa principal</label><input type="text" id="b4_1_inic" value="${esc(inicCur)}" oninput="syncB4Titulo()"></div>
       <div><label>Dono (do Plano Inicial de Governança)</label><input type="text" id="b4_1_dono" value="${esc(donoCur)}" oninput="syncB4Titulo()"></div>
@@ -1195,7 +1308,7 @@ function renderB4Lab1(){
       <h3 style="margin:0;">Passo 2 — Passagens: do Piloto à Operação Plena</h3>
       <span class="ref-pill b4-live-inic">${esc(liveTxt)}</span>
     </div>
-    ${refStrip([['Gate do Bloco 3 para considerar na passagem', b3Match.gate]])}
+    <div id="b4_1_gateref"></div>
     <div class="grid-3">
       <div class="subbox"><label style="margin-top:0;">Etapa 1 — Piloto</label><textarea id="b4_1_piloto" placeholder="Escopo do piloto e condições mensuráveis para avançar...">${esc(pas.piloto)}</textarea></div>
       <div class="subbox"><label style="margin-top:0;">Etapa 2 — Operação assistida</label><textarea id="b4_1_assist" placeholder="Volume real com revisão reforçada e condições/gate para avançar...">${esc(pas.assistida)}</textarea></div>
@@ -1252,6 +1365,8 @@ function renderB4Lab1(){
     </div>
     <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="salvarB4Lab1UI()">Salvar Laboratório 1 (Roadmap &amp; Cenários)</button></div>
   </div>`;
+
+  syncB4Titulo();
 }
 function salvarB4Lab1UI(){
   const payload = {
@@ -1396,6 +1511,24 @@ function salvarB4Debate3UI(){
 }
 
 /* ==================== BLOCO 5 (TARDE) — CONSOLIDAÇÃO E DEFESA ==================== */
+function reimportarNoB5Plano(){
+  const temTexto = val('b5_pl_investir') || val('b5_pl_estrut') || val('b5_pl_com') || val('b5_pl_comecar');
+  if(temTexto && !confirm('Substituir os textos atuais das seções 1, 4, 5 e 6 pela síntese atualizada da Manhã + Blocos 3 e 4?')) return;
+  const l1B4 = STATE.b4?.lab1 || {};
+  const inic = l1B4.iniciativa || getIniciativaPrincipalDefault().nome || '';
+  const dono = l1B4.dono || getIniciativaPrincipalDefault().dono || '';
+  const b3M = getIniciativaB3Matching(inic);
+  const mManha = getCasoManhaMatching(inic);
+  if(inic || mManha){
+    document.getElementById('b5_pl_investir').value = `Iniciativa: ${inic}${mManha?.problema ? '\nProblema: ' + mManha.problema : ''}${STATE.matriz.criterios?.b3 ? '\nCritério de valor: ' + STATE.matriz.criterios.b3 : ''}`;
+  }
+  document.getElementById('b5_pl_estrut').value = `Dono: ${dono || '—'}. Alçada: ${b3M.alcada || '—'}. Gate: ${b3M.gate || '—'}. Redesenho: ${l1B4.redesenhar?.fluxo || '—'}`;
+  const pubs = (STATE.b4?.lab2?.publicos || []).filter(p => p.publico);
+  if(pubs.length) document.getElementById('b5_pl_com').value = pubs.map(p => `${p.ordem||''} ${p.publico} (quem leva: ${p.quemLeva||'—'})`).join('\n');
+  if(l1B4.passagens) document.getElementById('b5_pl_comecar').value = `Piloto: ${l1B4.passagens.piloto||'—'}\nOperação assistida: ${l1B4.passagens.assistida||'—'}\nOperação plena: ${l1B4.passagens.plena||'—'}\n1º movimento: ${l1B4.primeiroMovimento?.acao||'—'}`;
+  toast('Síntese dos blocos anteriores reinserida no Plano AI-first.');
+}
+
 function renderB5Plano(){
   const pl = STATE.b5?.plano || {};
   const conta = pl.conta || {}, ev = pl.evidencia || {};
@@ -1404,6 +1537,7 @@ function renderB5Plano(){
   const inicFoco = l1B4.iniciativa || getIniciativaPrincipalDefault().nome || '';
   const donoFoco = l1B4.dono || getIniciativaPrincipalDefault().dono || '';
   const b3Match = getIniciativaB3Matching(inicFoco);
+  const mManha = getCasoManhaMatching(inicFoco);
   const outrasInics = (STATE.b3?.lab1?.iniciativas || []).filter(x => x.nome && x.nome !== inicFoco).map(x => x.nome).join(', ');
   const pub1 = (STATE.b4?.lab2?.publicos || [])[0] || {};
 
@@ -1432,11 +1566,13 @@ function renderB5Plano(){
     <p class="help" style="margin-top:6px;">Costure as peças produzidas ao longo do dia num plano de 1 a 2 páginas que se defende no seu conselho. As referências dos blocos anteriores já aparecem em cada parte.</p>
     ${htmlResumoConsultaB3()}
     ${htmlResumoConsultaB4()}
+    <div class="no-print" style="margin-top:8px;"><button class="btn btn-outline btn-sm" onclick="reimportarNoB5Plano()">↻ Reinserir síntese da Manhã + Blocos 3 e 4</button></div>
   </div>
 
   <div class="card">
     <div class="title-row"><h3 style="margin:0;">1. Onde investir</h3>${refPill('Iniciativa', inicFoco)}</div>
     ${refStrip([
+      mManha ? [`Caso Real ${mManha.num} (Manhã)`, mManha.problema] : null,
       ['Critério de valor (Bloco 2)', STATE.matriz.criterios?.b3],
       ['Outras iniciativas (para explicitar o que ficou de fora)', outrasInics]
     ])}
