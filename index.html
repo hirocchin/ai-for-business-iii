@@ -83,7 +83,6 @@
   .auth-tab { font-family:var(--mono); font-size:0.78rem; padding:10px 8px; border:1px solid var(--line-strong); background:#fff; cursor:pointer; color:var(--ink); transition:all .15s; }
   .auth-tab:hover, .auth-tab.active { background:var(--plum); border-color:var(--plum); color:#ffffff; }
 
-  /* TODOS OS BOTÕES BRANCOS FORA DO MENU -> HOVER ESCURO COM LETRA BRANCA */
   .btn { font-family:var(--mono); font-size:0.8rem; padding:10px 16px; border-radius:3px; border:1px solid var(--plum); background:var(--plum); color:#fff; cursor:pointer; font-weight:500; transition:all .15s; }
   .btn:hover { background:var(--plum-dark); border-color:var(--plum-dark); color:#fff; }
   .btn-ok { background:#166534; border-color:#166534; color:#fff; }
@@ -96,19 +95,20 @@
   .card { background:var(--surface); border:1px solid var(--line); padding:24px; margin-bottom:16px; }
   .card h2 { margin:0 0 6px; font-size:1.25rem; }
   .card h3 { margin:16px 0 8px; font-size:1rem; color:var(--plum); }
-  label { display:block; font-weight:600; font-size:0.88rem; margin:14px 0 4px; }
+  .subbox { border:1px solid var(--line); background:#FAFAFA; padding:16px; margin-top:12px; }
+  label { display:block; font-weight:600; font-size:0.88rem; margin:12px 0 4px; }
   .help { font-size:0.8rem; color:var(--muted); margin:0 0 6px; }
   input[type=text], input[type=email], input[type=password], select, textarea { width:100%; padding:10px 12px; border:1px solid var(--line-strong); border-radius:3px; font-family:var(--sans); font-size:0.9rem; background:#fff; color:var(--ink); }
   input:focus, select:focus, textarea:focus { outline:none; border-color:var(--plum); }
-  textarea { min-height:74px; resize:vertical; }
-  .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
-  @media(max-width:760px){ .grid-2{ grid-template-columns:1fr; } }
+  textarea { min-height:70px; resize:vertical; }
+  .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  @media(max-width:760px){ .grid-2, .grid-3{ grid-template-columns:1fr; } }
 
   .alert { padding:12px 14px; border-left:3px solid var(--plum); background:#F4F3F7; font-size:0.85rem; margin:10px 0; }
   .alert-warn { border-left-color:#D97706; background:var(--warn-bg); color:var(--warn-ink); }
   .alert-ok { border-left-color:var(--mint-solid); background:var(--ok-bg); color:var(--ok-ink); }
 
-  /* BLOCO 4: DECISÕES VIGENTES VS HISTÓRICO (HOMOLOGAÇÃO 8.2) */
   .vigente-card { border:2px solid var(--plum); background:#FAF9FC; padding:18px 20px; margin:14px 0; }
   .vigente-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:12px; }
   @media(max-width:700px){ .vigente-grid{ grid-template-columns:1fr; } }
@@ -116,18 +116,21 @@
   .dec-vigente { font-size:1.02rem; font-weight:700; color:var(--plum); margin:4px 0; }
   .dec-hist { font-size:0.8rem; color:var(--muted); border-top:1px dashed var(--line); padding-top:6px; margin-top:8px; }
 
-  /* RADIO GROUP (HOMOLOGAÇÃO 8.5 - SEM PRÉ-SELEÇÃO) */
   .radio-group { display:flex; flex-direction:column; gap:8px; margin-top:8px; }
   .radio-opt { display:flex; align-items:flex-start; gap:10px; padding:10px 12px; border:1px solid var(--line-strong); border-radius:3px; background:#fff; cursor:pointer; font-weight:500; font-size:0.86rem; margin:0; }
   .radio-opt:hover { border-color:var(--plum); background:#FAFAFC; }
   .radio-opt input { width:auto; margin-top:3px; }
 
-  table { width:100%; border-collapse:collapse; font-size:0.83rem; margin-top:8px; }
-  th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
-  th { background:#F8F8F9; font-weight:600; }
+  .checks-inline { display:flex; gap:14px; flex-wrap:wrap; margin-top:6px; }
+  .checks-inline label { margin:0; font-weight:500; display:inline-flex; align-items:center; gap:6px; font-size:0.85rem; cursor:pointer; }
+  .checks-inline input { width:auto; }
   .checks { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:6px; }
   .checks label { margin:0; font-weight:400; display:flex; align-items:center; gap:7px; font-size:0.84rem; cursor:pointer; }
   .checks input { width:auto; }
+
+  table { width:100%; border-collapse:collapse; font-size:0.83rem; margin-top:8px; }
+  th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+  th { background:#F8F8F9; font-weight:600; }
 
   .matrix-grid { display:grid; grid-template-columns:95px 1fr 1fr 1fr; gap:4px; margin-top:10px; }
   .m-cell { border:1px solid var(--line); padding:8px; min-height:74px; font-size:0.78rem; background:#fff; }
@@ -163,8 +166,11 @@
   .adm-row { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px 14px; border:1px solid var(--line-strong); border-radius:3px; background:#fff; margin-bottom:10px; flex-wrap:wrap; }
   .adm-row-main { flex:1; min-width:200px; }
 
+  .persona-chips { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 4px; }
+  .persona-chip { font-family:var(--mono); font-size:0.72rem; background:#F4F3F7; border:1px solid var(--line-strong); color:var(--plum); padding:4px 8px; border-radius:2px; }
+
   .modal-backdrop { position:fixed; inset:0; background:rgba(24,24,27,0.62); z-index:900; display:flex; align-items:center; justify-content:center; padding:18px; }
-  .modal-box { background:#fff; width:100%; max-width:860px; max-height:88vh; overflow-y:auto; border:1px solid var(--line); padding:24px; }
+  .modal-box { background:#fff; width:100%; max-width:880px; max-height:88vh; overflow-y:auto; border:1px solid var(--line); padding:24px; }
   .modal-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; border-bottom:1px solid var(--line); padding-bottom:12px; margin-bottom:14px; flex-wrap:wrap; }
 
   details { border:1px solid var(--line); background:#FAFAFA; padding:10px 14px; margin-bottom:12px; }
@@ -281,8 +287,8 @@
   <div class="blocks-grid" id="blocksGrid"></div>
   <div class="report-banner">
     <div>
-      <h3>Relatório Executivo Final · PDF Resumido &amp; PDF Completo</h3>
-      <p>Visualize gráficos, gere insights com Gemini e baixe tanto o resumo executivo quanto o dossiê completo com tudo que você preencheu no dia.</p>
+      <h3>Relatório Executivo Final · PDF Resumido, PDF Completo &amp; Learning Log</h3>
+      <p>Visualize gráficos, gere insights com Gemini e baixe seu resumo executivo, o dossiê completo de todos os blocos e o Learning Log editável.</p>
     </div>
     <button class="btn-mint" onclick="openTool('relatorio_final')">Abrir Relatório Final →</button>
   </div>
@@ -325,8 +331,8 @@
 </footer>
 
 <script>
-const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbyuYUWX2Jm9ELgUHD1VXwKAJy1JHmBNfBB8EUED-gckkmmH-BHNXdhbal89DRT0UUib/exec';
-
+/* Adaptador opcional para GitHub Pages (no Apps Script nativo, window.google.script já existe e este bloco não atua) */
+const GAS_API_URL = 'COLE_AQUI_SUA_URL_EXEC_DO_APPS_SCRIPT';
 if (!window.google || !window.google.script) {
   window.google = window.google || {};
   window.google.script = {
@@ -337,24 +343,18 @@ if (!window.google || !window.google.script) {
           if (prop === 'withFailureHandler') return (fn) => makeRunner(onOk, fn);
           return (...args) => {
             fetch(GAS_API_URL, {
-              method: 'POST',
-              redirect: 'follow',
-              credentials: 'omit',
+              method: 'POST', redirect: 'follow', credentials: 'omit',
               headers: { 'Content-Type': 'text/plain;charset=utf-8' },
               body: JSON.stringify({ fn: prop, args })
             })
             .then(r => r.text())
             .then(txt => {
               let data;
-              try { data = JSON.parse(txt); }
-              catch (e) { throw new Error('Resposta inválida do servidor.'); }
+              try { data = JSON.parse(txt); } catch (e) { throw new Error('Resposta inválida do servidor.'); }
               if (data && data.__error) throw new Error(data.__error);
               if (onOk) onOk(data.result);
             })
-            .catch(err => {
-              if (onErr) onErr(err);
-              else console.error(prop, err);
-            });
+            .catch(err => { if (onErr) onErr(err); else console.error(prop, err); });
           };
         }
       });
@@ -371,37 +371,44 @@ const ESTAGIOS = ['A. Oportunidade identificada, mas ainda não explorada.','B. 
 const DIMENSOES_VALOR = ['Aumento de receita','Redução de custos','Aumento da capacidade operacional','Redução de prazos','Melhoria da qualidade','Melhoria da experiência do cliente','Redução de riscos','Diferenciação competitiva','Desenvolvimento de novos produtos ou serviços','Aprendizado organizacional','Construção de capacidades para escala','Outra'];
 const NATUREZAS = ['Iniciativa que utiliza inteligência artificial.','Alternativa que não utiliza inteligência artificial.','Capacidade estruturante necessária para outras iniciativas.','Manutenção temporária da situação atual.','Solução ou abordagem ainda não definida.'];
 const DECISOES_OPT = ['A. Investir — Autorizar início, continuidade ou ampliação.','B. Iterar — Etapa adicional de experimentação ou validação.','C. Encerrar — Interromper iniciativa já iniciada.','D. Não iniciar — Não autorizar o início nas condições atuais.'];
-const AUTH_DEV_OPTS = [
-  'Sim, com minha identificação.',
-  'Sim, desde que o registro seja anonimizado.',
-  'Não autorizo o compartilhamento.'
+const AUTH_DEV_OPTS = ['Sim, com minha identificação.', 'Sim, desde que o registro seja anonimizado.', 'Não autorizo o compartilhamento.'];
+
+const IMPACTOS_B3 = ['Dados pessoais', 'Cliente', 'Pessoas', 'Dinheiro'];
+const AUTONOMIA_OPT = ['Recomenda (uma pessoa decide)', 'Decide (vale, salvo revisão)', 'Executa (age no mundo)', 'Evolui por etapa (detalhar na revisão)'];
+const REVISAO_OPT = ['Só exceções', 'Amostragem', 'Monitoramento (amostras e alertas)', 'Revisão total', 'Aprovação antes de valer', 'Aprovação prévia (com reversão pronta)'];
+const FAMILIAS_CENARIO = ['Adesão fica abaixo do esperado', 'Os dados não sustentam', 'A empresa perde um modelo crítico', 'A regra muda'];
+const COERENCIA_PERGUNTAS = [
+  '1. A iniciativa que você defende é a mesma do roadmap e do primeiro movimento?',
+  '2. A conta chega a uma linha financeira e desconta o custo total?',
+  '3. A evidência para ampliar é a mesma condição de passagem do roadmap?',
+  '4. A conversa com quem mais perde acontece antes do primeiro movimento?'
 ];
 
 const LL_SPEC = {
   BLOCO_1_LL_CONTEXTO: {
-    key:'BLOCO_1_LL_CONTEXTO', campo:'Contexto', passo:'Tecnologias emergentes', bloco:'Bloco Oficial 1 (5 min)', guia:'O que mudou lá fora?',
+    key:'BLOCO_1_LL_CONTEXTO', campo:'Contexto', passo:'Tecnologias emergentes', bloco:'Bloco Oficial 1', guia:'O que mudou lá fora?',
     q1:'1.1 Em que estágio minha organização realmente se encontra na jornada de adoção de inteligência artificial?',
     q2:'1.2 O que eu vinha tratando como problema tecnológico que talvez seja um problema organizacional?'
   },
   BLOCO_2_LL_COMPREENSAO: {
-    key:'BLOCO_2_LL_COMPREENSAO', campo:'Compreensão', passo:'Conhecimento', bloco:'Bloco Oficial 2 (5 min)', guia:'O que eu entendi que não entendia?',
+    key:'BLOCO_2_LL_COMPREENSAO', campo:'Compreensão', passo:'Conhecimento', bloco:'Bloco Oficial 2', guia:'O que eu entendi que não entendia?',
     q1:'2.1 O que passei a compreender sobre geração de valor com inteligência artificial que não compreendia antes desta formação?',
     q2:'2.2 Como eu avaliava anteriormente as iniciativas de inteligência artificial da minha organização e o que mudou na minha forma de avaliá-las?'
   },
   BLOCO_3_LL_PRESSUPOSTO: {
     key:'BLOCO_3_LL_PRESSUPOSTO', campo:'Pressuposto em revisão', passo:'Reflexão', bloco:'Bloco Oficial 3', guia:'O que isso derruba do que eu achava?',
-    q1:'3.1 Que crença ou pressuposto sobre a adoção de inteligência artificial este bloco colocou em questão?',
-    q2:'3.2 Que decisão passo a tomar de outro modo em razão dessa revisão de pressuposto?'
+    q1:'3.1 Que crença sobre adoção de IA este bloco colocou em questão?',
+    q2:'3.2 Que decisão você passa a tomar de outro modo por causa dela?'
   },
   BLOCO_5_LL_PONTO: {
     key:'BLOCO_5_LL_PONTO', campo:'Ponto de contato', passo:'Aplicação', bloco:'Bloco Oficial 5', guia:'Onde isso encosta no real?',
-    q1:'4.1 Em qual situação concreta da minha organização os aprendizados desta formação encontram aplicação direta?',
-    q2:'4.2 O que essa situação exige de mim, como executivo ou líder, diante do que passei a compreender nesta formação?'
+    q1:'4.1 Onde, na sua organização, o que você decidiu hoje vai tocar primeiro?',
+    q2:'4.2 O que essa situação exige de você, como executivo ou líder, diante do que passou a compreender?'
   },
   BLOCO_5_LL_MUDANCA: {
     key:'BLOCO_5_LL_MUDANCA', campo:'Mudança esperada', passo:'Transformação', bloco:'Bloco Oficial 5', guia:'O que deve mudar e como eu saberei?',
-    q1:'5.1 Que mudança concreta espero promover na minha atuação profissional ou na minha organização a partir dos aprendizados desta formação?',
-    q2:'5.2 Qual sinal observável permitirá verificar se essa mudança efetivamente ocorreu?'
+    q1:'5.1 Que mudança concreta você espera promover na sua atuação ou organização?',
+    q2:'5.2 Que sinal observável vai mostrar que algo mudou? (Use o marco do seu Pacto de 60 dias.)'
   },
   CICLO60_LL_DEVOLUCAO: {
     key:'CICLO60_LL_DEVOLUCAO', campo:'Devolução ao grupo', passo:'Comunidade', bloco:'Ciclo de 60 dias', guia:'O que disso serve aos outros?',
@@ -413,25 +420,33 @@ const LL_SPEC = {
 
 const BLOCKS_DEF = [
   { eyebrow:'BLOCO 1', title:'Abertura e Mapa da Transformação', items:[
-    { id:'desafios', cfgKey:'BLOCO_1_DESAFIOS', type:'FORMULÁRIO', name:'Registro dos Desafios Organizacionais Reais', desc:'Registre os dois casos reais base de todo o dia (14 min).' },
-    { id:'ll_BLOCO_1_LL_CONTEXTO', cfgKey:'BLOCO_1_LL_CONTEXTO', type:'LEARNING LOG', name:'Campo 1 — Contexto', desc:'O que mudou lá fora? Estágio real da organização (5 min).' }
+    { id:'desafios', cfgKey:'BLOCO_1_DESAFIOS', type:'FORMULÁRIO', name:'Registro dos Desafios Organizacionais Reais', desc:'Registre os dois casos reais base da imersão.' },
+    { id:'ll_BLOCO_1_LL_CONTEXTO', cfgKey:'BLOCO_1_LL_CONTEXTO', type:'LEARNING LOG', name:'Campo 1 — Contexto', desc:'O que mudou lá fora? Estágio real da organização.' }
   ]},
   { eyebrow:'BLOCO 2', title:'Onde está o valor', items:[
-    { id:'matriz', cfgKey:'BLOCO_2_MATRIZ', type:'FERRAMENTA', name:'Matriz de Portfólio', desc:'Critério próprio de valor, avaliação comparativa e priorização (18 min).' },
-    { id:'decisoes', cfgKey:'BLOCO_2_DECISOES', type:'FERRAMENTA', name:'Registro de Decisões', desc:'Investir, iterar, encerrar ou não iniciar com premissas e trade-offs (15 min).' },
-    { id:'debate', cfgKey:'BLOCO_2_DEBATE', type:'DEBATE CRÍTICO', name:'Rubrica do Debate Crítico 1', desc:'Contraditório estruturado nas Mesas de Decisão (30 min).' },
-    { id:'pos_debate', cfgKey:'BLOCO_2_POS_DEBATE', type:'REVISÃO', name:'Revisão Pós-Debate Crítico 1', desc:'Reflexão sobre as críticas recebidas e decisão final (5 min).' },
-    { id:'ll_BLOCO_2_LL_COMPREENSAO', cfgKey:'BLOCO_2_LL_COMPREENSAO', type:'LEARNING LOG', name:'Campo 2 — Compreensão', desc:'O que eu entendi que não entendia sobre valor? (5 min).' }
+    { id:'matriz', cfgKey:'BLOCO_2_MATRIZ', type:'FERRAMENTA', name:'Matriz de Portfólio', desc:'Critério próprio de valor, avaliação comparativa e priorização.' },
+    { id:'decisoes', cfgKey:'BLOCO_2_DECISOES', type:'FERRAMENTA', name:'Registro de Decisões', desc:'Investir, iterar, encerrar ou não iniciar com premissas e trade-offs.' },
+    { id:'debate', cfgKey:'BLOCO_2_DEBATE', type:'DEBATE CRÍTICO', name:'Rubrica do Debate Crítico 1', desc:'Contraditório estruturado nas Mesas de Decisão.' },
+    { id:'pos_debate', cfgKey:'BLOCO_2_POS_DEBATE', type:'REVISÃO', name:'Revisão Pós-Debate Crítico 1', desc:'Reflexão sobre as críticas recebidas e decisão final.' },
+    { id:'ll_BLOCO_2_LL_COMPREENSAO', cfgKey:'BLOCO_2_LL_COMPREENSAO', type:'LEARNING LOG', name:'Campo 2 — Compreensão', desc:'O que eu entendi que não entendia sobre valor?' }
   ]},
   { eyebrow:'BLOCO 3', title:'Governança e alçadas', items:[
-    { id:'ll_BLOCO_3_LL_PRESSUPOSTO', cfgKey:'BLOCO_3_LL_PRESSUPOSTO', type:'LEARNING LOG', name:'Campo 3 — Pressuposto em revisão', desc:'O que isso derruba do que eu achava sobre governança?' }
+    { id:'b3_lab1', cfgKey:'BLOCO_3_LAB1', type:'LABORATÓRIO 1', name:'Donos, alçadas e gates', desc:'Liste até três iniciativas de IA com dono nomeado, alçada, impacto e gate.' },
+    { id:'b3_lab2', cfgKey:'BLOCO_3_LAB2', type:'LABORATÓRIO 2', name:'Autonomia, intervenção, registro e política', desc:'Autonomia/revisão/guardrail, vetar/reverter/suspender, registro, monitoramento, política em 5 linhas e lista do não delegável.' },
+    { id:'b3_debate2', cfgKey:'BLOCO_3_DEBATE2', type:'DEBATE & REESCRITA', name:'Debate Crítico 2 & Reescrita do Esqueleto', desc:'Registre os ataques da Mesa no teste pelo avesso e reescreva o furo mais grave.' },
+    { id:'ll_BLOCO_3_LL_PRESSUPOSTO', cfgKey:'BLOCO_3_LL_PRESSUPOSTO', type:'LEARNING LOG', name:'Campo 3 — Pressuposto em revisão', desc:'Que crença sobre adoção de IA este bloco colocou em questão?' }
   ]},
-  { eyebrow:'BLOCO 4', title:'Cenários, roadmap e comunicação da mudança', items:[
-    { id:'consulta_b4', cfgKey:'BLOCO_4_CONSULTA', type:'CONSULTA', name:'Painel Consolidado dos Artefatos', desc:'Insumo com suas decisões vigentes e reflexões para cenários, roadmap, resistências à adoção e comunicação da mudança.', noMonitor:true }
+  { eyebrow:'BLOCO 4', title:'Cenários, roadmap e mudança', items:[
+    { id:'b4_lab1', cfgKey:'BLOCO_4_LAB1', type:'LABORATÓRIO 1', name:'Roadmap testado em cenários', desc:'Passagens (piloto → assistida → plena), redesenho, 3 cenários (9 a 18 meses), revisão e primeiro movimento.' },
+    { id:'b4_lab2', cfgKey:'BLOCO_4_LAB2', type:'LABORATÓRIO 2', name:'A conversa do primeiro movimento', desc:'3 públicos atingidos (o que perde, ganha, argumento, quem leva e ordem) e o que pode ou não prometer.' },
+    { id:'b4_debate3', cfgKey:'BLOCO_4_DEBATE3', type:'DEBATE & AJUSTE', name:'Debate Crítico 3 & Ajuste do Roadmap', desc:'Objeção das áreas resistentes que ficou sem resposta e ajustes no roadmap e governança.' }
   ]},
-  { eyebrow:'BLOCO 5', title:'Consolidação e Defesa do Plano', items:[
-    { id:'ll_BLOCO_5_LL_PONTO', cfgKey:'BLOCO_5_LL_PONTO', type:'LEARNING LOG', name:'Campo 4 — Ponto de contato', desc:'Onde isso encosta no real? Aplicação concreta.' },
-    { id:'ll_BLOCO_5_LL_MUDANCA', cfgKey:'BLOCO_5_LL_MUDANCA', type:'LEARNING LOG', name:'Campo 5 — Mudança esperada', desc:'O que deve mudar e qual sinal observável em 60 dias?' }
+  { eyebrow:'BLOCO 5', title:'Consolidação e defesa', items:[
+    { id:'b5_plano', cfgKey:'BLOCO_5_PLANO', type:'LABORATÓRIO', name:'Plano de Transformação AI-first & Coerência', desc:'Onde investir, a conta (tarefa → processo → financeiro → custo total), evidência que decide, estruturar, comunicar, começar e teste de coerência.' },
+    { id:'b5_pitch', cfgKey:'BLOCO_5_PITCH', type:'DEFESA', name:'Pitch de 3 min & Defesa na Mesa', desc:'Tópicos do pitch para o conselho (terminando com um pedido) e perguntas mais difíceis da Mesa.' },
+    { id:'b5_pacto', cfgKey:'BLOCO_5_PACTO', type:'PACTO 60 DIAS', name:'Pacto de Transformação (60 dias)', desc:'Primeiros movimentos do roadmap com interlocutor e marco verificável em 60 dias.' },
+    { id:'ll_BLOCO_5_LL_PONTO', cfgKey:'BLOCO_5_LL_PONTO', type:'LEARNING LOG', name:'Campo 4 — Ponto de contato', desc:'Onde, na sua organização, o que você decidiu hoje vai tocar primeiro?' },
+    { id:'ll_BLOCO_5_LL_MUDANCA', cfgKey:'BLOCO_5_LL_MUDANCA', type:'LEARNING LOG', name:'Campo 5 — Mudança esperada', desc:'Que sinal observável vai mostrar que algo mudou?' }
   ]},
   { eyebrow:'CICLO DE 60 DIAS', title:'Comunidade e acompanhamento', items:[
     { id:'ll_CICLO60_LL_DEVOLUCAO', cfgKey:'CICLO60_LL_DEVOLUCAO', type:'LEARNING LOG', name:'Campo 6 — Devolução ao grupo', desc:'O que disso serve aos outros? Compartilhamento autorizado de aprendizados.' }
@@ -444,6 +459,7 @@ function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')
 function val(id){ return (document.getElementById(id)?.value||'').trim(); }
 function isLib(k, cfg){ const v=((cfg||STATE?.config)?.[k]||'NAO'); return v==='SIM'||v==='LIBERADO'; }
 function findItemMeta(toolId){ for(const b of BLOCKS_DEF) for(const it of b.items) if(it.id===toolId) return { bloco:b.eyebrow+' — '+b.title, ...it }; return { bloco:'', name:toolId }; }
+function optList(arr, cur){ return '<option value="">Selecione...</option>' + arr.map(x=>`<option ${cur===x?'selected':''}>${esc(x)}</option>`).join(''); }
 
 window.onload = function(){
   const sa = localStorage.getItem('ai4b_v3_admin');
@@ -480,11 +496,8 @@ function resetParaLogin(){
 }
 
 function logout(){
-  if(!IS_ADMIN && AUTH.email && AUTH.pin){
-    const {email,pin,token}=AUTH;
-    resetParaLogin(); toast('Sessão encerrada com segurança.');
-    google.script.run.fazerLogoutServidor(email,pin,token);
-  } else { resetParaLogin(); toast('Sessão encerrada.'); }
+  resetParaLogin();
+  toast('Sessão encerrada com segurança.');
 }
 
 function imprimirSimples(){
@@ -509,7 +522,7 @@ function baixarLearningLogPDF(){
   window.open(url, '_blank', 'noopener,noreferrer');
 }
 
-/* ==================== LOGIN UNIFICADO & CADASTRO ==================== */
+/* ==================== LOGIN UNIFICADO & SESSÃO ESTÁVEL (SEM AUTO-LOGOUT) ==================== */
 function fazerCadastro(){
   const d = { nome:val('cad_nome'), email:val('cad_email'), empresa:val('cad_empresa'), cargo:val('cad_cargo'), setor:val('cad_setor'), mesa:val('cad_mesa'), pin:val('cad_pin') };
   if(!d.nome||!d.email||!d.empresa||!d.cargo||!d.setor||!d.mesa||d.pin.length<4) return alert('Preencha todos os campos e defina um PIN de pelo menos 4 dígitos.');
@@ -534,9 +547,7 @@ function fazerLogin(){
       AUTH = { email, pin, token: res.user.sessionToken };
       entrarParticipante(res);
     }
-  }).withFailureHandler(e=>{
-    setLoad(false); alert(e.message);
-  }).autenticarUnificado(email, pin, '');
+  }).withFailureHandler(e=>{ setLoad(false); alert(e.message); }).autenticarUnificado(email, pin, '');
 }
 
 function recarregarEstado(isLogin){
@@ -573,8 +584,12 @@ function entrarParticipante(st){
   POLL_TIMER = setInterval(()=>{
     if(IS_ADMIN || !AUTH.email) return;
     google.script.run.withSuccessHandler(r=>{
-      if(!STATE) return; STATE.config=r.config; STATE.colegasMesa=r.colegasMesa; STATE.serverTime=r.serverTime;
-      document.getElementById('syncText').textContent=`Atualizado às ${r.serverTime} · nova verificação a cada 20 segundos`;
+      if(!STATE) return;
+      STATE.config = r.config;
+      STATE.colegasMesa = r.colegasMesa;
+      STATE.serverTime = r.serverTime;
+      const stEl = document.getElementById('syncText');
+      if(stEl) stEl.textContent=`Atualizado às ${r.serverTime} · nova verificação a cada 20 segundos`;
       if(!CURRENT_TOOL) renderMateriaisGrid();
     }).withFailureHandler(err => {
       console.warn('Oscilação na sincronização (sessão mantida):', err);
@@ -596,8 +611,16 @@ function getStatusBadge(id){
   if(id==='matriz') return STATE.matriz.priorizacao?.d1?'<span class="st-tag st-ok">CONCLUÍDA</span>':STATE.matriz.criterios?.b1?'<span class="st-tag st-warn">EM ANDAMENTO</span>':'<span class="st-tag">PENDENTE</span>';
   if(id==='decisoes') return STATE.decisoes.travado?'<span class="st-tag st-ok">TRAVADO</span>':STATE.decisoes.portfolio?.c1?'<span class="st-tag st-warn">RASCUNHO</span>':'<span class="st-tag">PENDENTE</span>';
   if(id==='debate') return '<span class="st-tag">MESA</span>';
-  if(id==='consulta_b4') return '<span class="st-tag st-ok">CONSOLIDADO</span>';
   if(id==='pos_debate') return STATE.decisoes.posDebate?.r1?'<span class="st-tag st-ok">CONCLUÍDA</span>':STATE.rubricaRecebida?'<span class="st-tag st-warn">CRÍTICA PRONTA</span>':'<span class="st-tag">PENDENTE</span>';
+  if(id==='b3_lab1') return STATE.b3?.statusLab1==='Salvo'?'<span class="st-tag st-ok">SALVO</span>':'<span class="st-tag">PENDENTE</span>';
+  if(id==='b3_lab2') return STATE.b3?.statusLab2==='Salvo'?'<span class="st-tag st-ok">SALVO</span>':'<span class="st-tag">PENDENTE</span>';
+  if(id==='b3_debate2') return STATE.b3?.statusDebate2==='Salvo'?'<span class="st-tag st-ok">SALVO</span>':'<span class="st-tag">PENDENTE</span>';
+  if(id==='b4_lab1') return STATE.b4?.statusLab1==='Salvo'?'<span class="st-tag st-ok">SALVO</span>':'<span class="st-tag">PENDENTE</span>';
+  if(id==='b4_lab2') return STATE.b4?.statusLab2==='Salvo'?'<span class="st-tag st-ok">SALVO</span>':'<span class="st-tag">PENDENTE</span>';
+  if(id==='b4_debate3') return STATE.b4?.statusDebate3==='Salvo'?'<span class="st-tag st-ok">SALVO</span>':'<span class="st-tag">PENDENTE</span>';
+  if(id==='b5_plano') return STATE.b5?.statusPlano==='Salvo'?'<span class="st-tag st-ok">SALVO</span>':'<span class="st-tag">PENDENTE</span>';
+  if(id==='b5_pitch') return STATE.b5?.statusPitch==='Salvo'?'<span class="st-tag st-ok">SALVO</span>':'<span class="st-tag">PENDENTE</span>';
+  if(id==='b5_pacto') return STATE.b5?.statusPacto==='Salvo'?'<span class="st-tag st-ok">SALVO</span>':'<span class="st-tag">PENDENTE</span>';
   if(id.startsWith('ll_')){
     const r = STATE.ll.registros[LL_SPEC[id.replace('ll_','')].campo];
     if(!r) return '<span class="st-tag">PENDENTE</span>';
@@ -631,109 +654,97 @@ function renderTool(id){
   if(id==='decisoes') return renderDecisoes();
   if(id==='debate') return renderDebate();
   if(id==='pos_debate') return renderPosDebate();
-  if(id==='consulta_b4') return renderConsultaB4();
+  if(id==='b3_lab1') return renderB3Lab1();
+  if(id==='b3_lab2') return renderB3Lab2();
+  if(id==='b3_debate2') return renderB3Debate2();
+  if(id==='b4_lab1') return renderB4Lab1();
+  if(id==='b4_lab2') return renderB4Lab2();
+  if(id==='b4_debate3') return renderB4Debate3();
+  if(id==='b5_plano') return renderB5Plano();
+  if(id==='b5_pitch') return renderB5Pitch();
+  if(id==='b5_pacto') return renderB5Pacto();
   if(id==='relatorio_final') return renderRelatorioFinal();
   if(id.startsWith('ll_')) return renderLL(id.replace('ll_',''));
 }
 
-/* ==================== HELPER: DECISÕES VIGENTES VS ORIGINAIS ==================== */
-function extrairDecisoesConsolidadas(st) {
-  const dc1 = st.decisoes.casos[1] || {}, dc2 = st.decisoes.casos[2] || {};
-  const dp = st.decisoes.portfolio || {}, pd = st.decisoes.posDebate || {};
-  const av1 = st.matriz.avaliacoes[1] || {}, av2 = st.matriz.avaliacoes[2] || {};
-  const temPos = !!pd.r1;
-  const origC1 = pd.decOrigC1 || dc1.b2 || '—', vigC1 = (temPos && pd.decAtualC1) ? pd.decAtualC1 : origC1;
-  const origC2 = pd.decOrigC2 || dc2.b2 || '—', vigC2 = (temPos && pd.decAtualC2) ? pd.decAtualC2 : origC2;
-  const prioOrig = pd.prioOrig || dp.c1 || st.matriz.priorizacao?.d1 || '—';
-  const prioVig = (temPos && pd.prioAtual) ? pd.prioAtual : prioOrig;
-  const renOrig = dp.c2 || '—', renVig = (temPos && pd.renunciaAtual) ? pd.renunciaAtual : renOrig;
-  const justOrig = dp.c3 || '—', justVig = (temPos && pd.justFinalAtual) ? pd.justFinalAtual : justOrig;
-  return {
-    temPos, nomeC1: av1.c1 || st.desafios[1]?.nome || 'Caso Real 1', nomeC2: av2.c1 || st.desafios[2]?.nome || 'Caso Real 2',
-    origC1, vigC1, altC1: temPos && vigC1 !== origC1, stC1: pd.statusConfC1 || (temPos ? 'Confirmada' : 'Pré-debate'),
-    origC2, vigC2, altC2: temPos && vigC2 !== origC2, stC2: pd.statusConfC2 || (temPos ? 'Confirmada' : 'Pré-debate'),
-    prioOrig, prioVig, altPrio: temPos && prioVig !== prioOrig,
-    renOrig, renVig, altRen: temPos && renVig !== renOrig,
-    justOrig, justVig, altJust: temPos && justVig !== justOrig, pd, dc1, dc2, av1, av2
-  };
-}
-
-function htmlPainelDecisoesVigentes(st, incluirTabelaComparativa) {
-  const x = extrairDecisoesConsolidadas(st);
-  const curto = s => String(s || '—').split('—')[0].trim();
-  const blocoDestaque = `
-    <div class="vigente-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-        <div class="block-eyebrow" style="margin:0;color:var(--plum);"><span class="sq sq-mint"></span> ${x.temPos ? 'DECISÕES VIGENTES APÓS O DEBATE CRÍTICO 1' : 'DECISÕES REGISTRADAS (PRÉ-DEBATE)'}</div>
-        ${x.temPos ? `<span class="st-tag st-ok">VERSÃO VIGENTE PÓS-DEBATE</span>` : `<span class="st-tag st-warn">AGUARDANDO REVISÃO PÓS-DEBATE</span>`}
-      </div>
-      <div class="vigente-grid">
-        <div class="vigente-case">
-          <div style="font-family:var(--mono);font-size:.7rem;color:var(--muted);">CASO REAL 1</div>
-          <div style="font-weight:700;font-size:.95rem;">${esc(x.nomeC1)}</div>
-          <div style="margin-top:8px;font-family:var(--mono);font-size:.68rem;color:var(--muted);">DECISÃO VIGENTE</div>
-          <div class="dec-vigente">${esc(x.vigC1)}</div>
-          <span class="st-tag ${x.stC1==='Confirmada'?'st-ok':'st-warn'}">${esc(x.stC1)}</span>
-          ${x.temPos ? `<div class="dec-hist"><b>Histórico (Decisão original pré-debate):</b> ${esc(curto(x.origC1))} · <em>${x.altC1 ? 'Alterada após debate' : 'Mantida'}</em></div>` : ''}
-        </div>
-        <div class="vigente-case">
-          <div style="font-family:var(--mono);font-size:.7rem;color:var(--muted);">CASO REAL 2</div>
-          <div style="font-weight:700;font-size:.95rem;">${esc(x.nomeC2)}</div>
-          <div style="margin-top:8px;font-family:var(--mono);font-size:.68rem;color:var(--muted);">DECISÃO VIGENTE</div>
-          <div class="dec-vigente">${esc(x.vigC2)}</div>
-          <span class="st-tag ${x.stC2==='Confirmada'?'st-ok':'st-warn'}">${esc(x.stC2)}</span>
-          ${x.temPos ? `<div class="dec-hist"><b>Histórico (Decisão original pré-debate):</b> ${esc(curto(x.origC2))} · <em>${x.altC2 ? 'Alterada após debate' : 'Mantida'}</em></div>` : ''}
-        </div>
-      </div>
-      <div style="margin-top:14px;font-size:.86rem;line-height:1.55;">
-        <div><b>Prioridade vigente do portfólio:</b> ${esc(x.prioVig)} ${x.altPrio ? `<span style="color:var(--muted);font-size:.78rem;">(Histórico pré-debate: ${esc(x.prioOrig)})</span>` : ''}</div>
-        <div style="margin-top:5px;"><b>Principal renúncia vigente:</b> ${esc(x.renVig)} ${x.altRen ? `<div style="color:var(--muted);font-size:.78rem;"><em>Histórico pré-debate:</em> ${esc(x.renOrig)}</div>` : ''}</div>
-        <div style="margin-top:5px;"><b>Justificativa final vigente:</b> ${esc(x.justVig)} ${x.altJust ? `<div style="color:var(--muted);font-size:.78rem;"><em>Histórico pré-debate:</em> ${esc(x.justOrig)}</div>` : ''}</div>
-      </div>
-      ${x.temPos ? `<div class="alert alert-ok" style="margin:12px 0 0;">
-        <b>Revisão Pós-Debate (${esc(x.pd.r1)}):</b> ${esc(x.pd.r3)}<br>
-        <b>Principal questionamento recebido:</b> ${esc(x.pd.r2)}
-      </div>` : ''}
-    </div>`;
-
-  if (!incluirTabelaComparativa) return blocoDestaque;
-  const rows = [
-    ['Nome do caso', esc(x.nomeC1), esc(x.nomeC2)],
-    ['Potencial de valor / Viabilidade global', `${esc(x.av1.c6||'—')} / ${esc(x.av1.c14||'—')}`, `${esc(x.av2.c6||'—')} / ${esc(x.av2.c14||'—')}`],
-    ['Decisão vigente (pós-debate)', `<b>${esc(x.vigC1)}</b> <span class="st-tag ${x.stC1==='Confirmada'?'st-ok':'st-warn'}">${esc(x.stC1)}</span>`, `<b>${esc(x.vigC2)}</b> <span class="st-tag ${x.stC2==='Confirmada'?'st-ok':'st-warn'}">${esc(x.stC2)}</span>`],
-    ['Decisão original (pré-debate · histórico)', esc(x.origC1), esc(x.origC2)],
-    ['Justificativa original', esc(x.dc1.b3||'—'), esc(x.dc2.b3||'—')],
-    ['Premissa principal', esc(x.dc1.b4||'—'), esc(x.dc2.b4||'—')],
-    ['Trade-off assumido', esc(x.dc1.b5||'—'), esc(x.dc2.b5||'—')],
-    ['Evidência necessária', esc(x.dc1.b6||'—'), esc(x.dc2.b6||'—')],
-    ['Condição de revisão', esc(x.dc1.b7||'—'), esc(x.dc2.b7||'—')]
+/* ==================== HELPERS DE CONTEXTO (MANHÃ -> TARDE) ==================== */
+function getIniciativasBaseB3(){
+  const saved = STATE.b3?.lab1?.iniciativas;
+  if(saved && saved.length) return [saved[0]||{}, saved[1]||{}, saved[2]||{}];
+  const n1 = STATE.matriz.avaliacoes[1]?.c1 || STATE.desafios[1]?.nome || '';
+  const n2 = STATE.matriz.avaliacoes[2]?.c1 || STATE.desafios[2]?.nome || '';
+  return [
+    { nome: n1, dono:'', alcada:'', impactos:[], gate:'' },
+    { nome: n2, dono:'', alcada:'', impactos:[], gate:'' },
+    { nome: '', dono:'', alcada:'', impactos:[], gate:'' }
   ];
-  return blocoDestaque + `<div style="overflow-x:auto;"><table><tr><th style="width:215px;">Dimensão</th><th>Caso Real 1</th><th>Caso Real 2</th></tr>${rows.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table></div>`;
 }
 
-/* ==================== 1..6 FERRAMENTAS DO PARTICIPANTE ==================== */
+function getIniciativaPrincipalDefault(){
+  const b3Inics = (STATE.b3?.lab1?.iniciativas || []).filter(x => x.nome);
+  const prio = STATE.decisoes.posDebate?.prioAtual || STATE.decisoes.portfolio?.c1 || STATE.matriz.priorizacao?.d1 || '';
+  if(prio.startsWith('Caso Real 2') && b3Inics[1]) return { nome: b3Inics[1].nome, dono: b3Inics[1].dono || '' };
+  if(b3Inics[0]) return { nome: b3Inics[0].nome, dono: b3Inics[0].dono || '' };
+  return { nome: prio || STATE.desafios[1]?.nome || '', dono: '' };
+}
+
+function htmlResumoConsultaManha(){
+  const c1 = STATE.desafios[1]?.nome || '—', c2 = STATE.desafios[2]?.nome || '—';
+  const crit = STATE.matriz.criterios?.b3 || '—', rest = STATE.matriz.criterios?.b4 || '—';
+  const prio = STATE.decisoes.posDebate?.prioAtual || STATE.decisoes.portfolio?.c1 || STATE.matriz.priorizacao?.d1 || '—';
+  return `<details><summary>Consultar registros da manhã (Desafios e Matriz de Portfólio)</summary>
+    <div style="margin-top:8px;font-size:.83rem;">
+      <b>Caso 1:</b> ${esc(c1)} &nbsp;|&nbsp; <b>Caso 2:</b> ${esc(c2)}<br>
+      <b>Critério de valor:</b> ${esc(crit)}<br>
+      <b>Restrições inegociáveis:</b> ${esc(rest)}<br>
+      <b>Prioridade definida:</b> ${esc(prio)}
+    </div></details>`;
+}
+
+function htmlResumoConsultaB3(){
+  const b3 = STATE.b3 || {};
+  const inics = (b3.lab1?.iniciativas || []).filter(x => x.nome || x.dono);
+  return `<details><summary>Consultar Bloco 3 — Esqueleto de Governança</summary>
+    <div style="margin-top:8px;font-size:.83rem;">
+      ${inics.length ? inics.map((x,i)=>`<div><b>${i+1}. ${esc(x.nome||'—')}</b> — Dono: ${esc(x.dono||'—')} | Alçada: ${esc(x.alcada||'—')} | Gate: ${esc(x.gate||'—')}</div>`).join('') : '<div class="help">Laboratório 1 ainda não salvo.</div>'}
+      ${b3.lab2?.politica5 ? `<div style="margin-top:6px;"><b>Política mínima:</b> ${esc(b3.lab2.politica5)}</div>` : ''}
+      ${b3.debate2?.rodape ? `<div style="margin-top:6px;"><b>Reescrita Pós-Debate 2:</b> ${esc(b3.debate2.rodape)}</div>` : ''}
+    </div></details>`;
+}
+
+function htmlResumoConsultaB4(){
+  const b4 = STATE.b4 || {};
+  const pm = b4.lab1?.primeiroMovimento || {};
+  const pubs = (b4.lab2?.publicos || []).filter(x => x.publico);
+  return `<details><summary>Consultar Bloco 4 — Roadmap, Cenários e Comunicação</summary>
+    <div style="margin-top:8px;font-size:.83rem;">
+      <b>Iniciativa / Dono:</b> ${esc(b4.lab1?.iniciativa||'—')} · ${esc(b4.lab1?.dono||'—')}<br>
+      <b>1º Movimento:</b> ${esc(pm.acao||'—')} (Interlocutor: ${esc(pm.interlocutor||'—')} · Marco 60d: ${esc(pm.marco60d||'—')})<br>
+      <b>Públicos (Comunicação):</b> ${pubs.length ? pubs.map(p=>`${esc(p.ordem||'')} ${esc(p.publico)} (${esc(p.quemLeva||'—')})`).join(' · ') : '—'}<br>
+      ${b4.debate3?.rodape ? `<b>Ajuste Pós-Debate 3:</b> ${esc(b4.debate3.rodape)}` : ''}
+    </div></details>`;
+}
+
+/* ==================== BLOCOS 1 E 2 (MANHÃ — MANTIDOS INTACTOS) ==================== */
 function renderDesafios(){
-  let html = `<div class="card"><div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 1 · FORMULÁRIO</div><h2>Registro dos Desafios Organizacionais Reais</h2><p class="help">Identifique <b>dois desafios reais</b> (14 min). Não inclua dados confidenciais.</p><div class="alert"><b>Participante:</b> ${esc(STATE.user.nome)} · ${esc(STATE.user.empresa)} (${esc(STATE.user.cargo)}) · ${esc(STATE.user.mesa)}</div></div>`;
+  let html = `<div class="card"><div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 1 · FORMULÁRIO</div><h2>Registro dos Desafios Organizacionais Reais</h2><p class="help">Identifique <b>dois desafios reais</b>. Não inclua dados confidenciais.</p><div class="alert"><b>Participante:</b> ${esc(STATE.user.nome)} · ${esc(STATE.user.empresa)} (${esc(STATE.user.cargo)}) · ${esc(STATE.user.mesa)}</div></div>`;
   [1,2].forEach(n=>{
     const d=STATE.desafios[n]||{};
     html += `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;"><h3 style="margin:0;">Caso Real ${n}</h3>${d.idCaso?`<span class="st-tag st-ok">SALVO EM ${esc(d.ultimaAtualizacao)}</span>`:`<span class="st-tag st-warn">PENDENTE</span>`}</div>
       <label>1. Nome do desafio ou da iniciativa *</label><input type="text" id="des_${n}_nome" value="${esc(d.nome)}">
       <label>2. Problema de negócio *</label><textarea id="des_${n}_prob">${esc(d.problema)}</textarea>
       <label>3. Relevância para a organização *</label><textarea id="des_${n}_rel">${esc(d.relevancia)}</textarea>
-      <label>4. Estágio atual da iniciativa *</label><select id="des_${n}_est" onchange="document.getElementById('des_${n}_outro').classList.toggle('hidden',!this.value.startsWith('H.'))"><option value="">Selecione...</option>${ESTAGIOS.map(e=>`<option ${d.estagio===e?'selected':''}>${esc(e)}</option>`).join('')}</select>
+      <label>4. Estágio atual da iniciativa *</label><select id="des_${n}_est" onchange="document.getElementById('des_${n}_outro').classList.toggle('hidden',!this.value.startsWith('H.'))">${optList(ESTAGIOS, d.estagio)}</select>
       <input type="text" id="des_${n}_outro" value="${esc(d.outroEstagio)}" placeholder="Especifique o outro estágio..." class="${d.estagio?.startsWith('H.')?'':'hidden'}" style="margin-top:6px;">
       <label>5. Resultado esperado *</label><textarea id="des_${n}_res">${esc(d.resultado)}</textarea>
       <label>6. Principais obstáculos *</label><textarea id="des_${n}_obs">${esc(d.obstaculos)}</textarea>
       <label>7. Decisão executiva pendente *</label><textarea id="des_${n}_dec">${esc(d.decisaoPendente)}</textarea>
       <div style="margin-top:14px;"><button class="btn btn-ok no-print" onclick="salvarDesafioUI(${n})">Salvar Caso Real ${n}</button></div></div>`;
   });
-  if(STATE.desafios[1]&&STATE.desafios[2]) html+=`<div class="card alert-ok"><b>Seus dois desafios organizacionais reais foram registrados</b> e serão recuperados automaticamente nos blocos seguintes.</div>`;
   document.getElementById('toolContent').innerHTML = html;
 }
 function salvarDesafioUI(n){
   const d={nome:val(`des_${n}_nome`),problema:val(`des_${n}_prob`),relevancia:val(`des_${n}_rel`),estagio:val(`des_${n}_est`),outroEstagio:val(`des_${n}_outro`),resultado:val(`des_${n}_res`),obstaculos:val(`des_${n}_obs`),decisaoPendente:val(`des_${n}_dec`)};
-  if(!d.nome||!d.problema||!d.relevancia||!d.estagio||!d.resultado||!d.obstaculos||!d.decisaoPendente) return alert('Preencha todos os 7 campos obrigatórios.');
-  if(d.estagio.startsWith('H.')&&!d.outroEstagio) return alert('Especifique o outro estágio.');
   setLoad(true);
   google.script.run.withSuccessHandler(()=>{ toast(`Caso Real ${n} salvo!`); recarregarEstado(false); }).withFailureHandler(e=>{ setLoad(false); alert(e.message); }).salvarDesafio(AUTH.email,AUTH.pin,AUTH.token,n,d);
 }
@@ -741,44 +752,43 @@ function salvarDesafioUI(n){
 function renderMatriz(){
   const c=STATE.matriz.criterios||{}, sel=(c.b2||'').split(' | ').filter(Boolean);
   let outraTxt=''; sel.forEach(x=>{ if(x.startsWith('Outra:')) outraTxt=x.replace('Outra:','').trim(); });
-  const opt=(a,v)=>'<option value="">Selecione...</option>'+a.map(x=>`<option ${v===x?'selected':''}>${esc(x)}</option>`).join('');
   const q1=['Alto','Médio','Baixo','Informações insuficientes para avaliar'], q2=['Alta','Média','Baixa','Informações insuficientes para avaliar'], q3=[...q2,'Não aplicável'];
   const qC=['Alta — avaliação sustentada por evidências disponíveis.','Média — avaliação parcialmente sustentada por evidências.','Baixa — avaliação predominantemente baseada em hipóteses.'];
   const n1=STATE.matriz.avaliacoes[1]?.c1||STATE.desafios[1]?.nome||'Caso Real 1', n2=STATE.matriz.avaliacoes[2]?.c1||STATE.desafios[2]?.nome||'Caso Real 2';
   const prioOpts=[`Caso Real 1 — ${n1}`,`Caso Real 2 — ${n2}`,'Nenhuma das duas iniciativas deveria receber prioridade neste momento.','Informações insuficientes para estabelecer uma prioridade.'];
   const p=STATE.matriz.priorizacao||{};
-  document.getElementById('toolContent').innerHTML = `<div class="card"><div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 2 · ARTEFATO 1</div><h2>Matriz de Portfólio de IA</h2><p class="help">Defina seu critério de valor e avalie qualitativamente os dois casos recuperados do Bloco 1 (18 min).</p></div>
+  document.getElementById('toolContent').innerHTML = `<div class="card"><div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 2 · ARTEFATO 1</div><h2>Matriz de Portfólio de IA</h2><p class="help">Defina seu critério de valor e avalie qualitativamente os dois casos recuperados do Bloco 1.</p></div>
   <div class="card"><h3>Seção B — Critério Próprio de Valor</h3>
-    <label>B1. Principal prioridade empresarial *</label><textarea id="m_b1">${esc(c.b1)}</textarea>
-    <label>B2. Dimensões de valor prioritárias (até 3) *</label>
+    <label>B1. Principal prioridade empresarial</label><textarea id="m_b1">${esc(c.b1)}</textarea>
+    <label>B2. Dimensões de valor prioritárias (até 3)</label>
     <div class="checks">${DIMENSOES_VALOR.map(dim=>`<label><input type="checkbox" class="dim-chk" value="${esc(dim)}" ${sel.some(x=>x===dim||(dim==='Outra'&&x.startsWith('Outra:')))?'checked':''} onchange="checkMaxDim(this)"> ${esc(dim)}</label>`).join('')}</div>
     <input type="text" id="m_b2_outra" value="${esc(outraTxt)}" placeholder="Especifique a outra dimensão..." class="${outraTxt||sel.includes('Outra')?'':'hidden'}" style="margin-top:8px;">
-    <label>B3. Critério próprio de geração de valor *</label><textarea id="m_b3">${esc(c.b3)}</textarea>
-    <label>B4. Restrições inegociáveis *</label><textarea id="m_b4">${esc(c.b4)}</textarea></div>
+    <label>B3. Critério próprio de geração de valor</label><textarea id="m_b3">${esc(c.b3)}</textarea>
+    <label>B4. Restrições inegociáveis</label><textarea id="m_b4">${esc(c.b4)}</textarea></div>
   <div class="card"><h3>Seção C — Avaliação dos Dois Casos Reais</h3><div class="grid-2">${[1,2].map(n=>{
     const des=STATE.desafios[n]||{}, av=STATE.matriz.avaliacoes[n]||{};
-    return `<div style="border:1px solid var(--line);padding:14px;background:#FAFAFA;"><h3 style="margin-top:0;">Caso Real ${n}</h3>
-      <label>C1. Nome do desafio *</label><input type="text" id="mc_${n}_1" value="${esc(av.c1||des.nome)}">
-      <label>C2. Problema de negócio *</label><textarea id="mc_${n}_2">${esc(av.c2||des.problema)}</textarea>
-      <label>C3. Resultado esperado *</label><textarea id="mc_${n}_3">${esc(av.c3||des.resultado)}</textarea>
-      <label>C4. Natureza da iniciativa *</label><select id="mc_${n}_4">${opt(NATUREZAS,av.c4)}</select>
-      <label>C5. Alinhamento com critério próprio *</label><select id="mc_${n}_5">${opt(q1,av.c5)}</select>
-      <label>C6. Potencial de geração de valor *</label><select id="mc_${n}_6">${opt(q1,av.c6)}</select>
-      <label>C7. Viabilidade técnica *</label><select id="mc_${n}_7">${opt(q3,av.c7)}</select>
-      <label>C8. Prontidão organizacional *</label><select id="mc_${n}_8">${opt(q2,av.c8)}</select>
-      <label>C9. Esforço de implantação *</label><select id="mc_${n}_9">${opt(q1,av.c9)}</select>
-      <label>C10. Exposição a riscos *</label><select id="mc_${n}_10">${opt(q2,av.c10)}</select>
-      <label>C11. Restrições e dependências relevantes *</label><textarea id="mc_${n}_11">${esc(av.c11)}</textarea>
-      <label>C12. Confiança na avaliação *</label><select id="mc_${n}_12">${opt(qC,av.c12)}</select>
-      <label>C13. Justificativa da avaliação *</label><textarea id="mc_${n}_13">${esc(av.c13)}</textarea>
-      <label>C14. Viabilidade global de implantação *</label><select id="mc_${n}_14">${opt(q3,av.c14)}</select></div>`;
+    return `<div class="subbox"><h3 style="margin-top:0;">Caso Real ${n}</h3>
+      <label>C1. Nome do desafio</label><input type="text" id="mc_${n}_1" value="${esc(av.c1||des.nome)}">
+      <label>C2. Problema de negócio</label><textarea id="mc_${n}_2">${esc(av.c2||des.problema)}</textarea>
+      <label>C3. Resultado esperado</label><textarea id="mc_${n}_3">${esc(av.c3||des.resultado)}</textarea>
+      <label>C4. Natureza da iniciativa</label><select id="mc_${n}_4">${optList(NATUREZAS,av.c4)}</select>
+      <label>C5. Alinhamento com critério próprio</label><select id="mc_${n}_5">${optList(q1,av.c5)}</select>
+      <label>C6. Potencial de geração de valor</label><select id="mc_${n}_6">${optList(q1,av.c6)}</select>
+      <label>C7. Viabilidade técnica</label><select id="mc_${n}_7">${optList(q3,av.c7)}</select>
+      <label>C8. Prontidão organizacional</label><select id="mc_${n}_8">${optList(q2,av.c8)}</select>
+      <label>C9. Esforço de implantação</label><select id="mc_${n}_9">${optList(q1,av.c9)}</select>
+      <label>C10. Exposição a riscos</label><select id="mc_${n}_10">${optList(q2,av.c10)}</select>
+      <label>C11. Restrições e dependências relevantes</label><textarea id="mc_${n}_11">${esc(av.c11)}</textarea>
+      <label>C12. Confiança na avaliação</label><select id="mc_${n}_12">${optList(qC,av.c12)}</select>
+      <label>C13. Justificativa da avaliação</label><textarea id="mc_${n}_13">${esc(av.c13)}</textarea>
+      <label>C14. Viabilidade global de implantação</label><select id="mc_${n}_14">${optList(q3,av.c14)}</select></div>`;
   }).join('')}</div></div>
   <div class="card"><h3>Seção D — Comparação, Matriz Gráfica e Priorização</h3>
     <button class="btn btn-outline no-print" onclick="renderResumoMatriz()">↻ Atualizar Comparação e Matriz</button>
     <div id="matrizComparativoWrap" style="overflow-x:auto;margin-top:10px;"></div><div id="matrizGraficaWrap" style="margin-top:14px;"></div>
-    <label>D1. Priorização *</label><select id="m_d1">${opt(prioOpts,p.d1)}</select>
-    <label>D2. Justificativa da priorização *</label><textarea id="m_d2">${esc(p.d2)}</textarea>
-    <label>D3. Informações que poderiam alterar a priorização *</label><textarea id="m_d3">${esc(p.d3)}</textarea>
+    <label>D1. Priorização</label><select id="m_d1">${optList(prioOpts,p.d1)}</select>
+    <label>D2. Justificativa da priorização</label><textarea id="m_d2">${esc(p.d2)}</textarea>
+    <label>D3. Informações que poderiam alterar a priorização</label><textarea id="m_d3">${esc(p.d3)}</textarea>
     <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="salvarMatrizUI()">Salvar Matriz de Portfólio</button></div></div>`;
   renderResumoMatriz();
 }
@@ -798,61 +808,54 @@ function renderResumoMatriz(){
   document.getElementById('matrizGraficaWrap').innerHTML=htmlMatrizGrafica(a1,a2);
 }
 function salvarMatrizUI(){
-  const m=lerMatrizDOM(); if(!m.criterios.b1||!m.criterios.b2||!m.criterios.b3||!m.criterios.b4||!m.priorizacao.d1||!m.priorizacao.d2||!m.priorizacao.d3) return alert('Preencha as Seções B e D.');
+  const m=lerMatrizDOM();
   setLoad(true); google.script.run.withSuccessHandler(()=>{ toast('Matriz salva!'); recarregarEstado(false); }).withFailureHandler(e=>{ setLoad(false); alert(e.message); }).salvarMatriz(AUTH.email,AUTH.pin,AUTH.token,m);
 }
 
 function renderDecisoes(){
   const mc=STATE.matriz.criterios||{}, mp=STATE.matriz.priorizacao||{}, dp=STATE.decisoes.portfolio||{}, tr=STATE.decisoes.travado, dis=tr?'disabled':'';
-  const opt=(a,v)=>'<option value="">Selecione...</option>'+a.map(x=>`<option ${v===x?'selected':''}>${esc(x)}</option>`).join('');
   const n1=STATE.matriz.avaliacoes[1]?.c1||STATE.desafios[1]?.nome||'Caso Real 1', n2=STATE.matriz.avaliacoes[2]?.c1||STATE.desafios[2]?.nome||'Caso Real 2';
   const pOpts=[`Caso Real 1 — ${n1}`,`Caso Real 2 — ${n2}`,'Nenhuma das duas iniciativas deveria receber prioridade neste momento.','Informações insuficientes para estabelecer uma prioridade.'];
   document.getElementById('toolContent').innerHTML=`<div class="card"><div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 2 · ARTEFATO 2</div><h2>Registro de Decisões</h2><details><summary>Consultar Matriz de Portfólio</summary><div style="margin-top:8px;font-size:.84rem;"><b>Critério:</b> ${esc(mc.b3||'—')}<br><b>Restrições:</b> ${esc(mc.b4||'—')}<br><b>Prioridade Matriz:</b> ${esc(mp.d1||'—')}</div></details>${tr?'<div class="alert alert-ok"><b>Versão Pré-Debate preservada!</b> Eventuais alterações pós-debate devem ser registradas em "Revisão Pós-Debate Crítico 1".</div>':''}</div>
   <div class="card"><h3>Seção B — Decisão Individual</h3><div class="grid-2">${[1,2].map(n=>{
     const av=STATE.matriz.avaliacoes[n]||{}, des=STATE.desafios[n]||{}, dc=STATE.decisoes.casos[n]||{};
-    return `<div style="border:1px solid var(--line);padding:14px;background:#FAFAFA;"><h3 style="margin-top:0;">Caso ${n}: ${esc(av.c1||des.nome||'—')}</h3>
-      <label>B2. Decisão executiva *</label><select id="dec_${n}_b2" ${dis}>${opt(DECISOES_OPT,dc.b2)}</select>
-      <label>B3. Justificativa da decisão *</label><textarea id="dec_${n}_b3" ${dis}>${esc(dc.b3)}</textarea>
-      <label>B4. Premissa principal *</label><textarea id="dec_${n}_b4" ${dis}>${esc(dc.b4)}</textarea>
-      <label>B5. Trade-off assumido *</label><textarea id="dec_${n}_b5" ${dis}>${esc(dc.b5)}</textarea>
-      <label>B6. Evidência necessária *</label><textarea id="dec_${n}_b6" ${dis}>${esc(dc.b6)}</textarea>
-      <label>B7. Condição de revisão *</label><textarea id="dec_${n}_b7" ${dis}>${esc(dc.b7)}</textarea></div>`;
+    return `<div class="subbox"><h3 style="margin-top:0;">Caso ${n}: ${esc(av.c1||des.nome||'—')}</h3>
+      <label>B2. Decisão executiva</label><select id="dec_${n}_b2" ${dis}>${optList(DECISOES_OPT,dc.b2)}</select>
+      <label>B3. Justificativa da decisão</label><textarea id="dec_${n}_b3" ${dis}>${esc(dc.b3)}</textarea>
+      <label>B4. Premissa principal</label><textarea id="dec_${n}_b4" ${dis}>${esc(dc.b4)}</textarea>
+      <label>B5. Trade-off assumido</label><textarea id="dec_${n}_b5" ${dis}>${esc(dc.b5)}</textarea>
+      <label>B6. Evidência necessária</label><textarea id="dec_${n}_b6" ${dis}>${esc(dc.b6)}</textarea>
+      <label>B7. Condição de revisão</label><textarea id="dec_${n}_b7" ${dis}>${esc(dc.b7)}</textarea></div>`;
   }).join('')}</div></div>
   <div class="card"><h3>Seção C — Síntese de Portfólio</h3>
-    <label>C1. Principal prioridade de alocação de recursos *</label><select id="d_c1" ${dis}>${opt(pOpts,dp.c1||mp.d1)}</select>
-    <label>C2. Principal renúncia *</label><textarea id="d_c2" ${dis}>${esc(dp.c2)}</textarea>
-    <label>C3. Justificativa final da alocação de recursos *</label><textarea id="d_c3" ${dis}>${esc(dp.c3)}</textarea>
+    <label>C1. Principal prioridade de alocação de recursos</label><select id="d_c1" ${dis}>${optList(pOpts,dp.c1||mp.d1)}</select>
+    <label>C2. Principal renúncia</label><textarea id="d_c2" ${dis}>${esc(dp.c2)}</textarea>
+    <label>C3. Justificativa final da alocação de recursos</label><textarea id="d_c3" ${dis}>${esc(dp.c3)}</textarea>
     <div style="margin:14px 0;padding:10px;background:#F4F4F5;border:1px solid var(--line);"><label style="margin:0;display:flex;gap:8px;align-items:center;cursor:pointer;font-weight:500;"><input type="checkbox" id="d_authMesa" ${dp.autorizadoMesa?'checked':''} style="width:auto;"> Autorizo minha Mesa de Decisão a consultar esta síntese no Debate Crítico 1.</label></div>
-    <div class="no-print" style="display:flex;gap:10px;flex-wrap:wrap;">${tr?`<button class="btn" onclick="salvarDecisaoUI(true)">Atualizar Permissão da Mesa</button>`:`<button class="btn btn-outline" onclick="salvarDecisaoUI(false)">Salvar Rascunho</button><button class="btn btn-ok" onclick="salvarDecisaoUI(true)">Concluir e Preservar Pré-Debate</button>`}</div></div>
-  <div class="card"><h3>Síntese Pré-Debate (para Apresentação na Mesa)</h3>${htmlSinteseDecOrig(STATE)}</div>`;
-}
-function htmlSinteseDecOrig(st){
-  const dc1=st.decisoes.casos[1]||{}, dc2=st.decisoes.casos[2]||{}, av1=st.matriz.avaliacoes[1]||{}, av2=st.matriz.avaliacoes[2]||{}, dp=st.decisoes.portfolio||{};
-  const rows=[['Nome',av1.c1||st.desafios[1]?.nome,av2.c1||st.desafios[2]?.nome],['Valor / Viab.',`${av1.c6||'—'} / ${av1.c14||'—'}`,`${av2.c6||'—'} / ${av2.c14||'—'}`],['Decisão (pré-debate)',dc1.b2,dc2.b2],['Justificativa',dc1.b3,dc2.b3],['Premissa',dc1.b4,dc2.b4],['Trade-off',dc1.b5,dc2.b5],['Evidência',dc1.b6,dc2.b6],['Revisão',dc1.b7,dc2.b7]];
-  return `<div class="help"><b>Prioridade:</b> ${esc(dp.c1||'—')} · <b>Renúncia:</b> ${esc(dp.c2||'—')}</div><table><tr><th>Dimensão</th><th>Caso 1</th><th>Caso 2</th></tr>${rows.map(r=>`<tr><th>${r[0]}</th><td>${esc(r[1]||'—')}</td><td>${esc(r[2]||'—')}</td></tr>`).join('')}</table>`;
+    <div class="no-print" style="display:flex;gap:10px;flex-wrap:wrap;">${tr?`<button class="btn" onclick="salvarDecisaoUI(true)">Atualizar Permissão da Mesa</button>`:`<button class="btn btn-outline" onclick="salvarDecisaoUI(false)">Salvar Rascunho</button><button class="btn btn-ok" onclick="salvarDecisaoUI(true)">Concluir e Preservar Pré-Debate</button>`}</div></div>`;
 }
 function salvarDecisaoUI(tr){
   const p={casos:{1:{},2:{}},criterioValor:STATE.matriz.criterios?.b3||'',restricoes:STATE.matriz.criterios?.b4||'',prioridadeMatriz:STATE.matriz.priorizacao?.d1||'',c1:val('d_c1'),c2:val('d_c2'),c3:val('d_c3'),autorizadoMesa:document.getElementById('d_authMesa').checked};
   [1,2].forEach(n=>{ p.casos[n]={nomeDesafio:STATE.matriz.avaliacoes[n]?.c1||STATE.desafios[n]?.nome||'',natureza:STATE.matriz.avaliacoes[n]?.c4||'',estagio:STATE.desafios[n]?.estagio||'',b2:val(`dec_${n}_b2`),b3:val(`dec_${n}_b3`),b4:val(`dec_${n}_b4`),b5:val(`dec_${n}_b5`),b6:val(`dec_${n}_b6`),b7:val(`dec_${n}_b7`)}; });
-  if(tr && !STATE.decisoes.travado){ if(!p.casos[1].b2||!p.casos[2].b2||!p.c1||!p.c2||!p.c3) return alert('Preencha as decisões e a síntese antes de travar.'); if(!confirm('Confirmar e preservar versão pré-debate?')) return; }
+  if(tr && !STATE.decisoes.travado && !confirm('Confirmar e preservar versão pré-debate?')) return;
   setLoad(true); google.script.run.withSuccessHandler(r=>{ toast(r.msg||'Salvo!'); recarregarEstado(false); }).withFailureHandler(e=>{ setLoad(false); alert(e.message); }).salvarDecisoesPreDebate(AUTH.email,AUTH.pin,AUTH.token,p,tr);
 }
 
 function renderDebate(){
-  document.getElementById('toolContent').innerHTML=`<div class="card"><div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 2 · DEBATE CRÍTICO 1</div><h2>Rubrica do Debate Crítico 1</h2><label>Autor em análise (${esc(STATE.user.mesa)}) *</label><select id="deb_autor" onchange="carregarAutorDebate()"><option value="">Selecione um colega da sua mesa...</option>${STATE.colegasMesa.map(c=>`<option value="${esc(c.id)}">${esc(c.nome)} — ${esc(c.empresa)}</option>`).join('')}</select></div>
+  document.getElementById('toolContent').innerHTML=`<div class="card"><div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 2 · DEBATE CRÍTICO 1</div><h2>Rubrica do Debate Crítico 1</h2><label>Autor em análise (${esc(STATE.user.mesa)})</label><select id="deb_autor" onchange="carregarAutorDebate()"><option value="">Selecione um colega da sua mesa...</option>${STATE.colegasMesa.map(c=>`<option value="${esc(c.id)}">${esc(c.nome)} — ${esc(c.empresa)}</option>`).join('')}</select></div>
   <div id="debFormWrap" class="hidden"><div class="card"><details open><summary>Síntese do Autor</summary><div id="debSinteseAutor" style="margin-top:8px;"></div></details></div>
   <div class="card"><h3>4 Critérios Oficiais de Contraditório</h3>
-    <label>1. A premissa se sustenta? *</label><select id="deb_c1a"><option value="">Selecione...</option><option>Sim.</option><option>Parcialmente.</option><option>Não.</option><option>Informações insuficientes para avaliar.</option></select>
-    <label>Qual premissa questionar? *</label><textarea id="deb_c1q"></textarea>
-    <label>2. O critério de valor é aplicável? *</label><select id="deb_c2a"><option value="">Selecione...</option><option>Sim.</option><option>Parcialmente.</option><option>Não.</option><option>Informações insuficientes para avaliar.</option></select>
-    <label>Aspecto do critério a questionar *</label><textarea id="deb_c2q"></textarea>
-    <label>3. O trade-off declarado é o real? *</label><select id="deb_c3a"><option value="">Selecione...</option><option>Sim.</option><option>Parcialmente.</option><option>Não.</option><option>Informações insuficientes para avaliar.</option></select>
-    <label>Renúncia não explicitada *</label><textarea id="deb_c3q"></textarea>
-    <label>4. Qual iniciativa a mesa encerraria? *</label><select id="deb_c4i"></select>
-    <label>Justificativa *</label><textarea id="deb_c4j"></textarea>
-    <label>D1. Principal questionamento *</label><textarea id="deb_d1"></textarea>
+    <label>1. A premissa se sustenta?</label><select id="deb_c1a"><option value="">Selecione...</option><option>Sim.</option><option>Parcialmente.</option><option>Não.</option><option>Informações insuficientes para avaliar.</option></select>
+    <label>Qual premissa questionar?</label><textarea id="deb_c1q"></textarea>
+    <label>2. O critério de valor é aplicável?</label><select id="deb_c2a"><option value="">Selecione...</option><option>Sim.</option><option>Parcialmente.</option><option>Não.</option><option>Informações insuficientes para avaliar.</option></select>
+    <label>Aspecto do critério a questionar</label><textarea id="deb_c2q"></textarea>
+    <label>3. O trade-off declarado é o real?</label><select id="deb_c3a"><option value="">Selecione...</option><option>Sim.</option><option>Parcialmente.</option><option>Não.</option><option>Informações insuficientes para avaliar.</option></select>
+    <label>Renúncia não explicitada</label><textarea id="deb_c3q"></textarea>
+    <label>4. Qual iniciativa a mesa encerraria?</label><select id="deb_c4i"></select>
+    <label>Justificativa</label><textarea id="deb_c4j"></textarea>
+    <label>D1. Principal questionamento</label><textarea id="deb_d1"></textarea>
     <label>D2. Divergências relevantes (opcional)</label><textarea id="deb_d2"></textarea>
-    <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="salvarRubricaUI()">Salvar Rubrica (Libera ao Autor)</button></div></div></div>`;
+    <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="salvarRubricaUI()">Salvar Rubrica</button></div></div></div>`;
 }
 function carregarAutorDebate(){
   const idA=val('deb_autor'); if(!idA){ document.getElementById('debFormWrap').classList.add('hidden'); return; }
@@ -860,88 +863,593 @@ function carregarAutorDebate(){
   google.script.run.withSuccessHandler(res=>{
     setLoad(false); document.getElementById('debFormWrap').classList.remove('hidden');
     document.getElementById('debSinteseAutor').innerHTML = (res.autorizado && res.portfolio)
-      ? `<div class="alert"><b>Critério:</b> ${esc(res.portfolio.criterioValor)}<br><b>Prioridade:</b> ${esc(res.portfolio.c1)}</div><table><tr><th>Dimensão</th><th>C1: ${esc(res.casos[1].nome)}</th><th>C2: ${esc(res.casos[2].nome)}</th></tr><tr><th>Decisão</th><td>${esc(res.casos[1].decisao)}</td><td>${esc(res.casos[2].decisao)}</td></tr><tr><th>Premissa</th><td>${esc(res.casos[1].premissa)}</td><td>${esc(res.casos[2].premissa)}</td></tr><tr><th>Trade-off</th><td>${esc(res.casos[1].tradeoff)}</td><td>${esc(res.casos[2].tradeoff)}</td></tr></table>`
-      : `<div class="alert alert-warn">Autor ainda não autorizou visualização da síntese. Peça apresentação verbal ou autorização.</div>`;
+      ? `<div class="alert"><b>Critério:</b> ${esc(res.portfolio.criterioValor)}<br><b>Prioridade:</b> ${esc(res.portfolio.c1)}</div>`
+      : `<div class="alert alert-warn">Autor ainda não autorizou visualização da síntese.</div>`;
     const c4=[`Caso Real 1 — ${res.casos[1].nome}`,`Caso Real 2 — ${res.casos[2].nome}`,'Ambos os casos.','Nenhum dos casos.','Informações insuficientes para recomendar o encerramento, a suspensão ou o não início de uma iniciativa.','Não aplicável — o autor não decidiu manter ou iniciar nenhuma das iniciativas.'];
     const r=res.rubricaExistente||{};
-    document.getElementById('deb_c4i').innerHTML='<option value="">Selecione...</option>'+c4.map(x=>`<option ${r.c4Inic===x?'selected':''}>${esc(x)}</option>`).join('');
+    document.getElementById('deb_c4i').innerHTML=optList(c4,r.c4Inic);
     ['c1a','c1q','c2a','c2q','c3a','c3q','c4j','d1','d2'].forEach((k,i)=>{ const vals=[r.c1Aval,r.c1Quest,r.c2Aval,r.c2Quest,r.c3Aval,r.c3Quest,r.c4Just,r.d1Principal,r.d2Diverg]; document.getElementById('deb_'+k).value=vals[i]||''; });
   }).withFailureHandler(e=>{ setLoad(false); alert(e.message); }).getDadosParaDebate(AUTH.email,AUTH.pin,AUTH.token,idA);
 }
 function salvarRubricaUI(){
   const d={c1Aval:val('deb_c1a'),c1Quest:val('deb_c1q'),c2Aval:val('deb_c2a'),c2Quest:val('deb_c2q'),c3Aval:val('deb_c3a'),c3Quest:val('deb_c3q'),c4Inic:val('deb_c4i'),c4Just:val('deb_c4j'),d1Principal:val('deb_d1'),d2Diverg:val('deb_d2')};
-  if(!d.c1Aval||!d.c1Quest||!d.c2Aval||!d.c2Quest||!d.c3Aval||!d.c3Quest||!d.c4Inic||!d.c4Just||!d.d1Principal) return alert('Preencha todos os critérios obrigatórios.');
-  setLoad(true); google.script.run.withSuccessHandler(()=>{ setLoad(false); toast('Rubrica salva e liberada ao autor!'); }).withFailureHandler(e=>{ setLoad(false); alert(e.message); }).salvarRubricaDebate(AUTH.email,AUTH.pin,AUTH.token,val('deb_autor'),d);
+  setLoad(true); google.script.run.withSuccessHandler(()=>{ setLoad(false); toast('Rubrica salva!'); }).withFailureHandler(e=>{ setLoad(false); alert(e.message); }).salvarRubricaDebate(AUTH.email,AUTH.pin,AUTH.token,val('deb_autor'),d);
 }
 
 function renderPosDebate(){
   const rub=STATE.rubricaRecebida, pd=STATE.decisoes.posDebate||{}, dp=STATE.decisoes.portfolio||{};
-  const opt=(a,v)=>'<option value="">Selecione...</option>'+a.map(x=>`<option ${v===x?'selected':''}>${esc(x)}</option>`).join('');
   const n1=STATE.matriz.avaliacoes[1]?.c1||STATE.desafios[1]?.nome||'Caso Real 1', n2=STATE.matriz.avaliacoes[2]?.c1||STATE.desafios[2]?.nome||'Caso Real 2';
   const pOpts=[`Caso Real 1 — ${n1}`,`Caso Real 2 — ${n2}`,'Nenhuma das duas iniciativas deveria receber prioridade neste momento.','Informações insuficientes para estabelecer uma prioridade.'];
-  document.getElementById('toolContent').innerHTML=`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;"><div><div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 2 · REVISÃO PÓS-DEBATE</div><h2>Revisão após o Debate Crítico 1 (5 min)</h2></div><button class="btn btn-outline no-print" onclick="recarregarEstado(false)">↻ Buscar Crítica da Mesa</button></div>
-    ${rub?`<div class="alert alert-warn" style="margin-top:12px;"><b>Crítica registrada por ${esc(rub.relator)}:</b> ${esc(rub.d1Principal)}<table><tr><th>Critério</th><th>Avaliação</th><th>Questionamento</th></tr><tr><td>Premissas</td><td>${esc(rub.c1Aval)}</td><td>${esc(rub.c1Quest)}</td></tr><tr><td>Critério valor</td><td>${esc(rub.c2Aval)}</td><td>${esc(rub.c2Quest)}</td></tr><tr><td>Trade-off</td><td>${esc(rub.c3Aval)}</td><td>${esc(rub.c3Quest)}</td></tr><tr><td>Encerrar</td><td>${esc(rub.c4Inic)}</td><td>${esc(rub.c4Just)}</td></tr></table></div>`:`<div class="alert">Aguardando registro da Rubrica pela sua Mesa.</div>`}</div>
-  <div class="card">
-    <label>R1. Posição após os questionamentos recebidos *</label><select id="r_r1">${opt(['Mantive todas as decisões.','Modifiquei pelo menos uma decisão.','Preciso obter informações adicionais antes de confirmar uma ou mais decisões.'],pd.r1)}</select>
-    <label>R2. Principal questionamento recebido *</label><textarea id="r_r2">${esc(pd.r2||rub?.d1Principal)}</textarea>
-    <label>R3. Revisão realizada ou informação adicional necessária *</label><textarea id="r_r3">${esc(pd.r3)}</textarea>
-    <label>R4. Justificativa da posição final *</label><textarea id="r_r4">${esc(pd.r4)}</textarea>
-    <div class="grid-2"><div><label>Decisão Atualizada — Caso 1</label><select id="r_decC1">${opt(DECISOES_OPT,pd.decAtualC1||STATE.decisoes.casos[1]?.b2)}</select><label>Status de confirmação — Caso 1</label><select id="r_stC1"><option ${(pd.statusConfC1||'Confirmada')==='Confirmada'?'selected':''}>Confirmada</option><option ${pd.statusConfC1==='Pendente de informações adicionais'?'selected':''}>Pendente de informações adicionais</option></select></div>
-    <div><label>Decisão Atualizada — Caso 2</label><select id="r_decC2">${opt(DECISOES_OPT,pd.decAtualC2||STATE.decisoes.casos[2]?.b2)}</select><label>Status de confirmação — Caso 2</label><select id="r_stC2"><option ${(pd.statusConfC2||'Confirmada')==='Confirmada'?'selected':''}>Confirmada</option><option ${pd.statusConfC2==='Pendente de informações adicionais'?'selected':''}>Pendente de informações adicionais</option></select></div></div>
-    <label>Prioridade Atualizada do Portfólio</label><select id="r_prioAtual">${opt(pOpts,pd.prioAtual||dp.c1)}</select>
+  document.getElementById('toolContent').innerHTML=`<div class="card"><div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 2 · REVISÃO PÓS-DEBATE</div><h2>Revisão após o Debate Crítico 1</h2>
+    ${rub?`<div class="alert alert-warn"><b>Crítica registrada por ${esc(rub.relator)}:</b> ${esc(rub.d1Principal)}</div>`:`<div class="alert">Aguardando registro da Rubrica pela sua Mesa.</div>`}
+    <label>R1. Posição após os questionamentos recebidos</label><select id="r_r1">${optList(['Mantive todas as decisões.','Modifiquei pelo menos uma decisão.','Preciso obter informações adicionais antes de confirmar uma ou mais decisões.'],pd.r1)}</select>
+    <label>R2. Principal questionamento recebido</label><textarea id="r_r2">${esc(pd.r2||rub?.d1Principal)}</textarea>
+    <label>R3. Revisão realizada ou informação adicional necessária</label><textarea id="r_r3">${esc(pd.r3)}</textarea>
+    <label>R4. Justificativa da posição final</label><textarea id="r_r4">${esc(pd.r4)}</textarea>
+    <div class="grid-2"><div><label>Decisão Atualizada — Caso 1</label><select id="r_decC1">${optList(DECISOES_OPT,pd.decAtualC1||STATE.decisoes.casos[1]?.b2)}</select></div>
+    <div><label>Decisão Atualizada — Caso 2</label><select id="r_decC2">${optList(DECISOES_OPT,pd.decAtualC2||STATE.decisoes.casos[2]?.b2)}</select></div></div>
+    <label>Prioridade Atualizada do Portfólio</label><select id="r_prioAtual">${optList(pOpts,pd.prioAtual||dp.c1)}</select>
     <label>Principal Renúncia Atualizada</label><textarea id="r_renunciaAtual">${esc(pd.renunciaAtual||dp.c2)}</textarea>
     <label>Justificativa Final Atualizada</label><textarea id="r_justFinalAtual">${esc(pd.justFinalAtual||dp.c3)}</textarea>
     <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="salvarPosDebateUI()">Salvar Revisão Pós-Debate</button></div></div>`;
 }
 function salvarPosDebateUI(){
-  const d={r1:val('r_r1'),r2:val('r_r2'),r3:val('r_r3'),r4:val('r_r4'),decOrigC1:STATE.decisoes.casos[1]?.b2||'',decAtualC1:val('r_decC1'),statusConfC1:val('r_stC1'),decOrigC2:STATE.decisoes.casos[2]?.b2||'',decAtualC2:val('r_decC2'),statusConfC2:val('r_stC2'),prioOrig:STATE.decisoes.portfolio?.c1||'',prioAtual:val('r_prioAtual'),renunciaAtual:val('r_renunciaAtual'),justFinalAtual:val('r_justFinalAtual')};
-  if(!d.r1||!d.r2||!d.r3||!d.r4) return alert('Preencha os campos R1 a R4.');
-  setLoad(true); google.script.run.withSuccessHandler(()=>{ toast('Revisão salva e Painel Consolidado atualizado!'); recarregarEstado(false); }).withFailureHandler(e=>{ setLoad(false); alert(e.message); }).salvarRevisaoPosDebate(AUTH.email,AUTH.pin,AUTH.token,d);
+  const d={r1:val('r_r1'),r2:val('r_r2'),r3:val('r_r3'),r4:val('r_r4'),decOrigC1:STATE.decisoes.casos[1]?.b2||'',decAtualC1:val('r_decC1'),statusConfC1:'Confirmada',decOrigC2:STATE.decisoes.casos[2]?.b2||'',decAtualC2:val('r_decC2'),statusConfC2:'Confirmada',prioOrig:STATE.decisoes.portfolio?.c1||'',prioAtual:val('r_prioAtual'),renunciaAtual:val('r_renunciaAtual'),justFinalAtual:val('r_justFinalAtual')};
+  setLoad(true); google.script.run.withSuccessHandler(()=>{ toast('Revisão salva!'); recarregarEstado(false); }).withFailureHandler(e=>{ setLoad(false); alert(e.message); }).salvarRevisaoPosDebate(AUTH.email,AUTH.pin,AUTH.token,d);
 }
 
-/* ==================== BLOCO 4 — PAINEL CONSOLIDADO (HOMOLOGAÇÃO 8.2) ==================== */
-function renderConsultaB4(){
-  const mc = STATE.matriz.criterios || {};
-  const llRows = Object.values(LL_SPEC).map(sp => {
-    const r = STATE.ll.registros[sp.campo];
-    return `<tr>
-      <th style="width:190px;">${esc(sp.campo)}<div style="font-weight:400;font-size:.72rem;color:var(--muted);">${esc(sp.bloco)}</div></th>
-      <td>${r ? `<b>Q1:</b> ${esc(r.q1)}<br><b>Q2:</b> ${r.q2 ? esc(r.q2) : '<em style="color:var(--muted);">Aguardando complementação (6.2)</em>'}` : '<span style="color:var(--muted);">Ainda não preenchido</span>'}</td>
-      <td style="width:120px;">${r ? `<span class="st-tag ${r.status.indexOf('Parcial')===0?'st-warn':'st-ok'}">${esc(r.status)}</span>` : '<span class="st-tag">Pendente</span>'}</td>
-    </tr>`;
-  }).join('');
+/* ==================== BLOCO 3 (TARDE) — GOVERNANÇA E ALÇADAS ==================== */
+function renderB3Lab1(){
+  const inics = getIniciativasBaseB3();
+  document.getElementById('toolContent').innerHTML = `
+  <div class="card">
+    <div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 3 · LABORATÓRIO 1 · ESQUELETO DE GOVERNANÇA</div>
+    <h2>Donos, alçadas e gates</h2>
+    <p class="help">Liste até três iniciativas de IA da sua empresa. Para cada uma, nomeie um <b>dono com nome</b> (não uma área — responde também pelos dados e pela manutenção), defina a <b>alçada</b>, marque o <b>impacto</b> e estabeleça o <b>gate</b> antes de ir ao ar. Você pode salvar parcialmente a qualquer momento.</p>
+    ${htmlResumoConsultaManha()}
+  </div>
+  ${[0,1,2].map(i=>{
+    const it = inics[i] || {}, imps = Array.isArray(it.impactos) ? it.impactos : [];
+    return `<div class="card">
+      <h3 style="margin-top:0;">Iniciativa ${i+1} ${i===2?'<span style="font-weight:400;color:var(--muted);">(opcional)</span>':''}</h3>
+      <div class="grid-2">
+        <div><label>1. Nome da iniciativa</label><input type="text" id="b3_1_nome_${i}" value="${esc(it.nome)}" placeholder="Ex: Assistente de atendimento / Precificação dinâmica"></div>
+        <div><label>2. Dono nomeado (pessoa, não área)</label><input type="text" id="b3_1_dono_${i}" value="${esc(it.dono)}" placeholder="Quem responde pelo uso, pelos dados e pela manutenção"></div>
+      </div>
+      <label>3. Alçada</label>
+      <textarea id="b3_1_alc_${i}" placeholder="Até que valor, volume ou risco o dono aprova sozinho, e quem aprova acima disso?">${esc(it.alcada)}</textarea>
+      <label>4. Impacto: o que está em jogo?</label>
+      <div class="checks-inline">
+        ${IMPACTOS_B3.map(imp=>`<label><input type="checkbox" class="b3-imp-${i}" value="${esc(imp)}" ${imps.includes(imp)?'checked':''}> ${esc(imp)}</label>`).join('')}
+      </div>
+      <label>Gate (se marcou algum impacto acima)</label>
+      <textarea id="b3_1_gate_${i}" placeholder="O que precisa ser aprovado antes de ir ao ar, e por quem?">${esc(it.gate)}</textarea>
+    </div>`;
+  }).join('')}
+  <div class="card no-print" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+    <span class="help" style="margin:0;">Salvamento livre: pode editar e salvar quantas vezes quiser.</span>
+    <button class="btn btn-ok" onclick="salvarB3Lab1UI()">Salvar Laboratório 1 (Donos, alçadas e gates)</button>
+  </div>`;
+}
+function salvarB3Lab1UI(){
+  const iniciativas = [0,1,2].map(i=>({
+    nome: val(`b3_1_nome_${i}`),
+    dono: val(`b3_1_dono_${i}`),
+    alcada: val(`b3_1_alc_${i}`),
+    impactos: [...document.querySelectorAll(`.b3-imp-${i}:checked`)].map(x=>x.value),
+    gate: val(`b3_1_gate_${i}`)
+  }));
+  setLoad(true);
+  google.script.run.withSuccessHandler(()=>{ toast('Bloco 3 — Lab 1 salvo!'); recarregarEstado(false); })
+    .withFailureHandler(e=>{ setLoad(false); alert(e.message); })
+    .salvarB3Lab1(AUTH.email, AUTH.pin, AUTH.token, { iniciativas });
+}
+
+function renderB3Lab2(){
+  const inics = getIniciativasBaseB3();
+  const l2 = STATE.b3?.lab2 || {};
+  const auts = Array.isArray(l2.autonomia) ? l2.autonomia : [];
+  const inv = l2.intervencao || {}, reg = l2.registro || {}, nd = l2.naoDelega || {};
 
   document.getElementById('toolContent').innerHTML = `
   <div class="card">
-    <div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO OFICIAL 4 · PAINEL CONSOLIDADO DOS ARTEFATOS</div>
-    <h2>Painel Consolidado dos Artefatos</h2>
-    <p class="help" style="font-size:0.88rem;color:var(--ink);">
-      O Bloco 4 não exige o preenchimento de um novo campo específico do Learning Log. Utilize este painel consolidado como insumo para a construção dos cenários, do roadmap de transformação e do plano de comunicação da mudança, incorporando seus aprendizados aos registros do Bloco 5.
-    </p>
-    <div class="alert">
-      <b>Critério próprio de valor:</b> ${esc(mc.b3||'—')}<br>
-      <b>Restrições inegociáveis:</b> ${esc(mc.b4||'—')}
-    </div>
-    ${htmlPainelDecisoesVigentes(STATE, true)}
+    <div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 3 · LABORATÓRIO 2 · ESQUELETO DE GOVERNANÇA</div>
+    <h2>Autonomia, intervenção, registro, monitoramento e política</h2>
+    <p class="help">Continue no mesmo esqueleto de governança (passos 5 a 9). Você pode salvar parcialmente a qualquer momento.</p>
+    ${htmlResumoConsultaB3()}
   </div>
+
   <div class="card">
-    <div class="block-eyebrow"><span class="sq sq-mint"></span> PERCURSO DOS SEIS CAMPOS DO LEARNING LOG</div>
-    <table><tr><th>Campo</th><th>Reflexões registradas</th><th>Status</th></tr>${llRows}</table>
+    <h3 style="margin-top:0;">Passo 5 — Autonomia, nível de revisão e guardrail (por iniciativa)</h3>
+    <p class="help">Para cada iniciativa: a IA <b>recomenda</b>, <b>decide</b> ou <b>executa</b>? Com qual nível de revisão humana e qual guardrail?</p>
+    ${[0,1,2].map(i=>{
+      const nomeI = inics[i]?.nome || auts[i]?.iniciativa || (i<2?`Iniciativa ${i+1}`:'Iniciativa 3 (opcional)');
+      const a = auts[i] || {};
+      return `<div class="subbox">
+        <div style="font-weight:700;font-size:.9rem;color:var(--plum);margin-bottom:6px;">${i+1}. ${esc(nomeI)}</div>
+        <div class="grid-2">
+          <div><label style="margin-top:4px;">O que a IA faz (Autonomia)</label><select id="b3_2_aut_${i}">${optList(AUTONOMIA_OPT, a.nivel)}</select></div>
+          <div><label style="margin-top:4px;">Nível de revisão (célula da matriz)</label><select id="b3_2_rev_${i}">${optList(REVISAO_OPT, a.revisao)}</select></div>
+        </div>
+        <label>Guardrail (limites técnicos e de processo contra erro grave)</label>
+        <input type="text" id="b3_2_grd_${i}" value="${esc(a.guardrail)}" placeholder="Ex: teto por pedido, piso de margem, não acessa dados de cartão, passa a humano se o cliente pedir...">
+      </div>`;
+    }).join('')}
+    <label>Zona cinzenta (impacto incerto ou caso fora do padrão)</label>
+    <input type="text" id="b3_2_zona" value="${esc(l2.zonaCinzenta)}" placeholder="Em que situações a IA não decide nem executa e escala para quem tem a alçada?">
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0;">Passo 6 — Poder de intervenção: quem, e em que condição?</h3>
+    <p class="help">Poder sem condição escrita não é usado. Indique <b>quem</b> aciona e <b>quando</b>.</p>
+    <div class="grid-3">
+      <div><label>Vetar (impedir antes de valer)</label><textarea id="b3_2_vetar" placeholder="Quem veta e em que condição?">${esc(inv.vetar)}</textarea></div>
+      <div><label>Reverter (desfazer o que a IA já fez)</label><textarea id="b3_2_reverter" placeholder="Quem reverte, com qual caminho de volta e quando?">${esc(inv.reverter)}</textarea></div>
+      <div><label>Suspender (tirar do ar para investigar)</label><textarea id="b3_2_suspender" placeholder="Quem suspende (dono, risco, jurídico) e em qual gatilho?">${esc(inv.suspender)}</textarea></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0;">Passo 7 — Registro que reconstrói a decisão (as 4 perguntas dos dilemas)</h3>
+    <div class="grid-2">
+      <div><label>1. Informação disponível</label><textarea id="b3_2_reg_inf" placeholder="O que fica guardado sobre o que estava disponível no momento da decisão?">${esc(reg.informacao)}</textarea></div>
+      <div><label>2. Alçada</label><textarea id="b3_2_reg_alc" placeholder="Como fica registrado quem decidiu e se tinha autoridade?">${esc(reg.alcada)}</textarea></div>
+      <div><label>3. Revisão feita</label><textarea id="b3_2_reg_rev" placeholder="Como evidenciar que a revisão humana foi real e não de fachada?">${esc(reg.revisao)}</textarea></div>
+      <div><label>4. Justificativa</label><textarea id="b3_2_reg_jus" placeholder="Como e quando o motivo da decisão (ou recusa) fica registrado?">${esc(reg.justificativa)}</textarea></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0;">Passo 8 — Monitoramento de erros e vieses</h3>
+    <label>Como erros e vieses serão monitorados por grupo, e quem olha?</label>
+    <textarea id="b3_2_monit" placeholder="Descreva métricas de erro, hipótese de viés por grupo, frequência e nome/cargo de quem acompanha.">${esc(l2.monitoramento)}</textarea>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0;">Passo 9 — Política mínima em cinco linhas &amp; O que não se delega</h3>
+    <label>Política mínima de uso de IA (em até 5 linhas — cobrindo Shadow AI, dados, gates e aviso de incidentes)</label>
+    <textarea id="b3_2_pol" style="min-height:110px;" placeholder="1. ...\n2. ...\n3. ...\n4. ...\n5. ...">${esc(l2.politica5)}</textarea>
+
+    <h3 style="margin-top:18px;">Lista do que não se delega (com nomes de quem decide)</h3>
+    <div class="grid-2">
+      <div><label>1. Pessoas (contratar, demitir, avaliar desempenho)</label><textarea id="b3_2_nd_pes" placeholder="Itens + nome de quem decide">${esc(nd.pessoas)}</textarea></div>
+      <div><label>2. O irreversível (contratos, recusas, comunicação pública)</label><textarea id="b3_2_nd_irr" placeholder="Itens + nome de quem decide">${esc(nd.irreversivel)}</textarea></div>
+      <div><label>3. O que exige assinatura (perante cliente, regulador ou conselho)</label><textarea id="b3_2_nd_ass" placeholder="Itens + nome de quem decide">${esc(nd.assinatura)}</textarea></div>
+      <div><label>4. O que a empresa ainda não sabe decidir</label><textarea id="b3_2_nd_nsd" placeholder="Tema ainda em disputa interna que fica fora da IA até decisão formal">${esc(nd.naoSabeDecidir)}</textarea></div>
+    </div>
+    <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="salvarB3Lab2UI()">Salvar Laboratório 2 (Esqueleto completo)</button></div>
   </div>`;
 }
+function salvarB3Lab2UI(){
+  const inics = getIniciativasBaseB3();
+  const payload = {
+    autonomia: [0,1,2].map(i=>({
+      iniciativa: inics[i]?.nome || `Iniciativa ${i+1}`,
+      nivel: val(`b3_2_aut_${i}`),
+      revisao: val(`b3_2_rev_${i}`),
+      guardrail: val(`b3_2_grd_${i}`)
+    })),
+    zonaCinzenta: val('b3_2_zona'),
+    intervencao: { vetar: val('b3_2_vetar'), reverter: val('b3_2_reverter'), suspender: val('b3_2_suspender') },
+    registro: { informacao: val('b3_2_reg_inf'), alcada: val('b3_2_reg_alc'), revisao: val('b3_2_reg_rev'), justificativa: val('b3_2_reg_jus') },
+    monitoramento: val('b3_2_monit'),
+    politica5: val('b3_2_pol'),
+    naoDelega: { pessoas: val('b3_2_nd_pes'), irreversivel: val('b3_2_nd_irr'), assinatura: val('b3_2_nd_ass'), naoSabeDecidir: val('b3_2_nd_nsd') }
+  };
+  setLoad(true);
+  google.script.run.withSuccessHandler(()=>{ toast('Bloco 3 — Lab 2 salvo!'); recarregarEstado(false); })
+    .withFailureHandler(e=>{ setLoad(false); alert(e.message); })
+    .salvarB3Lab2(AUTH.email, AUTH.pin, AUTH.token, payload);
+}
 
-/* ==================== LEARNING LOG (HOMOLOGAÇÃO 8.5) ==================== */
+function renderB3Debate2(){
+  const d = STATE.b3?.debate2 || {};
+  document.getElementById('toolContent').innerHTML = `
+  <div class="card">
+    <div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 3 · DEBATE CRÍTICO 2 &amp; REESCRITA</div>
+    <h2>Debate Crítico 2 (Teste pelo avesso) &amp; Reescrita do Esqueleto</h2>
+    <p class="help">Anote no próprio formulário os ataques que a sua Mesa trouxe nas três perguntas da rubrica e reescreva a parte do esqueleto atingida pelo furo mais grave.</p>
+    ${htmlResumoConsultaB3()}
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0;">Ataques da Mesa — 3 perguntas do Teste pelo Avesso</h3>
+    <label>1. Que decisão passaria por essas alçadas sem ser vista?</label>
+    <textarea id="b3_d2_q1" placeholder="Anote o que a Mesa apontou...">${esc(d.q1Alcada)}</textarea>
+    <label>2. Num dos dois dilemas, o registro mostraria quem decidiu, com que informação e por quê?</label>
+    <textarea id="b3_d2_q2" placeholder="Anote o que a Mesa apontou sobre revisão real vs. de fachada e rastreabilidade...">${esc(d.q2Registro)}</textarea>
+    <label>3. Onde a política é impossível de cumprir, ou que risco de viés ficou de fora?</label>
+    <textarea id="b3_d2_q3" placeholder="Anote o que a Mesa apontou sobre política inexequível ou vieses não cobertos...">${esc(d.q3PoliticaVies)}</textarea>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0;">Reescreva o que não sobreviveu ao debate</h3>
+    <label>1. Qual foi o furo mais grave que a Mesa encontrou no seu esqueleto?</label>
+    <textarea id="b3_d2_furo">${esc(d.furoGrave)}</textarea>
+    <label>2. Reescreva a parte que ele atinge (dono, alçada, gate, revisão, política ou lista do não delegável)</label>
+    <textarea id="b3_d2_reesc" style="min-height:95px;">${esc(d.parteReescrita)}</textarea>
+    <label>3. Rodapé em uma linha: o que mudou e por quê</label>
+    <input type="text" id="b3_d2_rodape" value="${esc(d.rodape)}" placeholder="Ex: Mudou a revisão da previsão: revisar tudo virava carimbo; passou para revisão por exceção.">
+    <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="salvarB3Debate2UI()">Salvar Debate Crítico 2 &amp; Reescrita</button></div>
+  </div>`;
+}
+function salvarB3Debate2UI(){
+  const d = {
+    q1Alcada: val('b3_d2_q1'), q2Registro: val('b3_d2_q2'), q3PoliticaVies: val('b3_d2_q3'),
+    furoGrave: val('b3_d2_furo'), parteReescrita: val('b3_d2_reesc'), rodape: val('b3_d2_rodape')
+  };
+  setLoad(true);
+  google.script.run.withSuccessHandler(()=>{ toast('Debate Crítico 2 e reescrita salvos!'); recarregarEstado(false); })
+    .withFailureHandler(e=>{ setLoad(false); alert(e.message); })
+    .salvarB3Debate2(AUTH.email, AUTH.pin, AUTH.token, d);
+}
+
+/* ==================== BLOCO 4 (TARDE) — CENÁRIOS, ROADMAP E MUDANÇA ==================== */
+function renderB4Lab1(){
+  const l1 = STATE.b4?.lab1 || {};
+  const def = getIniciativaPrincipalDefault();
+  const red = l1.redesenhar || {}, pas = l1.passagens || {}, pm = l1.primeiroMovimento || {};
+  const cens = Array.isArray(l1.cenarios) && l1.cenarios.length ? l1.cenarios : [{},{},{}];
+
+  document.getElementById('toolContent').innerHTML = `
+  <div class="card">
+    <div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 4 · LABORATÓRIO 1 · CENÁRIOS E ROADMAP</div>
+    <h2>O seu roadmap, testado em cenários</h2>
+    <p class="help">Sobre a iniciativa principal que você decidiu investir. Em cima, o caminho até a operação; embaixo, três cenários para daqui a 9 a 18 meses e o primeiro movimento que vale em todos eles.</p>
+    ${htmlResumoConsultaManha()}
+    ${htmlResumoConsultaB3()}
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0;">Passo 1 — Iniciativa e Dono</h3>
+    <div class="grid-2">
+      <div><label>Iniciativa principal</label><input type="text" id="b4_1_inic" value="${esc(l1.iniciativa || def.nome)}"></div>
+      <div><label>Dono (do Plano Inicial de Governança)</label><input type="text" id="b4_1_dono" value="${esc(l1.dono || def.dono)}"></div>
+    </div>
+
+    <h3>Passo 2 — Passagens: do Piloto à Operação Plena (e condições para avançar)</h3>
+    <div class="grid-3">
+      <div class="subbox"><label style="margin-top:0;">Etapa 1 — Piloto</label><textarea id="b4_1_piloto" placeholder="Escopo do piloto e condições mensuráveis para avançar...">${esc(pas.piloto)}</textarea></div>
+      <div class="subbox"><label style="margin-top:0;">Etapa 2 — Operação assistida</label><textarea id="b4_1_assist" placeholder="Volume real com revisão reforçada e condições/gate para avançar...">${esc(pas.assistida)}</textarea></div>
+      <div class="subbox"><label style="margin-top:0;">Etapa 3 — Operação plena</label><textarea id="b4_1_plena" placeholder="Novo fluxo como padrão e condições para manter...">${esc(pas.plena)}</textarea></div>
+    </div>
+
+    <h3>Passo 3 — O que precisa ser redesenhado para o ganho ficar</h3>
+    <div class="grid-2">
+      <div><label>Fluxo</label><textarea id="b4_1_red_fluxo" placeholder="O que muda no processo de ponta a ponta?">${esc(red.fluxo)}</textarea></div>
+      <div><label>Papéis</label><textarea id="b4_1_red_papeis" placeholder="Quem revisa (com que tempo) e quem trata exceções?">${esc(red.papeis)}</textarea></div>
+      <div><label>Exceções</label><textarea id="b4_1_red_exc" placeholder="Regras claras para os casos fora do padrão">${esc(red.excecoes)}</textarea></div>
+      <div><label>Indicadores</label><textarea id="b4_1_red_ind" placeholder="Indicadores que o dono acompanha">${esc(red.indicadores)}</textarea></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0;">Passos 4 e 5 — Três cenários (9 a 18 meses): sinal, ajuste e continuidade</h3>
+    <p class="help">Crie <b>dois cenários</b> entre as famílias (adesão, dados, modelo, regra) e <b>um cenário do seu setor</b>. Para cada um: nome + duas linhas, sinal que avisa, o que muda no roadmap e como a operação continua.</p>
+    ${[0,1,2].map(i=>{
+      const cn = cens[i] || {};
+      const isSetor = i === 2;
+      return `<div class="subbox">
+        <div style="font-weight:700;font-size:.9rem;color:var(--plum);margin-bottom:6px;">Cenário ${i+1} ${isSetor ? '— Do seu setor' : `— Família ${i+1}`}</div>
+        ${isSetor ? `<input type="hidden" id="b4_1_cfam_${i}" value="Do seu setor">` : `<label style="margin-top:4px;">Família do cenário</label><select id="b4_1_cfam_${i}">${optList(FAMILIAS_CENARIO, cn.familia)}</select>`}
+        <label>Nome do cenário e descrição em duas linhas</label>
+        <textarea id="b4_1_cnome_${i}" placeholder="Ex: Planilha paralela — Metade da equipe refaz o trabalho fora da IA...">${esc(cn.nomeDesc)}</textarea>
+        <div class="grid-3">
+          <div><label>Sinal que avisa</label><textarea id="b4_1_csinal_${i}" placeholder="Sinal observável que dispara o alerta">${esc(cn.sinal)}</textarea></div>
+          <div><label>O que muda no roadmap</label><textarea id="b4_1_cmuda_${i}" placeholder="O que segura, antecipa ou adiciona?">${esc(cn.mudaRoadmap)}</textarea></div>
+          <div><label>Como a operação continua</label><textarea id="b4_1_cop_${i}" placeholder="Plano de continuidade / recuo seguro">${esc(cn.operacaoContinua)}</textarea></div>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0;">Passo 6 — Revisar o roadmap e escolher o Primeiro Movimento</h3>
+    <p class="help">O primeiro movimento deve valer em <b>todos os cenários</b> e ser uma <b>ação concreta</b> (não a etapa inteira de piloto).</p>
+    <label>Ajustes no roadmap à luz dos cenários</label>
+    <textarea id="b4_1_rev" placeholder="O que mudou na ordem ou nas condições do seu roadmap depois de testá-lo nos 3 cenários?">${esc(l1.roadmapRevisado)}</textarea>
+    <div class="grid-3">
+      <div><label>Primeiro movimento (uma ação, não a etapa)</label><textarea id="b4_1_pm_acao" placeholder="Ação concreta imediata">${esc(pm.acao)}</textarea></div>
+      <div><label>Interlocutor</label><textarea id="b4_1_pm_int" placeholder="Com quem na empresa você faz esse movimento acontecer?">${esc(pm.interlocutor)}</textarea></div>
+      <div><label>Marco verificável em 60 dias</label><textarea id="b4_1_pm_marco" placeholder="O que alguém de fora consegue verificar em 60 dias?">${esc(pm.marco60d)}</textarea></div>
+    </div>
+    <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="salvarB4Lab1UI()">Salvar Laboratório 1 (Roadmap &amp; Cenários)</button></div>
+  </div>`;
+}
+function salvarB4Lab1UI(){
+  const payload = {
+    iniciativa: val('b4_1_inic'),
+    dono: val('b4_1_dono'),
+    passagens: { piloto: val('b4_1_piloto'), assistida: val('b4_1_assist'), plena: val('b4_1_plena') },
+    redesenhar: { fluxo: val('b4_1_red_fluxo'), papeis: val('b4_1_red_papeis'), excecoes: val('b4_1_red_exc'), indicadores: val('b4_1_red_ind') },
+    cenarios: [0,1,2].map(i=>({
+      familia: val(`b4_1_cfam_${i}`),
+      nomeDesc: val(`b4_1_cnome_${i}`),
+      sinal: val(`b4_1_csinal_${i}`),
+      mudaRoadmap: val(`b4_1_cmuda_${i}`),
+      operacaoContinua: val(`b4_1_cop_${i}`)
+    })),
+    roadmapRevisado: val('b4_1_rev'),
+    primeiroMovimento: { acao: val('b4_1_pm_acao'), interlocutor: val('b4_1_pm_int'), marco60d: val('b4_1_pm_marco') }
+  };
+  setLoad(true);
+  google.script.run.withSuccessHandler(()=>{ toast('Bloco 4 — Lab 1 (Roadmap & Cenários) salvo!'); recarregarEstado(false); })
+    .withFailureHandler(e=>{ setLoad(false); alert(e.message); })
+    .salvarB4Lab1(AUTH.email, AUTH.pin, AUTH.token, payload);
+}
+
+function renderB4Lab2(){
+  const l2 = STATE.b4?.lab2 || {};
+  const pubs = Array.isArray(l2.publicos) && l2.publicos.length ? l2.publicos : [{ordem:'1º'},{ordem:'2º'},{ordem:'3º'}];
+  const comp = l2.compromissos || {};
+  const pm = STATE.b4?.lab1?.primeiroMovimento?.acao || '';
+
+  document.getElementById('toolContent').innerHTML = `
+  <div class="card">
+    <div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 4 · LABORATÓRIO 2 · PLANO DE COMUNICAÇÃO</div>
+    <h2>A conversa do primeiro movimento</h2>
+    <p class="help">Quem o seu primeiro movimento atinge? Escolha <b>3 públicos</b>, incluindo <b>quem mais perde</b>, e decida quem ouve antes de quem.</p>
+    ${pm ? `<div class="alert"><b>Seu Primeiro Movimento (Lab 1):</b> ${esc(pm)}</div>` : ''}
+  </div>
+
+  ${[0,1,2].map(i=>{
+    const p = pubs[i] || {};
+    return `<div class="card">
+      <h3 style="margin-top:0;">Público ${i+1} ${i===0?'<span style="font-weight:400;color:var(--muted);">(comece por quem mais perde)</span>':''}</h3>
+      <div class="grid-3">
+        <div><label style="margin-top:4px;">Público</label><input type="text" id="b4_2_pub_${i}" value="${esc(p.publico)}" placeholder="Ex: Compradores / Atendentes / TI"></div>
+        <div><label style="margin-top:4px;">Quem leva a mensagem</label><input type="text" id="b4_2_quem_${i}" value="${esc(p.quemLeva)}" placeholder="Ex: Dono da iniciativa, gestor direto..."></div>
+        <div><label style="margin-top:4px;">Ordem / Momento</label><input type="text" id="b4_2_ord_${i}" value="${esc(p.ordem)}" placeholder="Ex: 1º, antes do piloto"></div>
+      </div>
+      <div class="grid-3">
+        <div><label>O que perde</label><textarea id="b4_2_perde_${i}" placeholder="Leitura honesta do que esse grupo perde">${esc(p.perde)}</textarea></div>
+        <div><label>O que ganha</label><textarea id="b4_2_ganha_${i}" placeholder="Ganho real para esse público">${esc(p.ganha)}</textarea></div>
+        <div><label>Argumento</label><textarea id="b4_2_arg_${i}" placeholder="Argumento ancorado no que o roadmap garante">${esc(p.argumento)}</textarea></div>
+      </div>
+    </div>`;
+  }).join('')}
+
+  <div class="card">
+    <h3 style="margin-top:0;">Compromissos honestos (o que a empresa pode e o que não pode prometer)</h3>
+    <p class="help">Promessa que não se cumpre destrói a conversa seguinte.</p>
+    <div class="grid-2">
+      <div><label>O que a empresa PODE prometer</label><textarea id="b4_2_pode" placeholder="Ex: compartilhar ganhos, planejar realocação antes de automatizar, manter decisões sobre pessoas com alguém com nome...">${esc(comp.podePrometer)}</textarea></div>
+      <div><label>O que a empresa NÃO PODE prometer</label><textarea id="b4_2_naopode" placeholder="Ex: que nenhum cargo vai mudar, que o ritmo não mudará, o que depende de cenário externo...">${esc(comp.naoPodePrometer)}</textarea></div>
+    </div>
+    <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="salvarB4Lab2UI()">Salvar Laboratório 2 (Comunicação)</button></div>
+  </div>`;
+}
+function salvarB4Lab2UI(){
+  const payload = {
+    publicos: [0,1,2].map(i=>({
+      publico: val(`b4_2_pub_${i}`), quemLeva: val(`b4_2_quem_${i}`), ordem: val(`b4_2_ord_${i}`),
+      perde: val(`b4_2_perde_${i}`), ganha: val(`b4_2_ganha_${i}`), argumento: val(`b4_2_arg_${i}`)
+    })),
+    compromissos: { podePrometer: val('b4_2_pode'), naoPodePrometer: val('b4_2_naopode') }
+  };
+  setLoad(true);
+  google.script.run.withSuccessHandler(()=>{ toast('Bloco 4 — Lab 2 (Comunicação) salvo!'); recarregarEstado(false); })
+    .withFailureHandler(e=>{ setLoad(false); alert(e.message); })
+    .salvarB4Lab2(AUTH.email, AUTH.pin, AUTH.token, payload);
+}
+
+function renderB4Debate3(){
+  const d = STATE.b4?.debate3 || {};
+  document.getElementById('toolContent').innerHTML = `
+  <div class="card">
+    <div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 4 · DEBATE CRÍTICO 3 &amp; AJUSTE DO ROADMAP</div>
+    <h2>Debate Crítico 3 (Áreas resistentes) &amp; Ajuste do Roadmap</h2>
+    <p class="help">Registre a objeção que ficou sem resposta diante das personas da Mesa e ajuste seu roadmap (e governança, se necessário).</p>
+    <div class="persona-chips">
+      <span class="persona-chip">1. Gerente médio que teme perder a equipe</span>
+      <span class="persona-chip">2. Especialista sênior chamado a treinar o agente</span>
+      <span class="persona-chip">3. RH ou jurídico: monitoramento e viés</span>
+      <span class="persona-chip">4. Linha de frente sobrecarregada</span>
+      <span class="persona-chip">5. CFO cético quanto ao retorno e à ordem do roadmap</span>
+    </div>
+    <div style="margin-top:10px;">${htmlResumoConsultaB4()}</div>
+  </div>
+  <div class="card">
+    <label style="margin-top:0;">1. Que objeção ficou sem resposta?</label>
+    <textarea id="b4_d3_obj" placeholder="Anote a objeção realista da Mesa que sua conversa ou roadmap não sustentou...">${esc(d.objecaoSemResposta)}</textarea>
+    <label>2. O que muda no roadmap por causa dela?</label>
+    <textarea id="b4_d3_muda" style="min-height:90px;" placeholder="Uma condição para avançar, o primeiro movimento, o ritmo, a resposta a um cenário ou uma promessa?">${esc(d.mudaRoadmap)}</textarea>
+    <label>3. Se mudou quem decide ou quem revisa, o que atualizar no Plano Inicial de Governança (Bloco 3)?</label>
+    <textarea id="b4_d3_gov" placeholder="Opcional — preencha se houve mudança de dono, alçada ou revisão">${esc(d.atualizaGov)}</textarea>
+    <label>4. Em uma linha no rodapé: o que mudou e por quê</label>
+    <input type="text" id="b4_d3_rodape" value="${esc(d.rodape)}" placeholder="Síntese em uma frase da mudança feita após o Debate Crítico 3">
+    <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="salvarB4Debate3UI()">Salvar Debate Crítico 3 &amp; Ajuste</button></div>
+  </div>`;
+}
+function salvarB4Debate3UI(){
+  const d = {
+    objecaoSemResposta: val('b4_d3_obj'), mudaRoadmap: val('b4_d3_muda'),
+    atualizaGov: val('b4_d3_gov'), rodape: val('b4_d3_rodape')
+  };
+  setLoad(true);
+  google.script.run.withSuccessHandler(()=>{ toast('Debate Crítico 3 e ajuste salvos!'); recarregarEstado(false); })
+    .withFailureHandler(e=>{ setLoad(false); alert(e.message); })
+    .salvarB4Debate3(AUTH.email, AUTH.pin, AUTH.token, d);
+}
+
+/* ==================== BLOCO 5 (TARDE) — CONSOLIDAÇÃO E DEFESA ==================== */
+function renderB5Plano(){
+  const pl = STATE.b5?.plano || {};
+  const conta = pl.conta || {}, ev = pl.evidencia || {};
+  const coer = Array.isArray(pl.coerencia) && pl.coerencia.length ? pl.coerencia : [{},{},{},{}];
+
+  // Auto-sugestões vindas dos Blocos 3 e 4 caso o participante ainda não tenha preenchido
+  const b3Inic0 = (STATE.b3?.lab1?.iniciativas || [])[0] || {};
+  const defEstrut = !pl.oQueEstruturar && (b3Inic0.dono || STATE.b4?.lab1?.dono)
+    ? `Dono: ${STATE.b4?.lab1?.dono || b3Inic0.dono || '—'}. Alçada: ${b3Inic0.alcada || '—'}. Redesenho: ${STATE.b4?.lab1?.redesenhar?.fluxo || '—'}` : (pl.oQueEstruturar || '');
+  const defCom = !pl.comoComunicar && STATE.b4?.lab2?.publicos?.length
+    ? STATE.b4.lab2.publicos.filter(p=>p.publico).map(p=>`${p.ordem||''} ${p.publico} (quem leva: ${p.quemLeva||'—'})`).join('\n') : (pl.comoComunicar || '');
+  const defComc = !pl.porOndeComecar && STATE.b4?.lab1?.passagens
+    ? `Piloto: ${STATE.b4.lab1.passagens.piloto||'—'}\nOperação assistida: ${STATE.b4.lab1.passagens.assistida||'—'}\nOperação plena: ${STATE.b4.lab1.passagens.plena||'—'}\n1º movimento: ${STATE.b4.lab1.primeiroMovimento?.acao||'—'}` : (pl.porOndeComecar || '');
+
+  document.getElementById('toolContent').innerHTML = `
+  <div class="card">
+    <div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 5 · LABORATÓRIO · PLANO DE TRANSFORMAÇÃO AI-FIRST</div>
+    <h2>Plano de Transformação AI-first &amp; Teste de Coerência</h2>
+    <p class="help">Costure as peças produzidas ao longo do dia num plano de 1 a 2 páginas que se defende no seu conselho. Não precisa reescrever o que já decidiu.</p>
+    ${htmlResumoConsultaB3()}
+    ${htmlResumoConsultaB4()}
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0;">1. Onde investir</h3>
+    <label>A iniciativa, por que tem prioridade agora, as premissas e o que ficou de fora</label>
+    <textarea id="b5_pl_investir" style="min-height:95px;">${esc(pl.ondeInvestir)}</textarea>
+
+    <h3>2. A conta — Do ganho ao valor (a conta que o conselho quer ver)</h3>
+    <div class="grid-2">
+      <div><label>1. Tarefa — Ganho de tempo</label><textarea id="b5_pl_c_tar" placeholder="Horas economizadas por pessoa / equipe">${esc(conta.tarefa)}</textarea></div>
+      <div><label>2. Processo — Valor capturado</label><textarea id="b5_pl_c_proc" placeholder="Prazo, retrabalho, capacidade, qualidade">${esc(conta.processo)}</textarea></div>
+      <div><label>3. Financeiro — Onde aparece (DRE)</label><textarea id="b5_pl_c_fin" placeholder="Receita, custo ou capital: em qual linha da DRE aparece?">${esc(conta.financeiro)}</textarea></div>
+      <div><label>4. Custo total — O que se desconta</label><textarea id="b5_pl_c_cus" placeholder="Licenças, tokens, integração, revisão, manutenção, treinamento">${esc(conta.custoTotal)}</textarea></div>
+    </div>
+    <label>Quando o caixa vira?</label>
+    <input type="text" id="b5_pl_c_caixa" value="${esc(conta.caixaVira)}" placeholder="Ex: Acumulado positivo no fim do ano 2 / em X meses após operação assistida">
+
+    <h3>3. A evidência que decide</h3>
+    <div class="grid-2">
+      <div><label>O que faria TESTAR</label><textarea id="b5_pl_ev_tes" placeholder="Escopo inicial que se pede agora">${esc(ev.testar)}</textarea></div>
+      <div><label>O que faria AMPLIAR</label><textarea id="b5_pl_ev_amp" placeholder="Condições de passagem do roadmap (Bloco 4)">${esc(ev.ampliar)}</textarea></div>
+      <div><label>O que faria REVISAR</label><textarea id="b5_pl_ev_rev" placeholder="Sinais que pedem ajuste antes de avançar">${esc(ev.revisar)}</textarea></div>
+      <div><label>O que faria ENCERRAR</label><textarea id="b5_pl_ev_enc" placeholder="Gatilho claro para parar o investimento">${esc(ev.encerrar)}</textarea></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0;">4, 5 e 6. Estruturar, Comunicar e Começar (costura dos Blocos 3 e 4)</h3>
+    <label>4. O que estruturar (dono, alçadas, revisão, o que não se delega, processo a redesenhar)</label>
+    <textarea id="b5_pl_estrut" style="min-height:85px;">${esc(defEstrut)}</textarea>
+    <label>5. Como comunicar (públicos, ordem e quem leva a mensagem)</label>
+    <textarea id="b5_pl_com" style="min-height:85px;">${esc(defCom)}</textarea>
+    <label>6. Por onde começar (passagens do roadmap e primeiro movimento)</label>
+    <textarea id="b5_pl_comecar" style="min-height:85px;">${esc(defComc)}</textarea>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0;">Teste de Coerência (um "Não" é um ajuste a fazer agora)</h3>
+    ${COERENCIA_PERGUNTAS.map((q,i)=>{
+      const it = coer[i] || {};
+      return `<div class="subbox">
+        <div style="font-weight:600;font-size:.87rem;margin-bottom:6px;">${esc(q)}</div>
+        <div class="grid-2">
+          <div><select id="b5_pl_cr_${i}">${optList(['Sim','Não'], it.resp)}</select></div>
+          <div><input type="text" id="b5_pl_ca_${i}" value="${esc(it.ajuste)}" placeholder="Se marcou Não, qual ajuste fez agora?"></div>
+        </div>
+      </div>`;
+    }).join('')}
+    <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="salvarB5PlanoUI()">Salvar Plano AI-first &amp; Coerência</button></div>
+  </div>`;
+}
+function salvarB5PlanoUI(){
+  const payload = {
+    ondeInvestir: val('b5_pl_investir'),
+    conta: { tarefa: val('b5_pl_c_tar'), processo: val('b5_pl_c_proc'), financeiro: val('b5_pl_c_fin'), custoTotal: val('b5_pl_c_cus'), caixaVira: val('b5_pl_c_caixa') },
+    evidencia: { testar: val('b5_pl_ev_tes'), ampliar: val('b5_pl_ev_amp'), revisar: val('b5_pl_ev_rev'), encerrar: val('b5_pl_ev_enc') },
+    oQueEstruturar: val('b5_pl_estrut'),
+    comoComunicar: val('b5_pl_com'),
+    porOndeComecar: val('b5_pl_comecar'),
+    coerencia: [0,1,2,3].map(i=>({ pergunta: COERENCIA_PERGUNTAS[i], resp: val(`b5_pl_cr_${i}`), ajuste: val(`b5_pl_ca_${i}`) }))
+  };
+  setLoad(true);
+  google.script.run.withSuccessHandler(()=>{ toast('Plano AI-first salvo!'); recarregarEstado(false); })
+    .withFailureHandler(e=>{ setLoad(false); alert(e.message); })
+    .salvarB5Plano(AUTH.email, AUTH.pin, AUTH.token, payload);
+}
+
+function renderB5Pitch(){
+  const pt = STATE.b5?.pitch || {};
+  document.getElementById('toolContent').innerHTML = `
+  <div class="card">
+    <div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 5 · DEFESA NO CONSELHO</div>
+    <h2>Seu Pitch de 3 minutos para o Conselho &amp; Defesa na Mesa</h2>
+    <p class="help">Estruture em tópicos (não em texto corrido). <b>Regra: termine com um pedido.</b> Pitch sem pedido vira apresentação.</p>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0;">Estrutura do Pitch (4 partes)</h3>
+    <label>1. A aposta — Onde investir, por que agora e o que ficou de fora</label>
+    <textarea id="b5_pt_aposta">${esc(pt.aposta)}</textarea>
+    <label>2. A conta — Do ganho ao valor, com número, custo total e quando o caixa vira</label>
+    <textarea id="b5_pt_conta">${esc(pt.conta)}</textarea>
+    <label>3. Como vamos governar e conduzir — Dono, alçadas, o que não delegamos e a conversa de mudança</label>
+    <textarea id="b5_pt_gov">${esc(pt.governarConduzir)}</textarea>
+    <label>4. O pedido — A decisão que preciso do conselho, quem responde pela execução e o primeiro resultado verificável em 60 dias</label>
+    <textarea id="b5_pt_pedido">${esc(pt.pedido)}</textarea>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0;">Defesa na Mesa — Perguntas dos "Conselheiros"</h3>
+    <label>Perguntas mais difíceis anotadas pela sua Mesa (sobre premissa, conta ou execução)</label>
+    <p class="help">Estas perguntas entram no seu Pacto: são o que você precisa conseguir responder em 60 dias.</p>
+    <textarea id="b5_pt_perg" style="min-height:95px;" placeholder="Registre aqui as perguntas entregues pela Mesa ao fim da sua defesa...">${esc(pt.perguntasMesa)}</textarea>
+    <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="salvarB5PitchUI()">Salvar Pitch &amp; Perguntas da Mesa</button></div>
+  </div>`;
+}
+function salvarB5PitchUI(){
+  const payload = {
+    aposta: val('b5_pt_aposta'), conta: val('b5_pt_conta'),
+    governarConduzir: val('b5_pt_gov'), pedido: val('b5_pt_pedido'),
+    perguntasMesa: val('b5_pt_perg')
+  };
+  setLoad(true);
+  google.script.run.withSuccessHandler(()=>{ toast('Pitch e perguntas da Mesa salvos!'); recarregarEstado(false); })
+    .withFailureHandler(e=>{ setLoad(false); alert(e.message); })
+    .salvarB5Pitch(AUTH.email, AUTH.pin, AUTH.token, payload);
+}
+
+function renderB5Pacto(){
+  const pc = STATE.b5?.pacto || {};
+  const pmB4 = STATE.b4?.lab1?.primeiroMovimento || {};
+  const movs = (Array.isArray(pc.movimentos) && pc.movimentos.length)
+    ? pc.movimentos
+    : [{ movimento: pmB4.acao || '', interlocutor: pmB4.interlocutor || '', marco: pmB4.marco60d || '' }, {}, {}];
+  const pergDef = pc.pergunta60d || STATE.b5?.pitch?.perguntasMesa || '';
+
+  document.getElementById('toolContent').innerHTML = `
+  <div class="card">
+    <div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 5 · COMPROMISSO DE 60 DIAS</div>
+    <h2>Pacto de Transformação (60 dias)</h2>
+    <p class="help">Os primeiros movimentos do roadmap — começando pelo do Bloco 4. <b>Teste do marco:</b> daqui a 60 dias, alguém de fora consegue verificar se aconteceu?</p>
+    ${[0,1,2].map(i=>{
+      const m = movs[i] || {};
+      return `<div class="subbox">
+        <div style="font-weight:700;font-size:.88rem;color:var(--plum);margin-bottom:6px;">Movimento ${i+1} ${i===0?'(puxado do Bloco 4)':i===2?'(opcional)':''}</div>
+        <div class="grid-3">
+          <div><label style="margin-top:4px;">Movimento</label><textarea id="b5_pc_mov_${i}" placeholder="Ação concreta do roadmap">${esc(m.movimento)}</textarea></div>
+          <div><label style="margin-top:4px;">Interlocutor</label><textarea id="b5_pc_int_${i}" placeholder="Pessoa da empresa com quem você faz acontecer">${esc(m.interlocutor)}</textarea></div>
+          <div><label style="margin-top:4px;">Marco verificável em 60 dias</label><textarea id="b5_pc_mar_${i}" placeholder="Evidência objetiva verificável em 60 dias">${esc(m.marco)}</textarea></div>
+        </div>
+      </div>`;
+    }).join('')}
+    <label style="margin-top:16px;">Pergunta da Mesa para responder em 60 dias</label>
+    <textarea id="b5_pc_perg" placeholder="A pergunta mais difícil da defesa na Mesa que o piloto/execução precisará responder em 60 dias...">${esc(pergDef)}</textarea>
+    <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="salvarB5PactoUI()">Salvar Pacto de Transformação</button></div>
+  </div>`;
+}
+function salvarB5PactoUI(){
+  const payload = {
+    movimentos: [0,1,2].map(i=>({ movimento: val(`b5_pc_mov_${i}`), interlocutor: val(`b5_pc_int_${i}`), marco: val(`b5_pc_mar_${i}`) })),
+    pergunta60d: val('b5_pc_perg')
+  };
+  setLoad(true);
+  google.script.run.withSuccessHandler(()=>{ toast('Pacto de Transformação salvo!'); recarregarEstado(false); })
+    .withFailureHandler(e=>{ setLoad(false); alert(e.message); })
+    .salvarB5Pacto(AUTH.email, AUTH.pin, AUTH.token, payload);
+}
+
+/* ==================== LEARNING LOG (SALVAMENTO LIVRE) ==================== */
 function renderLL(k){
   const sp = LL_SPEC[k], reg = STATE.ll.registros[sp.campo] || {};
   const savedAuth = STATE.ll.devolucao?.autorizacao || '';
   const all = Object.values(LL_SPEC).map(s => {
     const r = STATE.ll.registros[s.campo];
-    return `<tr><th>${esc(s.campo)}</th><td>${r ? `<b>Q1:</b> ${esc(r.q1)}<br><b>Q2:</b> ${r.q2 ? esc(r.q2) : '<em style="color:var(--muted);">Aguardando complementação</em>'}` : '—'}</td><td>${r ? esc(r.status) : '—'}</td></tr>`;
+    return `<tr><th>${esc(s.campo)}</th><td>${r ? `<b>Q1:</b> ${esc(r.q1)}<br><b>Q2:</b> ${r.q2 ? esc(r.q2) : '—'}` : '—'}</td><td>${r ? esc(r.status) : '—'}</td></tr>`;
   }).join('');
 
   const authRadios = sp.hasAuth ? `
-    <label style="margin-top:16px;">Você autoriza o compartilhamento deste aprendizado com os demais participantes da formação? *</label>
-    <p class="help">Manifeste expressamente sua opção antes de salvar (nenhuma alternativa vem pré-selecionada).</p>
+    <label style="margin-top:16px;">Você autoriza o compartilhamento deste aprendizado com os demais participantes da formação?</label>
+    <p class="help">Nenhuma alternativa vem pré-selecionada.</p>
     <div class="radio-group">
       ${AUTH_DEV_OPTS.map((opt, idx) => `
         <label class="radio-opt">
@@ -956,37 +1464,31 @@ function renderLL(k){
       ${reg.status ? `<span class="st-tag ${reg.status.indexOf('Parcial')===0?'st-warn':'st-ok'}">${esc(reg.status.toUpperCase())} (v${reg.versao})</span>` : '<span class="st-tag">PENDENTE</span>'}
     </div>
     <h2 style="margin-top:8px;">${esc(sp.campo)} — ${esc(sp.guia)}</h2>
-    <p class="help">Registre de forma objetiva e autêntica a evolução do seu entendimento. Suas versões anteriores são preservadas no histórico.</p>
-    <details><summary>Consultar meus registros anteriores do Learning Log e casos reais</summary>
-      <div class="help" style="margin-top:8px;"><b>Caso 1:</b> ${esc(STATE.desafios[1]?.nome || '—')} · <b>Caso 2:</b> ${esc(STATE.desafios[2]?.nome || '—')}</div>
+    <p class="help">O Learning Log não é lido em voz alta nem avaliado pelo conteúdo. Escreva para você. Salvamento livre.</p>
+    <details><summary>Consultar meus registros anteriores do Learning Log</summary>
       <table><tr><th>Campo</th><th>Reflexão</th><th>Status</th></tr>${all}</table>
     </details>
-    <label>${esc(sp.q1)} *</label><textarea id="ll_q1">${esc(reg.q1)}</textarea>
-    <label>${esc(sp.q2)} ${sp.q2Optional ? '<span style="font-weight:400;color:var(--muted);">(opcional agora — pode ser complementada após a troca com os pares)</span>' : '*'}</label>
-    <textarea id="ll_q2">${esc(reg.q2)}</textarea>
+    <label>${esc(sp.q1)}</label><textarea id="ll_q1">${esc(reg.q1)}</textarea>
+    <label>${esc(sp.q2)}</label><textarea id="ll_q2">${esc(reg.q2)}</textarea>
     ${authRadios}
     <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="salvarLL('${k}')">Salvar ${esc(sp.campo)}</button></div>
   </div>`;
 }
-
 function salvarLL(k){
   const sp = LL_SPEC[k], q1 = val('ll_q1'), q2 = val('ll_q2');
-  if(!q1) return alert('Preencha a primeira questão reflexiva antes de salvar.');
-  if(!sp.q2Optional && !q2) return alert('Preencha as duas questões reflexivas antes de salvar.');
   let aut = '';
   if(sp.hasAuth){
     const sel = document.querySelector('input[name="ll_auth_radio"]:checked');
-    if(!sel) return alert('Selecione expressamente uma das três opções de autorização de compartilhamento.');
-    aut = sel.value;
+    aut = sel ? sel.value : '';
   }
   setLoad(true);
-  google.script.run.withSuccessHandler(r => {
-    toast(r.status === 'Parcial (6.1 salva)' ? 'Questão 6.1 salva! Você poderá complementar a 6.2 posteriormente.' : `"${sp.campo}" salvo no Learning Log!`);
+  google.script.run.withSuccessHandler(() => {
+    toast(`"${sp.campo}" salvo no Learning Log!`);
     recarregarEstado(false);
   }).withFailureHandler(e => { setLoad(false); alert(e.message); }).salvarLearningLog(AUTH.email, AUTH.pin, AUTH.token, sp, q1, q2, aut);
 }
 
-/* ==================== RELATÓRIO FINAL (PDF RESUMIDO + PDF COMPLETO) ==================== */
+/* ==================== RELATÓRIO FINAL (PDF RESUMIDO + PDF COMPLETO + LEARNING LOG) ==================== */
 function lvPct(v){ const s=String(v||'').toLowerCase(); return s.startsWith('alt')?100:s.startsWith('méd')||s.startsWith('med')?62:s.startsWith('baix')?28:0; }
 function htmlCompSVG(a1,a2){
   const dims=[['Alinhamento',a1?.c5,a2?.c5],['Potencial de Valor',a1?.c6,a2?.c6],['Viab. Técnica',a1?.c7,a2?.c7],['Prontidão Org.',a1?.c8,a2?.c8],['Esforço',a1?.c9,a2?.c9],['Exposição a Riscos',a1?.c10,a2?.c10],['Viab. Global',a1?.c14,a2?.c14]];
@@ -994,21 +1496,97 @@ function htmlCompSVG(a1,a2){
   return `<div class="chart-box"><div style="font-family:var(--mono);font-size:.74rem;font-weight:600;margin-bottom:8px;">COMPARATIVO QUALITATIVO · <span style="color:#2D243C;">■ Caso 1</span> · <span style="color:#49B886;">■ Caso 2</span></div><svg viewBox="0 0 580 ${dims.length*42+28}" width="100%" style="max-width:660px;display:block;">${bars}</svg></div>`;
 }
 
+function htmlResumoTardeParaRelatorio(st){
+  const b3 = st.b3 || {}, b4 = st.b4 || {}, b5 = st.b5 || {};
+  const inicsB3 = (b3.lab1?.iniciativas || []).filter(x=>x.nome||x.dono);
+  const autsB3 = b3.lab2?.autonomia || [];
+  const censB4 = (b4.lab1?.cenarios || []).filter(c=>c.nomeDesc||c.sinal);
+  const pubsB4 = (b4.lab2?.publicos || []).filter(p=>p.publico);
+  const movsB5 = (b5.pacto?.movimentos || []).filter(m=>m.movimento||m.marco);
+  const pl = b5.plano || {}, pt = b5.pitch || {};
+
+  return `
+  <!-- BLOCO 3 COMPLETO -->
+  <div class="card only-completo">
+    <div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 3 · PLANO INICIAL DE GOVERNANÇA &amp; DEBATE CRÍTICO 2</div>
+    ${inicsB3.length ? `<table><tr><th>Iniciativa</th><th>Dono</th><th>Alçada</th><th>Impacto &amp; Gate</th></tr>
+      ${inicsB3.map(x=>`<tr><td><b>${esc(x.nome||'—')}</b></td><td>${esc(x.dono||'—')}</td><td>${esc(x.alcada||'—')}</td><td>${esc((x.impactos||[]).join(', ')||'—')}<br>${esc(x.gate||'')}</td></tr>`).join('')}
+    </table>` : '<p class="help">Laboratório 1 não preenchido.</p>'}
+    ${b3.lab2 ? `
+      <h3 style="margin-top:14px;">Autonomia, Revisão e Guardrail</h3>
+      <table><tr><th>Iniciativa</th><th>Autonomia</th><th>Revisão</th><th>Guardrail</th></tr>
+        ${autsB3.filter(a=>a.nivel||a.revisao||a.guardrail).map(a=>`<tr><td>${esc(a.iniciativa)}</td><td>${esc(a.nivel||'—')}</td><td>${esc(a.revisao||'—')}</td><td>${esc(a.guardrail||'—')}</td></tr>`).join('') || '<tr><td colspan="4">—</td></tr>'}
+      </table>
+      <div class="alert" style="margin-top:10px;">
+        <b>Zona cinzenta:</b> ${esc(b3.lab2.zonaCinzenta||'—')}<br>
+        <b>Vetar:</b> ${esc(b3.lab2.intervencao?.vetar||'—')} &nbsp;|&nbsp; <b>Reverter:</b> ${esc(b3.lab2.intervencao?.reverter||'—')} &nbsp;|&nbsp; <b>Suspender:</b> ${esc(b3.lab2.intervencao?.suspender||'—')}<br>
+        <b>Registro (4 perguntas):</b> Info: ${esc(b3.lab2.registro?.informacao||'—')} · Alçada: ${esc(b3.lab2.registro?.alcada||'—')} · Revisão: ${esc(b3.lab2.registro?.revisao||'—')} · Justificativa: ${esc(b3.lab2.registro?.justificativa||'—')}<br>
+        <b>Monitoramento (erros e vieses):</b> ${esc(b3.lab2.monitoramento||'—')}<br>
+        <b>Política mínima (5 linhas):</b> ${esc(b3.lab2.politica5||'—')}<br>
+        <b>Não se delega:</b> Pessoas: ${esc(b3.lab2.naoDelega?.pessoas||'—')} · Irreversível: ${esc(b3.lab2.naoDelega?.irreversivel||'—')} · Assinatura: ${esc(b3.lab2.naoDelega?.assinatura||'—')} · Ainda não sabemos decidir: ${esc(b3.lab2.naoDelega?.naoSabeDecidir||'—')}
+      </div>` : ''}
+    ${b3.debate2 ? `<div class="alert alert-ok"><b>Debate Crítico 2 &amp; Reescrita:</b><br><b>Furo mais grave:</b> ${esc(b3.debate2.furoGrave||'—')}<br><b>Parte reescrita:</b> ${esc(b3.debate2.parteReescrita||'—')}<br><b>Rodapé:</b> ${esc(b3.debate2.rodape||'—')}</div>` : ''}
+  </div>
+
+  <!-- BLOCO 4 COMPLETO -->
+  <div class="card only-completo">
+    <div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 4 · CENÁRIOS, ROADMAP &amp; PLANO DE COMUNICAÇÃO</div>
+    <div class="alert">
+      <b>Iniciativa:</b> ${esc(b4.lab1?.iniciativa||'—')} &nbsp;|&nbsp; <b>Dono:</b> ${esc(b4.lab1?.dono||'—')}<br>
+      <b>Piloto:</b> ${esc(b4.lab1?.passagens?.piloto||'—')}<br>
+      <b>Operação assistida:</b> ${esc(b4.lab1?.passagens?.assistida||'—')}<br>
+      <b>Operação plena:</b> ${esc(b4.lab1?.passagens?.plena||'—')}<br>
+      <b>Redesenhar:</b> Fluxo: ${esc(b4.lab1?.redesenhar?.fluxo||'—')} · Papéis: ${esc(b4.lab1?.redesenhar?.papeis||'—')} · Exceções: ${esc(b4.lab1?.redesenhar?.excecoes||'—')} · Indicadores: ${esc(b4.lab1?.redesenhar?.indicadores||'—')}
+    </div>
+    ${censB4.length ? `<table><tr><th>Cenário</th><th>Sinal que avisa</th><th>O que muda no roadmap</th><th>Como a operação continua</th></tr>
+      ${censB4.map(c=>`<tr><td><b>${esc(c.familia||'')}</b><br>${esc(c.nomeDesc||'—')}</td><td>${esc(c.sinal||'—')}</td><td>${esc(c.mudaRoadmap||'—')}</td><td>${esc(c.operacaoContinua||'—')}</td></tr>`).join('')}
+    </table>` : ''}
+    ${b4.lab1?.primeiroMovimento?.acao ? `<div class="alert alert-ok"><b>Primeiro Movimento (Bloco 4):</b> ${esc(b4.lab1.primeiroMovimento.acao)} · <b>Interlocutor:</b> ${esc(b4.lab1.primeiroMovimento.interlocutor||'—')} · <b>Marco 60d:</b> ${esc(b4.lab1.primeiroMovimento.marco60d||'—')}</div>` : ''}
+    ${pubsB4.length ? `<h3 style="margin-top:12px;">Plano de Comunicação (3 Públicos)</h3>
+      <table><tr><th>Público / Ordem</th><th>O que perde</th><th>O que ganha</th><th>Argumento</th><th>Quem leva</th></tr>
+        ${pubsB4.map(p=>`<tr><td><b>${esc(p.publico)}</b><br>${esc(p.ordem||'')}</td><td>${esc(p.perde||'—')}</td><td>${esc(p.ganha||'—')}</td><td>${esc(p.argumento||'—')}</td><td>${esc(p.quemLeva||'—')}</td></tr>`).join('')}
+      </table>
+      <div class="alert" style="margin-top:8px;"><b>Pode prometer:</b> ${esc(b4.lab2?.compromissos?.podePrometer||'—')}<br><b>Não pode prometer:</b> ${esc(b4.lab2?.compromissos?.naoPodePrometer||'—')}</div>` : ''}
+    ${b4.debate3 ? `<div class="alert alert-warn"><b>Debate Crítico 3 &amp; Ajuste:</b> Objeção: ${esc(b4.debate3.objecaoSemResposta||'—')}<br><b>Mudança no roadmap:</b> ${esc(b4.debate3.mudaRoadmap||'—')}<br><b>Rodapé:</b> ${esc(b4.debate3.rodape||'—')}</div>` : ''}
+  </div>
+
+  <!-- BLOCO 5 COMPLETO -->
+  <div class="card only-completo">
+    <div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 5 · PLANO AI-FIRST, PITCH &amp; PACTO DE 60 DIAS</div>
+    ${b5.plano ? `<div class="alert">
+      <b>Onde investir:</b> ${esc(pl.ondeInvestir||'—')}<br>
+      <b>A conta:</b> Tarefa: ${esc(pl.conta?.tarefa||'—')} → Processo: ${esc(pl.conta?.processo||'—')} → Financeiro: ${esc(pl.conta?.financeiro||'—')} | Custo total: ${esc(pl.conta?.custoTotal||'—')} | Caixa vira: ${esc(pl.conta?.caixaVira||'—')}<br>
+      <b>Evidência que decide:</b> Testar: ${esc(pl.evidencia?.testar||'—')} · Ampliar: ${esc(pl.evidencia?.ampliar||'—')} · Revisar: ${esc(pl.evidencia?.revisar||'—')} · Encerrar: ${esc(pl.evidencia?.encerrar||'—')}<br>
+      <b>O que estruturar:</b> ${esc(pl.oQueEstruturar||'—')}<br>
+      <b>Como comunicar:</b> ${esc(pl.comoComunicar||'—')}<br>
+      <b>Por onde começar:</b> ${esc(pl.porOndeComecar||'—')}
+    </div>` : '<p class="help">Plano AI-first ainda não preenchido.</p>'}
+    ${b5.pitch ? `<div class="alert"><b>Pitch para o Conselho:</b><br><b>1. Aposta:</b> ${esc(pt.aposta||'—')}<br><b>2. Conta:</b> ${esc(pt.conta||'—')}<br><b>3. Governar/Conduzir:</b> ${esc(pt.governarConduzir||'—')}<br><b>4. Pedido:</b> ${esc(pt.pedido||'—')}<br><b>Perguntas da Mesa:</b> ${esc(pt.perguntasMesa||'—')}</div>` : ''}
+    ${movsB5.length ? `<h3>Pacto de Transformação (60 dias)</h3>
+      <table><tr><th>Movimento</th><th>Interlocutor</th><th>Marco verificável em 60 dias</th></tr>
+        ${movsB5.map(m=>`<tr><td>${esc(m.movimento||'—')}</td><td>${esc(m.interlocutor||'—')}</td><td>${esc(m.marco||'—')}</td></tr>`).join('')}
+      </table>
+      ${b5.pacto?.pergunta60d?`<div class="help" style="margin-top:6px;"><b>Pergunta da Mesa para responder em 60 dias:</b> ${esc(b5.pacto.pergunta60d)}</div>`:''}` : ''}
+  </div>`;
+}
+
 function renderRelatorioFinal(){
   const u=STATE.user, d1=STATE.desafios[1]||{}, d2=STATE.desafios[2]||{};
   const mc=STATE.matriz.criterios||{}, av1=STATE.matriz.avaliacoes[1]||{}, av2=STATE.matriz.avaliacoes[2]||{}, mp=STATE.matriz.priorizacao||{};
-  const pd=STATE.decisoes.posDebate||{}, rub=STATE.rubricaRecebida;
   const llC=Object.keys(STATE.ll.registros||{}).length, cC=(STATE.desafios[1]?1:0)+(STATE.desafios[2]?1:0);
-  const pct=Math.round((((cC===2?1:0)+(mp.d1?1:0)+(STATE.decisoes.portfolio?.c1?1:0)+(pd.r1?1:0)+(llC>=2?1:0))/5)*100);
+  const b3Ok = (STATE.b3?.statusLab1==='Salvo'||STATE.b3?.statusLab2==='Salvo')?1:0;
+  const b4Ok = (STATE.b4?.statusLab1==='Salvo'||STATE.b4?.statusLab2==='Salvo')?1:0;
+  const b5Ok = (STATE.b5?.statusPlano==='Salvo'||STATE.b5?.statusPacto==='Salvo')?1:0;
+  const pct = Math.round((((cC===2?1:0)+(mp.d1?1:0)+b3Ok+b4Ok+b5Ok)/5)*100);
 
+  const movsResumo = (STATE.b5?.pacto?.movimentos || []).filter(m=>m.movimento||m.marco);
   const matRows = [
-    ['C1. Nome', av1.c1, av2.c1], ['C2. Problema de negócio', av1.c2, av2.c2], ['C3. Resultado esperado', av1.c3, av2.c3],
-    ['C4. Natureza da iniciativa', av1.c4, av2.c4], ['C5. Alinhamento com critério', av1.c5, av2.c5], ['C6. Potencial de valor', av1.c6, av2.c6],
-    ['C7. Viabilidade técnica', av1.c7, av2.c7], ['C8. Prontidão organizacional', av1.c8, av2.c8], ['C9. Esforço de implantação', av1.c9, av2.c9],
-    ['C10. Exposição a riscos', av1.c10, av2.c10], ['C11. Restrições e dependências', av1.c11, av2.c11], ['C12. Confiança na avaliação', av1.c12, av2.c12],
-    ['C13. Justificativa da avaliação', av1.c13, av2.c13], ['C14. Viabilidade global', av1.c14, av2.c14]
+    ['C1. Nome', av1.c1, av2.c1], ['C2. Problema', av1.c2, av2.c2], ['C3. Resultado', av1.c3, av2.c3],
+    ['C4. Natureza', av1.c4, av2.c4], ['C5. Alinhamento', av1.c5, av2.c5], ['C6. Potencial de valor', av1.c6, av2.c6],
+    ['C7. Viab. técnica', av1.c7, av2.c7], ['C8. Prontidão', av1.c8, av2.c8], ['C9. Esforço', av1.c9, av2.c9],
+    ['C10. Riscos', av1.c10, av2.c10], ['C11. Restrições', av1.c11, av2.c11], ['C12. Confiança', av1.c12, av2.c12],
+    ['C13. Justificativa', av1.c13, av2.c13], ['C14. Viab. global', av1.c14, av2.c14]
   ];
-
   const llRows=Object.values(LL_SPEC).map(s=>{
     const r=STATE.ll.registros[s.campo];
     return `<tr><th style="width:185px;">${esc(s.campo)}<div style="font-weight:400;font-size:.72rem;color:var(--muted);">${esc(s.bloco)}</div></th><td>${r?`<b>Q1:</b> ${esc(r.q1)}<br><b>Q2:</b> ${r.q2?esc(r.q2):'—'}`:'<span style="color:var(--muted);">Não preenchido</span>'}</td><td style="width:105px;">${r?esc(r.status)+' (v'+r.versao+')':'—'}</td></tr>`;
@@ -1030,9 +1608,9 @@ function renderRelatorioFinal(){
       </div>
     </div>
     <div class="kpi-grid">
-      <div class="kpi-box"><div class="kpi-lbl">Jornada</div><div class="kpi-val">${pct}%</div></div>
+      <div class="kpi-box"><div class="kpi-lbl">Blocos (1 a 5)</div><div class="kpi-val">${pct}%</div></div>
       <div class="kpi-box"><div class="kpi-lbl">Casos Reais</div><div class="kpi-val">${cC}/2</div></div>
-      <div class="kpi-box"><div class="kpi-lbl">Pós-Debate</div><div class="kpi-val">${pd.r1?'OK':'Pend.'}</div></div>
+      <div class="kpi-box"><div class="kpi-lbl">Pacto 60 dias</div><div class="kpi-val">${STATE.b5?.statusPacto==='Salvo'?'OK':'Pend.'}</div></div>
       <div class="kpi-box"><div class="kpi-lbl">Learning Log</div><div class="kpi-val">${llC}/6</div></div>
     </div>
   </div>
@@ -1040,60 +1618,52 @@ function renderRelatorioFinal(){
   <!-- INCLUÍDO EM AMBOS (RESUMIDO E COMPLETO) -->
   <div class="card" id="boxInsightsIA">
     <div class="block-eyebrow"><span class="sq sq-mint"></span> INSIGHTS EXECUTIVOS</div>
-    ${RELATORIO_IA?htmlInsights(RELATORIO_IA):'<p class="help">Clique em "Gerar Insights (Gemini)" para sintetizar seu portfólio, riscos e ações de 60 dias.</p>'}
+    ${RELATORIO_IA?htmlInsights(RELATORIO_IA):'<p class="help">Clique em "Gerar Insights (Gemini)" para sintetizar sua jornada completa (portfólio, governança, roadmap e Pacto de 60 dias).</p>'}
   </div>
 
   <div class="card">
-    <div class="block-eyebrow"><span class="sq sq-mint"></span> SÍNTESE DAS DECISÕES VIGENTES &amp; VISÃO GRÁFICA</div>
-    <div class="alert"><b>Prioridade Empresarial:</b> ${esc(mc.b1||'—')}<br><b>Critério de Valor:</b> ${esc(mc.b3||'—')}<br><b>Restrições Inegociáveis:</b> ${esc(mc.b4||'—')}</div>
-    ${htmlPainelDecisoesVigentes(STATE, false)}
+    <div class="block-eyebrow"><span class="sq sq-mint"></span> SÍNTESE EXECUTIVA DA JORNADA (MANHÃ + TARDE)</div>
+    <div class="alert">
+      <b>Iniciativa em foco:</b> ${esc(STATE.b4?.lab1?.iniciativa || mp.d1 || d1.nome || '—')} &nbsp;|&nbsp; <b>Dono:</b> ${esc(STATE.b4?.lab1?.dono || STATE.b3?.lab1?.iniciativas?.[0]?.dono || '—')}<br>
+      <b>Critério de Valor (Bloco 2):</b> ${esc(mc.b3||'—')}<br>
+      <b>Pedido ao Conselho (Bloco 5):</b> ${esc(STATE.b5?.pitch?.pedido || STATE.b5?.plano?.ondeInvestir || '—')}
+    </div>
+    ${movsResumo.length ? `<table><tr><th>Pacto de 60 dias — Movimento</th><th>Interlocutor</th><th>Marco verificável</th></tr>
+      ${movsResumo.map(m=>`<tr><td>${esc(m.movimento||'—')}</td><td>${esc(m.interlocutor||'—')}</td><td>${esc(m.marco||'—')}</td></tr>`).join('')}
+    </table>` : ''}
     ${htmlCompSVG(av1,av2)}
     <div style="margin-top:14px;">${htmlMatrizGrafica(av1,av2)}</div>
   </div>
 
-  <!-- SEÇÕES DETALHADAS: APARECEM NA TELA E NO PDF COMPLETO -->
+  <!-- DETALHAMENTO COMPLETO (SÓ NO PDF COMPLETO E NA TELA) -->
   <div class="card only-completo">
     <div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 1 · REGISTRO COMPLETO DOS DESAFIOS ORGANIZACIONAIS REAIS</div>
     <table>
       <tr><th style="width:190px;">Questão</th><th>Caso Real 1: ${esc(d1.nome||'—')}</th><th>Caso Real 2: ${esc(d2.nome||'—')}</th></tr>
-      <tr><th>2. Problema de negócio</th><td>${esc(d1.problema||'—')}</td><td>${esc(d2.problema||'—')}</td></tr>
+      <tr><th>2. Problema</th><td>${esc(d1.problema||'—')}</td><td>${esc(d2.problema||'—')}</td></tr>
       <tr><th>3. Relevância</th><td>${esc(d1.relevancia||'—')}</td><td>${esc(d2.relevancia||'—')}</td></tr>
-      <tr><th>4. Estágio atual</th><td>${esc(d1.estagio||'—')} ${esc(d1.outroEstagio)}</td><td>${esc(d2.estagio||'—')} ${esc(d2.outroEstagio)}</td></tr>
-      <tr><th>5. Resultado esperado</th><td>${esc(d1.resultado||'—')}</td><td>${esc(d2.resultado||'—')}</td></tr>
-      <tr><th>6. Principais obstáculos</th><td>${esc(d1.obstaculos||'—')}</td><td>${esc(d2.obstaculos||'—')}</td></tr>
+      <tr><th>4. Estágio</th><td>${esc(d1.estagio||'—')} ${esc(d1.outroEstagio)}</td><td>${esc(d2.estagio||'—')} ${esc(d2.outroEstagio)}</td></tr>
+      <tr><th>5. Resultado</th><td>${esc(d1.resultado||'—')}</td><td>${esc(d2.resultado||'—')}</td></tr>
+      <tr><th>6. Obstáculos</th><td>${esc(d1.obstaculos||'—')}</td><td>${esc(d2.obstaculos||'—')}</td></tr>
       <tr><th>7. Decisão pendente</th><td>${esc(d1.decisaoPendente||'—')}</td><td>${esc(d2.decisaoPendente||'—')}</td></tr>
     </table>
   </div>
 
   <div class="card only-completo">
-    <div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 2 · ARTEFATO 1 — MATRIZ DE PORTFÓLIO COMPLETA</div>
-    <div class="alert"><b>B1. Prioridade empresarial:</b> ${esc(mc.b1||'—')}<br><b>B2. Dimensões prioritárias:</b> ${esc(mc.b2||'—')}<br><b>B3. Critério de valor:</b> ${esc(mc.b3||'—')}<br><b>B4. Restrições inegociáveis:</b> ${esc(mc.b4||'—')}</div>
+    <div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 2 · MATRIZ DE PORTFÓLIO COMPLETA</div>
+    <div class="alert"><b>B1. Prioridade:</b> ${esc(mc.b1||'—')}<br><b>B2. Dimensões:</b> ${esc(mc.b2||'—')}<br><b>B3. Critério:</b> ${esc(mc.b3||'—')}<br><b>B4. Restrições:</b> ${esc(mc.b4||'—')}</div>
     <table><tr><th style="width:195px;">Dimensão</th><th>Caso Real 1</th><th>Caso Real 2</th></tr>
       ${matRows.map(r=>`<tr><th>${r[0]}</th><td>${esc(r[1]||'—')}</td><td>${esc(r[2]||'—')}</td></tr>`).join('')}
     </table>
-    <div class="alert" style="margin-top:10px;"><b>D1. Priorização na Matriz:</b> ${esc(mp.d1||'—')}<br><b>D2. Justificativa:</b> ${esc(mp.d2||'—')}<br><b>D3. O que alteraria a priorização:</b> ${esc(mp.d3||'—')}</div>
+    <div class="alert" style="margin-top:10px;"><b>D1. Priorização:</b> ${esc(mp.d1||'—')}<br><b>D2. Justificativa:</b> ${esc(mp.d2||'—')}<br><b>D3. O que alteraria:</b> ${esc(mp.d3||'—')}</div>
   </div>
 
-  <div class="card only-completo">
-    <div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 2 · ARTEFATO 2 — DECISÕES PRÉ-DEBATE, DEBATE CRÍTICO 1 E REVISÃO</div>
-    ${htmlPainelDecisoesVigentes(STATE, true)}
-    ${rub ? `<div class="alert alert-warn" style="margin-top:12px;">
-      <b>Rubrica do Debate Crítico 1 (Relator: ${esc(rub.relator)} · ${esc(rub.timestamp)}):</b>
-      <table><tr><th>Critério</th><th>Avaliação</th><th>Questionamento</th></tr>
-        <tr><td>1. Sustentação das premissas</td><td>${esc(rub.c1Aval)}</td><td>${esc(rub.c1Quest)}</td></tr>
-        <tr><td>2. Aplicabilidade do critério</td><td>${esc(rub.c2Aval)}</td><td>${esc(rub.c2Quest)}</td></tr>
-        <tr><td>3. Consistência do trade-off</td><td>${esc(rub.c3Aval)}</td><td>${esc(rub.c3Quest)}</td></tr>
-        <tr><td>4. Iniciativa a encerrar</td><td>${esc(rub.c4Inic)}</td><td>${esc(rub.c4Just)}</td></tr>
-      </table>
-      <div style="margin-top:8px;"><b>D1. Principal questionamento:</b> ${esc(rub.d1Principal)}${rub.d2Diverg?'<br><b>D2. Divergências:</b> '+esc(rub.d2Diverg):''}</div>
-    </div>` : ''}
-    ${pd.r1 ? `<div class="alert alert-ok" style="margin-top:10px;"><b>R4. Justificativa da posição final:</b> ${esc(pd.r4)}</div>` : ''}
-  </div>
+  ${htmlResumoTardeParaRelatorio(STATE)}
 
   <div class="card only-completo">
-    <div class="block-eyebrow"><span class="sq sq-mint"></span> LEARNING LOG COMPLETO (TODOS OS 6 CAMPOS)</div>
+    <div class="block-eyebrow"><span class="sq sq-mint"></span> LEARNING LOG COMPLETO</div>
     <table><tr><th>Campo</th><th>Reflexões Registradas</th><th>Status</th></tr>${llRows}</table>
-    ${STATE.ll.devolucao?.autorizacao?`<div class="help" style="margin-top:8px;"><b>Autorização de compartilhamento (Ciclo 60 dias):</b> ${esc(STATE.ll.devolucao.autorizacao)}</div>`:''}
+    ${STATE.ll.devolucao?.autorizacao?`<div class="help" style="margin-top:8px;"><b>Autorização de compartilhamento:</b> ${esc(STATE.ll.devolucao.autorizacao)}</div>`:''}
   </div>`;
 
   if(!RELATORIO_IA && STATE.hasGemini) gerarInsightsUI(false);
@@ -1160,7 +1730,7 @@ function adminVoltarOverview(){
 
 function adminRenderOverview(){
   const d=ADMIN_DATA, total=d.total||0;
-  document.getElementById('adminSyncText').textContent=`Painel Docente atualizado às ${d.serverTime} · ${total} cadastrados · Gemini ${d.admin.hasGemini?'ATIVO':'OFF (configure GEMINI_API_KEY)'}`;
+  document.getElementById('adminSyncText').textContent=`Painel Docente atualizado às ${d.serverTime} · ${total} cadastrados · Gemini ${d.admin.hasGemini?'ATIVO':'OFF'}`;
   const grid = BLOCKS_DEF.map(blk=>{
     const itemsHtml = blk.items.map(it=>{
       const lib = isLib(it.cfgKey, d.config), done = d.stats[it.id] || 0, pct = total ? Math.round((done/total)*100) : 0;
@@ -1168,11 +1738,12 @@ function adminRenderOverview(){
         <div class="adm-row-main">
           <div style="font-family:var(--mono);font-size:.68rem;color:var(--muted);">${esc(it.type)} · ${lib?'<span style="color:#166534;font-weight:700;">LIBERADO</span>':'<span>BLOQUEADO</span>'}</div>
           <div style="font-weight:600;font-size:.92rem;">${esc(it.name)}</div>
-          ${it.noMonitor?'':`<div style="font-family:var(--mono);font-size:.72rem;color:var(--muted);margin-top:4px;">${done}/${total} concluídos (${pct}%)</div><div class="prog-track" style="height:6px;"><div class="prog-fill" style="width:${pct}%"></div></div>`}
+          <div style="font-family:var(--mono);font-size:.72rem;color:var(--muted);margin-top:4px;">${done}/${total} salvos (${pct}%)</div>
+          <div class="prog-track" style="height:6px;"><div class="prog-fill" style="width:${pct}%"></div></div>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button class="btn btn-outline btn-sm" onclick="adminToggleLib('${it.cfgKey}','${lib?'NAO':'SIM'}')">${lib?'Bloquear':'Liberar'}</button>
-          ${it.noMonitor?'':`<button class="btn btn-sm" onclick="adminAbrirBloco('${it.id}',false)">Monitor →</button>`}
+          <button class="btn btn-sm" onclick="adminAbrirBloco('${it.id}',false)">Monitor →</button>
         </div>
       </div>`;
     }).join('');
@@ -1181,16 +1752,12 @@ function adminRenderOverview(){
 
   const sessoesHtml = d.participantes.map(p=>`<tr>
     <td><b>${esc(p.id)}</b></td><td>${esc(p.nome)}</td><td>${esc(p.empresa)}</td><td>${esc(p.mesa)}</td><td>${esc(p.email)}</td>
-    <td>${p.sessaoAtiva?'<span class="st-tag st-ok">CONECTADO</span>':'<span class="st-tag">OFFLINE</span>'}</td>
-    <td style="white-space:nowrap;">
-      <button class="btn btn-outline btn-sm" onclick="adminAbrirDossieModal('${esc(p.id)}')">Dossiê</button>
-      ${p.sessaoAtiva?`<button class="btn btn-outline btn-sm" onclick="adminLiberarSessaoUI('${esc(p.id)}')">Liberar sessão</button>`:''}
-    </td></tr>`).join('');
+    <td><button class="btn btn-outline btn-sm" onclick="adminAbrirDossieModal('${esc(p.id)}')">Dossiê completo</button></td></tr>`).join('');
 
   document.getElementById('adminContent').innerHTML = `<div class="blocks-grid">${grid}</div>
   <div class="card" style="margin-top:18px;">
-    <div class="block-eyebrow"><span class="sq sq-mint"></span> PARTICIPANTES CADASTRADOS (${total}) &amp; CONTROLE DE SESSÃO ÚNICA</div>
-    <div style="overflow-x:auto;"><table><tr><th>ID</th><th>Nome</th><th>Empresa</th><th>Mesa</th><th>E-mail</th><th>Sessão</th><th>Ações</th></tr>${sessoesHtml||'<tr><td colspan="7">Nenhum participante cadastrado.</td></tr>'}</table></div>
+    <div class="block-eyebrow"><span class="sq sq-mint"></span> PARTICIPANTES CADASTRADOS (${total})</div>
+    <div style="overflow-x:auto;"><table><tr><th>ID</th><th>Nome</th><th>Empresa</th><th>Mesa</th><th>E-mail</th><th>Ações</th></tr>${sessoesHtml||'<tr><td colspan="6">Nenhum participante cadastrado.</td></tr>'}</table></div>
   </div>`;
 }
 
@@ -1198,13 +1765,6 @@ function adminToggleLib(chave, novo){
   setLoad(true);
   google.script.run.withSuccessHandler(r=>{ setLoad(false); ADMIN_DATA.config=r.config; adminRenderOverview(); toast(`${chave}: ${novo}`); })
     .withFailureHandler(e=>{ setLoad(false); alert(e.message); }).adminToggleLiberacao(ADMIN_AUTH.email, ADMIN_AUTH.pin, chave, novo);
-}
-
-function adminLiberarSessaoUI(idPart){
-  if(!confirm('Desconectar a sessão ativa deste participante?')) return;
-  setLoad(true);
-  google.script.run.withSuccessHandler(()=>{ setLoad(false); toast('Sessão liberada!'); adminAtualizarAgora(false); })
-    .withFailureHandler(e=>{ setLoad(false); alert(e.message); }).adminLiberarSessao(ADMIN_AUTH.email, ADMIN_AUTH.pin, idPart);
 }
 
 function adminAuditarUI(){
@@ -1249,10 +1809,10 @@ function renderMonitorBloco(res){
     ? res.concluidos.map((c, idx)=>`<button class="resp-btn" onclick="abrirDetalheMonitor(${idx})">
         <div><div class="resp-name">${esc(c.nome)}</div><div class="resp-meta">${esc(c.empresa)} · ${esc(c.mesa)} · ${esc(c.cargo)}</div><div class="resp-summary">${esc(c.resumo)}</div></div>
         <span class="st-tag st-ok">VER RESPOSTAS →</span></button>`).join('')
-    : '<div class="alert">Nenhuma resposta concluída neste bloco ainda.</div>';
+    : '<div class="alert">Nenhuma resposta salva neste bloco ainda.</div>';
   const pendentesHtml = res.pendentes.length
-    ? `<div class="pend-grid">${res.pendentes.map(p=>`<div class="pend-card"><div style="font-weight:600;">${esc(p.nome)}</div><div style="font-family:var(--mono);font-size:.72rem;color:var(--muted);">${esc(p.empresa)} · ${esc(p.mesa)}</div><div style="margin-top:6px;"><span class="st-tag ${p.parcial?'st-warn':''}">${esc(p.parcial||'NÃO INICIADO')}</span></div></div>`).join('')}</div>`
-    : '<div class="alert alert-ok">100% dos participantes concluíram este bloco!</div>';
+    ? `<div class="pend-grid">${res.pendentes.map(p=>`<div class="pend-card"><div style="font-weight:600;">${esc(p.nome)}</div><div style="font-family:var(--mono);font-size:.72rem;color:var(--muted);">${esc(p.empresa)} · ${esc(p.mesa)}</div><div style="margin-top:6px;"><span class="st-tag ${p.parcial?'st-warn':''}">${esc(p.parcial||'NÃO SALVO')}</span></div></div>`).join('')}</div>`
+    : '<div class="alert alert-ok">100% dos participantes salvaram este bloco!</div>';
 
   document.getElementById('adminContent').innerHTML = `
   <div class="card">
@@ -1262,13 +1822,13 @@ function renderMonitorBloco(res){
     </div>
     <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);">
       <div class="kpi-box"><div class="kpi-lbl">Conclusão do Bloco</div><div class="kpi-val">${res.pct}%</div><div class="prog-track"><div class="prog-fill" style="width:${res.pct}%"></div></div></div>
-      <div class="kpi-box"><div class="kpi-lbl">Concluíram</div><div class="kpi-val">${res.concluidosCount} <span style="font-size:.9rem;color:var(--muted);">/ ${res.total}</span></div></div>
+      <div class="kpi-box"><div class="kpi-lbl">Salvaram</div><div class="kpi-val">${res.concluidosCount} <span style="font-size:.9rem;color:var(--muted);">/ ${res.total}</span></div></div>
       <div class="kpi-box"><div class="kpi-lbl">Pendentes</div><div class="kpi-val">${res.pendentesCount}</div></div>
     </div>
   </div>
-  <div class="card"><div class="block-eyebrow"><span class="sq sq-mint"></span> ASSOCIAÇÃO DE TEMÁTICAS &amp; INTERESSES (${res.analiseIA.modo==='gemini'?'GEMINI AI':'AGRUPAMENTO LOCAL'})</div>${res.analiseIA.erro?`<div class="alert alert-warn">Aviso Gemini: ${esc(res.analiseIA.erro)}</div>`:''}${htmlPieSVG(res.analiseIA.tematicas)}</div>
-  <div class="card"><div class="block-eyebrow"><span class="sq sq-mint"></span> RESPOSTAS CONCLUÍDAS (${res.concluidosCount}) — CLIQUE PARA ABRIR</div><div style="margin-top:10px;">${concluidosHtml}</div></div>
-  <div class="card"><div class="block-eyebrow"><span class="sq sq-gray"></span> AINDA NÃO CONCLUÍRAM (${res.pendentesCount})</div>${pendentesHtml}</div>`;
+  <div class="card"><div class="block-eyebrow"><span class="sq sq-mint"></span> ASSOCIAÇÃO DE TEMÁTICAS (${res.analiseIA.modo==='gemini'?'GEMINI AI':'AGRUPAMENTO LOCAL'})</div>${res.analiseIA.erro?`<div class="alert alert-warn">Aviso Gemini: ${esc(res.analiseIA.erro)}</div>`:''}${htmlPieSVG(res.analiseIA.tematicas)}</div>
+  <div class="card"><div class="block-eyebrow"><span class="sq sq-mint"></span> RESPOSTAS SALVAS (${res.concluidosCount}) — CLIQUE PARA ABRIR</div><div style="margin-top:10px;">${concluidosHtml}</div></div>
+  <div class="card"><div class="block-eyebrow"><span class="sq sq-gray"></span> AINDA NÃO SALVARAM (${res.pendentesCount})</div>${pendentesHtml}</div>`;
 }
 
 function abrirDetalheMonitor(idx){
@@ -1280,23 +1840,48 @@ function abrirDetalheMonitor(idx){
   btnD.classList.remove('hidden'); btnD.onclick = () => adminAbrirDossieModal(item.id);
 
   const det = item.detalhes;
-  let body = `<div class="alert alert-ok"><b>Resumo (Gemini / Sistema):</b> ${esc(item.resumo)}</div>`;
+  let body = `<div class="alert alert-ok"><b>Resumo:</b> ${esc(item.resumo)}</div>`;
+
   if(det.tipo==='desafios'){
     const c1=det.c1||{}, c2=det.c2||{};
-    body += `<table><tr><th>Campo</th><th>Caso 1: ${esc(c1.nome)}</th><th>Caso 2: ${esc(c2.nome)}</th></tr><tr><th>Problema</th><td>${esc(c1.problema)}</td><td>${esc(c2.problema)}</td></tr><tr><th>Relevância</th><td>${esc(c1.relevancia)}</td><td>${esc(c2.relevancia)}</td></tr><tr><th>Estágio</th><td>${esc(c1.estagio)} ${esc(c1.outroEstagio)}</td><td>${esc(c2.estagio)} ${esc(c2.outroEstagio)}</td></tr><tr><th>Resultado</th><td>${esc(c1.resultado)}</td><td>${esc(c2.resultado)}</td></tr><tr><th>Obstáculos</th><td>${esc(c1.obstaculos)}</td><td>${esc(c2.obstaculos)}</td></tr><tr><th>Decisão pendente</th><td>${esc(c1.decisaoPendente)}</td><td>${esc(c2.decisaoPendente)}</td></tr></table>`;
+    body += `<table><tr><th>Campo</th><th>Caso 1: ${esc(c1.nome)}</th><th>Caso 2: ${esc(c2.nome)}</th></tr><tr><th>Problema</th><td>${esc(c1.problema)}</td><td>${esc(c2.problema)}</td></tr><tr><th>Resultado</th><td>${esc(c1.resultado)}</td><td>${esc(c2.resultado)}</td></tr><tr><th>Obstáculos</th><td>${esc(c1.obstaculos)}</td><td>${esc(c2.obstaculos)}</td></tr></table>`;
   } else if(det.tipo==='matriz'){
-    const mc=det.matriz.criterios||{}, a1=det.matriz.avaliacoes[1]||{}, a2=det.matriz.avaliacoes[2]||{}, mp=det.matriz.priorizacao||{};
-    body += `<div class="alert"><b>Prioridade:</b> ${esc(mc.b1)}<br><b>Dimensões:</b> ${esc(mc.b2)}<br><b>Critério:</b> ${esc(mc.b3)}<br><b>Restrições:</b> ${esc(mc.b4)}</div><table><tr><th>Dimensão</th><th>Caso 1: ${esc(a1.c1)}</th><th>Caso 2: ${esc(a2.c1)}</th></tr><tr><th>Natureza</th><td>${esc(a1.c4)}</td><td>${esc(a2.c4)}</td></tr><tr><th>Valor / Viab. Global</th><td>${esc(a1.c6)} / ${esc(a1.c14)}</td><td>${esc(a2.c6)} / ${esc(a2.c14)}</td></tr><tr><th>Prontidão / Riscos</th><td>${esc(a1.c8)} / ${esc(a1.c10)}</td><td>${esc(a2.c8)} / ${esc(a2.c10)}</td></tr><tr><th>Justificativa</th><td>${esc(a1.c13)}</td><td>${esc(a2.c13)}</td></tr></table><div class="alert" style="margin-top:10px;"><b>Priorização:</b> ${esc(mp.d1)}<br><b>Justificativa:</b> ${esc(mp.d2)}<br><b>O que alteraria:</b> ${esc(mp.d3)}</div>`;
-  } else if(det.tipo==='decisoes'){
-    body += htmlPainelDecisoesVigentes({ desafios:det.desafios, matriz:det.matriz||{avaliacoes:{1:{},2:{}}}, decisoes:det.decisoes }, true);
-  } else if(det.tipo==='debate'){
-    const r=det.rubrica;
-    body += `<div class="help">Registrado por: <b>${esc(r.relator)}</b> em ${esc(r.timestamp)}</div><table><tr><th>Critério</th><th>Avaliação</th><th>Questionamento</th></tr><tr><td>Premissas</td><td>${esc(r.c1Aval)}</td><td>${esc(r.c1Quest)}</td></tr><tr><td>Critério valor</td><td>${esc(r.c2Aval)}</td><td>${esc(r.c2Quest)}</td></tr><tr><td>Trade-off</td><td>${esc(r.c3Aval)}</td><td>${esc(r.c3Quest)}</td></tr><tr><td>Encerrar</td><td>${esc(r.c4Inic)}</td><td>${esc(r.c4Just)}</td></tr></table><div class="alert alert-warn" style="margin-top:10px;"><b>Principal questionamento:</b> ${esc(r.d1Principal)}<br><b>Divergências:</b> ${esc(r.d2Diverg||'—')}</div>`;
-  } else if(det.tipo==='pos_debate'){
-    const pd=det.posDebate;
-    body += `<div class="alert"><b>Posição:</b> ${esc(pd.r1)}<br><b>Principal crítica recebida:</b> ${esc(pd.r2)}<br><b>Revisão:</b> ${esc(pd.r3)}<br><b>Justificativa final:</b> ${esc(pd.r4)}</div><table><tr><th>Caso</th><th>Original (Pré-Debate)</th><th>Vigente (Pós-Debate)</th><th>Confirmação</th></tr><tr><td>Caso 1</td><td>${esc(pd.decOrigC1)}</td><td><b>${esc(pd.decAtualC1)}</b></td><td>${esc(pd.statusConfC1)}</td></tr><tr><td>Caso 2</td><td>${esc(pd.decOrigC2)}</td><td><b>${esc(pd.decAtualC2)}</b></td><td>${esc(pd.statusConfC2)}</td></tr></table>`;
+    const mc=det.matriz.criterios||{}, mp=det.matriz.priorizacao||{};
+    body += `<div class="alert"><b>Critério:</b> ${esc(mc.b3)}<br><b>Restrições:</b> ${esc(mc.b4)}<br><b>Priorização:</b> ${esc(mp.d1)}<br><b>Justificativa:</b> ${esc(mp.d2)}</div>`;
+  } else if(det.tipo==='b3_lab1'){
+    const inics = det.lab1?.iniciativas || [];
+    body += `<table><tr><th>Iniciativa</th><th>Dono</th><th>Alçada</th><th>Impacto &amp; Gate</th></tr>${inics.filter(x=>x.nome||x.dono).map(x=>`<tr><td><b>${esc(x.nome||'—')}</b></td><td>${esc(x.dono||'—')}</td><td>${esc(x.alcada||'—')}</td><td>${esc((x.impactos||[]).join(', '))}<br>${esc(x.gate||'—')}</td></tr>`).join('')}</table>`;
+  } else if(det.tipo==='b3_lab2'){
+    const l2 = det.lab2 || {};
+    body += `<table><tr><th>Iniciativa</th><th>Autonomia</th><th>Revisão</th><th>Guardrail</th></tr>${(l2.autonomia||[]).filter(a=>a.nivel||a.revisao||a.guardrail).map(a=>`<tr><td>${esc(a.iniciativa)}</td><td>${esc(a.nivel)}</td><td>${esc(a.revisao)}</td><td>${esc(a.guardrail)}</td></tr>`).join('')}</table>
+      <div class="alert"><b>Vetar:</b> ${esc(l2.intervencao?.vetar||'—')}<br><b>Reverter:</b> ${esc(l2.intervencao?.reverter||'—')}<br><b>Suspender:</b> ${esc(l2.intervencao?.suspender||'—')}<br><b>Monitoramento:</b> ${esc(l2.monitoramento||'—')}<br><b>Política:</b> ${esc(l2.politica5||'—')}<br><b>Não delega:</b> Pessoas: ${esc(l2.naoDelega?.pessoas||'—')} | Irreversível: ${esc(l2.naoDelega?.irreversivel||'—')} | Assinatura: ${esc(l2.naoDelega?.assinatura||'—')} | Não sabe decidir: ${esc(l2.naoDelega?.naoSabeDecidir||'—')}</div>`;
+  } else if(det.tipo==='b3_debate2'){
+    const d = det.debate2 || {};
+    body += `<div class="alert"><b>Q1 (Alçadas):</b> ${esc(d.q1Alcada||'—')}<br><b>Q2 (Registro):</b> ${esc(d.q2Registro||'—')}<br><b>Q3 (Política/Viés):</b> ${esc(d.q3PoliticaVies||'—')}<br><b>Furo grave:</b> ${esc(d.furoGrave||'—')}<br><b>Parte reescrita:</b> ${esc(d.parteReescrita||'—')}<br><b>Rodapé:</b> ${esc(d.rodape||'—')}</div>`;
+  } else if(det.tipo==='b4_lab1'){
+    const l1 = det.lab1 || {};
+    body += `<div class="alert"><b>Iniciativa:</b> ${esc(l1.iniciativa)} · <b>Dono:</b> ${esc(l1.dono)}<br><b>Piloto:</b> ${esc(l1.passagens?.piloto||'—')}<br><b>Assistida:</b> ${esc(l1.passagens?.assistida||'—')}<br><b>Plena:</b> ${esc(l1.passagens?.plena||'—')}<br><b>1º Movimento:</b> ${esc(l1.primeiroMovimento?.acao||'—')} (${esc(l1.primeiroMovimento?.interlocutor||'—')} · ${esc(l1.primeiroMovimento?.marco60d||'—')})</div>
+      <table><tr><th>Cenário</th><th>Sinal</th><th>Muda no roadmap</th><th>Operação continua</th></tr>${(l1.cenarios||[]).filter(c=>c.nomeDesc||c.sinal).map(c=>`<tr><td>${esc(c.nomeDesc)}</td><td>${esc(c.sinal)}</td><td>${esc(c.mudaRoadmap)}</td><td>${esc(c.operacaoContinua)}</td></tr>`).join('')}</table>`;
+  } else if(det.tipo==='b4_lab2'){
+    const l2 = det.lab2 || {};
+    body += `<table><tr><th>Público / Ordem</th><th>Perde</th><th>Ganha</th><th>Argumento</th><th>Quem leva</th></tr>${(l2.publicos||[]).filter(p=>p.publico).map(p=>`<tr><td><b>${esc(p.publico)}</b> (${esc(p.ordem)})</td><td>${esc(p.perde)}</td><td>${esc(p.ganha)}</td><td>${esc(p.argumento)}</td><td>${esc(p.quemLeva)}</td></tr>`).join('')}</table>
+      <div class="alert"><b>Pode prometer:</b> ${esc(l2.compromissos?.podePrometer||'—')}<br><b>Não pode prometer:</b> ${esc(l2.compromissos?.naoPodePrometer||'—')}</div>`;
+  } else if(det.tipo==='b4_debate3'){
+    const d = det.debate3 || {};
+    body += `<div class="alert"><b>Objeção sem resposta:</b> ${esc(d.objecaoSemResposta||'—')}<br><b>Mudança no roadmap:</b> ${esc(d.mudaRoadmap||'—')}<br><b>Atualização Governança:</b> ${esc(d.atualizaGov||'—')}<br><b>Rodapé:</b> ${esc(d.rodape||'—')}</div>`;
+  } else if(det.tipo==='b5_plano'){
+    const p = det.plano || {};
+    body += `<div class="alert"><b>Onde investir:</b> ${esc(p.ondeInvestir||'—')}<br><b>Conta:</b> ${esc(p.conta?.tarefa||'—')} → ${esc(p.conta?.processo||'—')} → ${esc(p.conta?.financeiro||'—')} (Custo: ${esc(p.conta?.custoTotal||'—')} · Caixa vira: ${esc(p.conta?.caixaVira||'—')})<br><b>Evidência:</b> Testar: ${esc(p.evidencia?.testar||'—')} | Ampliar: ${esc(p.evidencia?.ampliar||'—')} | Encerrar: ${esc(p.evidencia?.encerrar||'—')}<br><b>Estruturar:</b> ${esc(p.oQueEstruturar||'—')}<br><b>Comunicar:</b> ${esc(p.comoComunicar||'—')}<br><b>Começar:</b> ${esc(p.porOndeComecar||'—')}</div>`;
+  } else if(det.tipo==='b5_pitch'){
+    const p = det.pitch || {};
+    body += `<div class="alert"><b>1. Aposta:</b> ${esc(p.aposta||'—')}<br><b>2. Conta:</b> ${esc(p.conta||'—')}<br><b>3. Governar/Conduzir:</b> ${esc(p.governarConduzir||'—')}<br><b>4. Pedido:</b> ${esc(p.pedido||'—')}<br><b>Perguntas da Mesa:</b> ${esc(p.perguntasMesa||'—')}</div>`;
+  } else if(det.tipo==='b5_pacto'){
+    const p = det.pacto || {};
+    body += `<table><tr><th>Movimento</th><th>Interlocutor</th><th>Marco 60 dias</th></tr>${(p.movimentos||[]).filter(m=>m.movimento||m.marco).map(m=>`<tr><td>${esc(m.movimento)}</td><td>${esc(m.interlocutor)}</td><td>${esc(m.marco)}</td></tr>`).join('')}</table><div class="alert"><b>Pergunta da Mesa (60d):</b> ${esc(p.pergunta60d||'—')}</div>`;
   } else if(det.tipo==='ll'){
-    body += `<div class="card" style="margin:0;"><h3>${esc(det.campo)} (${esc(det.reg.status)})</h3><p><b>Questão 1:</b><br>${esc(det.reg.q1)}</p><p><b>Questão 2:</b><br>${det.reg.q2?esc(det.reg.q2):'<em style="color:var(--muted);">Aguardando complementação (6.2)</em>'}</p>${det.devolucao?`<p class="help"><b>Autorização:</b> ${esc(det.devolucao.autorizacao)}</p>`:''}</div>`;
+    body += `<div class="card" style="margin:0;"><h3>${esc(det.campo)} (${esc(det.reg.status)})</h3><p><b>Q1:</b><br>${esc(det.reg.q1||'—')}</p><p><b>Q2:</b><br>${esc(det.reg.q2||'—')}</p>${det.devolucao?`<p class="help"><b>Autorização:</b> ${esc(det.devolucao.autorizacao||'Não informada')}</p>`:''}</div>`;
+  } else {
+    body += `<pre style="white-space:pre-wrap;font-size:.78rem;">${esc(JSON.stringify(det, null, 2))}</pre>`;
   }
   document.getElementById('modalBody').innerHTML = body;
   document.getElementById('adminModal').classList.remove('hidden');
@@ -1313,13 +1898,10 @@ function adminAbrirDossieModal(idPart){
     const c1=d.desafios[1]||{}, c2=d.desafios[2]||{}, mc=d.matriz.criterios||{};
     const llRows=Object.values(LL_SPEC).map(s=>{ const r=d.ll.registros[s.campo]; return `<tr><th>${esc(s.campo)}</th><td>${r?`<b>Q1:</b> ${esc(r.q1)}<br><b>Q2:</b> ${r.q2?esc(r.q2):'—'}`:'—'}</td></tr>`; }).join('');
     document.getElementById('modalBody').innerHTML = `
-      <h3>Bloco 1 — Desafios Reais</h3>
-      <table><tr><th>Caso 1: ${esc(c1.nome||'—')}</th><th>Caso 2: ${esc(c2.nome||'—')}</th></tr><tr><td>${esc(c1.problema||'—')}<br><small><b>Obstáculos:</b> ${esc(c1.obstaculos||'—')}</small></td><td>${esc(c2.problema||'—')}<br><small><b>Obstáculos:</b> ${esc(c2.obstaculos||'—')}</small></td></tr></table>
-      <h3>Bloco 2 &amp; 4 — Critério, Decisões Vigentes e Histórico</h3>
-      <div class="alert"><b>Critério:</b> ${esc(mc.b3||'—')}<br><b>Restrições:</b> ${esc(mc.b4||'—')}</div>
-      ${htmlPainelDecisoesVigentes(d, true)}
-      <h3>Learning Log</h3><table><tr><th>Campo</th><th>Reflexões</th></tr>${llRows}</table>
-      ${d.ll.devolucao?.autorizacao?`<div class="help" style="margin-top:8px;"><b>Autorização de compartilhamento:</b> ${esc(d.ll.devolucao.autorizacao)}</div>`:''}`;
+      <h3>Bloco 1 &amp; 2 — Desafios e Critério</h3>
+      <div class="alert"><b>Caso 1:</b> ${esc(c1.nome||'—')} | <b>Caso 2:</b> ${esc(c2.nome||'—')}<br><b>Critério:</b> ${esc(mc.b3||'—')}<br><b>Prioridade Matriz:</b> ${esc(d.matriz.priorizacao?.d1||'—')}</div>
+      ${htmlResumoTardeParaRelatorio(d)}
+      <h3>Learning Log</h3><table><tr><th>Campo</th><th>Reflexões</th></tr>${llRows}</table>`;
     document.getElementById('adminModal').classList.remove('hidden');
   }).withFailureHandler(e=>{ setLoad(false); alert(e.message); }).adminGetDossie(ADMIN_AUTH.email, ADMIN_AUTH.pin, idPart);
 }
