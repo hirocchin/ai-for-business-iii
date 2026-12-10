@@ -185,10 +185,20 @@
   #loader { position:fixed; inset:0; background:rgba(255,255,255,0.75); display:none; align-items:center; justify-content:center; z-index:998; font-family:var(--mono); font-size:0.88rem; color:var(--plum); }
 
   
-  /* Tooltips interativos no * */
-  .req-tip { display:inline-flex; align-items:center; justify-content:center; min-width:17px; height:17px; padding:0 4px; margin-left:5px; font-family:var(--mono); font-size:0.75rem; font-weight:700; color:var(--plum); background:#EFEBF7; border:1px solid #C8BEDD; border-radius:99px; cursor:help; vertical-align:middle; transition:all .15s; user-select:none; }
-  .req-tip:hover, .req-tip:focus { background:var(--plum); color:#fff; border-color:var(--plum); outline:none; }
-  #tipPop { position:fixed; z-index:1200; max-width:300px; background:var(--plum); color:#fff; font-family:var(--sans); font-size:0.78rem; line-height:1.42; padding:9px 12px; border-radius:4px; border-left:3px solid var(--mint); box-shadow:0 8px 24px rgba(24,24,27,0.22); pointer-events:none; display:none; }
+  /* Asterisco obrigatório (*) e Ícone de informação (i) */
+  .req-star { color:#DC2626; font-weight:700; margin-left:3px; font-size:0.95em; }
+  .info-tip { display:inline-flex; align-items:center; justify-content:center; width:17px; height:17px; margin-left:6px; font-family:Georgia,serif; font-style:italic; font-size:0.74rem; font-weight:700; color:var(--plum); background:#EFEBF7; border:1px solid #C8BEDD; border-radius:99px; cursor:help; vertical-align:middle; transition:all .15s; user-select:none; line-height:1; }
+  .info-tip:hover, .info-tip:focus { background:var(--plum); color:#fff; border-color:var(--plum); outline:none; }
+  #tipPop { position:fixed; z-index:1200; max-width:340px; background:var(--plum); color:#fff; font-family:var(--sans); font-size:0.78rem; line-height:1.42; padding:9px 12px; border-radius:4px; border-left:3px solid var(--mint); box-shadow:0 8px 24px rgba(24,24,27,0.22); pointer-events:none; display:none; }
+
+  /* Estados de validação: Erro em vermelho e Destaque em amarelo */
+  .field-err { border:2px solid #DC2626 !important; background:#FEF2F2 !important; box-shadow:0 0 0 3px rgba(220,38,38,0.14) !important; }
+  .checks-err { border:2px solid #DC2626 !important; background:#FEF2F2 !important; padding:8px 10px; border-radius:3px; box-shadow:0 0 0 3px rgba(220,38,38,0.14) !important; }
+  .lbl-err { color:#B91C1C !important; }
+
+  .field-warn-yellow { border:2px solid #D97706 !important; background:#FEF9C3 !important; box-shadow:0 0 0 4px rgba(245,158,11,0.34) !important; transition:background-color .25s, box-shadow .25s; }
+  .checks-warn-yellow { border:2px solid #D97706 !important; background:#FEF9C3 !important; padding:8px 10px; border-radius:3px; box-shadow:0 0 0 4px rgba(245,158,11,0.34) !important; }
+  .lbl-warn-yellow { background:#FEF3C7; color:#92400E !important; padding:2px 6px; border-radius:3px; display:inline-block; }
 
   /* Indicador de salvamento automático */
   .ws-right { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
@@ -238,6 +248,26 @@
 <div id="loader">Sincronizando com a base da turma...</div>
 <div id="toast"></div>
 <div id="tipPop" role="tooltip"></div>
+
+<!-- MODAL DE VALIDAÇÃO DE CAMPOS OBRIGATÓRIOS (*) -->
+<div id="valModal" class="modal-backdrop hidden no-print" style="z-index:1100;" onclick="if(event.target===this) fecharModalValidacao(false)">
+  <div class="modal-box" style="max-width:560px;">
+    <div class="modal-head">
+      <div>
+        <div class="block-eyebrow" style="color:#B91C1C;"><span class="sq" style="background:#DC2626;"></span> ITENS OBRIGATÓRIOS (*) PENDENTES</div>
+        <h2 style="margin:0;font-size:1.15rem;">Tem certeza que deseja enviar sem preencher?</h2>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="fecharModalValidacao(false)">✕</button>
+    </div>
+    <p style="margin:0 0 10px;font-size:0.88rem;">Você ainda não preencheu os seguintes itens obrigatórios (<b>*</b>):</p>
+    <div id="valModalList" style="max-height:240px;overflow-y:auto;border:1px solid #FECACA;background:#FEF2F2;padding:10px 14px;border-radius:3px;font-size:0.84rem;color:#7F1D1D;"></div>
+    <p class="help" style="margin-top:10px;">Você pode voltar diretamente para preencher o item destacado em amarelo ou confirmar o envio mesmo assim.</p>
+    <div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:16px;">
+      <button class="btn btn-outline" id="btnValEnviarMesmoAssim" onclick="confirmarEnvioMesmoAssim()">Enviar mesmo assim</button>
+      <button class="btn" id="btnValPreencher" onclick="irParaPrimeiroItemFaltante()">Preencher item →</button>
+    </div>
+  </div>
+</div>
 
 <!-- MODAL DO ADMINISTRADOR -->
 <div id="adminModal" class="modal-backdrop hidden no-print" onclick="if(event.target===this) fecharModal()">
@@ -297,27 +327,28 @@
       <button class="auth-tab" id="tabBtnLog" onclick="toggleAuthMode('login')">Já tenho cadastro (Entrar)</button>
     </div>
 
+    <div id="authErrBox" class="alert alert-warn hidden"></div>
     <div id="formCadastro">
       <p class="help">Cadastro único por nome e e-mail. Suas respostas ficam isoladas na sua conta e pré-preenchem automaticamente os blocos seguintes.</p>
-      <label>Nome completo <span class="req-tip" tabindex="0" data-tip="Use seu nome completo. Ele identifica seus artefatos, sua Mesa de Decisão e seu PDF final.">*</span></label><input type="text" id="cad_nome" placeholder="Ex: Maria Clara Mendes">
-      <label>E-mail (será seu login) <span class="req-tip" tabindex="0" data-tip="Informe o mesmo e-mail cadastrado na turma/Adalove para manter seu histórico isolado.">*</span></label><input type="email" id="cad_email" placeholder="nome@empresa.com">
+      <label>Nome completo <span class="req-star" title="Item obrigatório">*</span> <span class="info-tip" tabindex="0" data-tip="Use seu nome completo. Ele identifica seus artefatos, sua Mesa de Decisão e seu PDF final.">i</span></label><input type="text" id="cad_nome" placeholder="Ex: Maria Clara Mendes">
+      <label>E-mail (será seu login) <span class="req-star" title="Item obrigatório">*</span> <span class="info-tip" tabindex="0" data-tip="Informe o mesmo e-mail cadastrado na turma/Adalove para manter seu histórico isolado.">i</span></label><input type="email" id="cad_email" placeholder="nome@empresa.com">
       <div class="grid-2">
-        <div><label>Empresa / Organização <span class="req-tip" tabindex="0" data-tip="Nome da organização sobre a qual você analisará os desafios reais da imersão.">*</span></label><input type="text" id="cad_empresa"></div>
-        <div><label>Cargo <span class="req-tip" tabindex="0" data-tip="Sua função executiva atual (ex.: Diretor de Operações, CFO, Head de Produto).">*</span></label><input type="text" id="cad_cargo"></div>
+        <div><label>Empresa / Organização <span class="req-star" title="Item obrigatório">*</span> <span class="info-tip" tabindex="0" data-tip="Nome da organização sobre a qual você analisará os desafios reais da imersão.">i</span></label><input type="text" id="cad_empresa"></div>
+        <div><label>Cargo <span class="req-star" title="Item obrigatório">*</span> <span class="info-tip" tabindex="0" data-tip="Sua função executiva atual (ex.: Diretor de Operações, CFO, Head de Produto).">i</span></label><input type="text" id="cad_cargo"></div>
       </div>
       <div class="grid-2">
-        <div><label>Setor de atuação <span class="req-tip" tabindex="0" data-tip="Indústria, Varejo, Saúde, Financeiro, Educação, Tecnologia, Serviços etc.">*</span></label><input type="text" id="cad_setor" placeholder="Ex: Financeiro, Indústria, Varejo"></div>
-        <div><label>Mesa de Decisão <span class="req-tip" tabindex="0" data-tip="Número da mesa física em sala para os Debates Críticos.">*</span></label><select id="cad_mesa"><option value="">Selecione...</option><option>Mesa 1</option><option>Mesa 2</option><option>Mesa 3</option><option>Mesa 4</option><option>Mesa 5</option></select></div>
+        <div><label>Setor de atuação <span class="req-star" title="Item obrigatório">*</span> <span class="info-tip" tabindex="0" data-tip="Indústria, Varejo, Saúde, Financeiro, Educação, Tecnologia, Serviços etc.">i</span></label><input type="text" id="cad_setor" placeholder="Ex: Financeiro, Indústria, Varejo"></div>
+        <div><label>Mesa de Decisão <span class="req-star" title="Item obrigatório">*</span> <span class="info-tip" tabindex="0" data-tip="Número da mesa física em sala para os Debates Críticos.">i</span></label><select id="cad_mesa"><option value="">Selecione...</option><option>Mesa 1</option><option>Mesa 2</option><option>Mesa 3</option><option>Mesa 4</option><option>Mesa 5</option></select></div>
       </div>
-      <label>Crie um PIN numérico (4 dígitos) <span class="req-tip" tabindex="0" data-tip="Senha simples de 4 números para acessar sua conta em qualquer aba ou dispositivo.">*</span></label><input type="password" id="cad_pin" inputmode="numeric" maxlength="8" placeholder="Ex: 1234">
+      <label>Crie um PIN numérico (4 dígitos) <span class="req-star" title="Item obrigatório">*</span> <span class="info-tip" tabindex="0" data-tip="Senha simples de 4 números para acessar sua conta em qualquer aba ou dispositivo.">i</span></label><input type="password" id="cad_pin" inputmode="numeric" maxlength="8" placeholder="Ex: 1234">
       <div style="margin-top:18px;"><button class="btn" style="width:100%" onclick="fazerCadastro()">Criar cadastro e acessar Materiais →</button></div>
     </div>
 
     <div id="formLogin" class="hidden">
       <div id="adaloveHint" class="alert alert-ok hidden"></div>
       <p class="help">Informe seu e-mail e PIN para recuperar todos os seus blocos salvos.</p>
-      <label>E-mail *</label><input type="email" id="log_email" placeholder="nome@empresa.com">
-      <label>PIN *</label><input type="password" id="log_pin" inputmode="numeric" maxlength="16" onkeydown="if(event.key==='Enter') fazerLogin()">
+      <label>E-mail <span class="req-star" title="Item obrigatório">*</span></label><input type="email" id="log_email" placeholder="nome@empresa.com">
+      <label>PIN <span class="req-star" title="Item obrigatório">*</span></label><input type="password" id="log_pin" inputmode="numeric" maxlength="16" onkeydown="if(event.key==='Enter') fazerLogin()">
       <div style="margin-top:18px;"><button class="btn" style="width:100%" onclick="fazerLogin()">Entrar →</button></div>
     </div>
   </div>
@@ -436,27 +467,37 @@ const LL_SPEC = {
   BLOCO_1_LL_CONTEXTO: {
     key:'BLOCO_1_LL_CONTEXTO', campo:'Contexto', passo:'Tecnologias emergentes', bloco:'Bloco Oficial 1', guia:'O que mudou lá fora?',
     q1:'1.1 Em que estágio minha organização realmente se encontra na jornada de adoção de inteligência artificial?',
-    q2:'1.2 O que eu vinha tratando como problema tecnológico que talvez seja um problema organizacional?'
+    tip1:'Diferencie uso individual de ferramentas, experimentação isolada, implantação em produção e transformação organizacional efetiva (além do discurso institucional).',
+    q2:'1.2 O que eu vinha tratando como problema tecnológico que talvez seja um problema organizacional?',
+    tip2:'Considere estratégia, priorização, processos não redesenhados, estrutura, governança, dados dispersos, competências, cultura e liderança.'
   },
   BLOCO_2_LL_COMPREENSAO: {
     key:'BLOCO_2_LL_COMPREENSAO', campo:'Compreensão', passo:'Conhecimento', bloco:'Bloco Oficial 2', guia:'O que eu entendi que não entendia?',
     q1:'2.1 O que passei a compreender sobre geração de valor com inteligência artificial que não compreendia antes desta formação?',
-    q2:'2.2 Como eu avaliava anteriormente as iniciativas de inteligência artificial da minha organização e o que mudou na minha forma de avaliá-las?'
+    tip1:'Considere o paradoxo do ROI: investimento, adoção e horas liberadas não geram valor automaticamente sem destino da capacidade, critério e TCO.',
+    q2:'2.2 Como eu avaliava anteriormente as iniciativas de inteligência artificial da minha organização e o que mudou na minha forma de avaliá-las?',
+    tip2:'Compare sua forma anterior de escolher projetos com o uso de critério próprio de valor, restrições inegociáveis, trade-offs e contraditório.'
   },
   BLOCO_3_LL_PRESSUPOSTO: {
     key:'BLOCO_3_LL_PRESSUPOSTO', campo:'Pressuposto em revisão', passo:'Reflexão', bloco:'Bloco Oficial 3', guia:'O que isso derruba do que eu achava?',
     q1:'3.1 Que crença sobre adoção de IA este bloco colocou em questão?',
-    q2:'3.2 Que decisão você passa a tomar de outro modo por causa dela?'
+    tip1:'Ex.: achar que governar IA é apenas aprovar o projeto no início ou revisar 100% manualmente, sem dono nomeado, alçada ou poder de suspensão.',
+    q2:'3.2 Que decisão você passa a tomar de outro modo por causa dela?',
+    tip2:'Aponte uma decisão concreta de gestão que muda: calibrar revisão pelo impacto, exigir trilha de decisão ou explicitar o que não se delega.'
   },
   BLOCO_5_LL_PONTO: {
     key:'BLOCO_5_LL_PONTO', campo:'Ponto de contato', passo:'Aplicação', bloco:'Bloco Oficial 5', guia:'Onde isso encosta no real?',
     q1:'4.1 Onde, na sua organização, o que você decidiu hoje vai tocar primeiro?',
-    q2:'4.2 O que essa situação exige de você, como executivo ou líder, diante do que passou a compreender?'
+    tip1:'Identifique a área, equipe, processo ou mesa de decisão concreta onde o primeiro movimento do seu plano vai encostar primeiro.',
+    q2:'4.2 O que essa situação exige de você, como executivo ou líder, diante do que passou a compreender?',
+    tip2:'Indique uma mudança prática na sua atuação ao conduzir o primeiro movimento, alinhar áreas impactadas e sustentar compromissos.'
   },
   BLOCO_5_LL_MUDANCA: {
     key:'BLOCO_5_LL_MUDANCA', campo:'Mudança esperada', passo:'Transformação', bloco:'Bloco Oficial 5', guia:'O que deve mudar e como eu saberei?',
     q1:'5.1 Que mudança concreta você espera promover na sua atuação ou organização?',
-    q2:'5.2 Que sinal observável vai mostrar que algo mudou?'
+    tip1:'Evite formulações genéricas como "usar mais IA"; foque em qualidade decisória, captura de valor, governança definida ou processo redesenhado.',
+    q2:'5.2 Que sinal observável vai mostrar que algo mudou?',
+    tip2:'Use o marco verificável do seu primeiro movimento: algo que alguém de fora consiga observar objetivamente se aconteceu ou não.'
   }
 };
 
@@ -498,9 +539,10 @@ function val(id){ return (document.getElementById(id)?.value||'').trim(); }
 function isLib(k, cfg){ const v=((cfg||STATE?.config)?.[k]||'NAO'); return v==='SIM'||v==='LIBERADO'; }
 function findItemMeta(toolId){ for(const b of BLOCKS_DEF) for(const it of b.items) if(it.id===toolId) return { bloco:b.eyebrow+' — '+b.title, ...it }; return { bloco:'', name:toolId }; }
 function optList(arr, cur){ return '<option value="">Selecione...</option>' + arr.map(x=>`<option ${cur===x?'selected':''}>${esc(x)}</option>`).join(''); }
-function tip(msg){ return `<span class="req-tip" tabindex="0" data-tip="${esc(msg)}" aria-label="${esc(msg)}">*</span>`; }
+function req(){ return '<span class="req-star" title="Item obrigatório">*</span>'; }
+function tip(msg){ return `<span class="info-tip" tabindex="0" data-tip="${esc(msg)}" aria-label="${esc(msg)}">i</span>`; }
 
-/* ==================== TOOLTIPS FLUTUANTES (HOVER / FOCUS / TAP NO *) ==================== */
+/* ==================== TOOLTIPS FLUTUANTES (ÍCONE i) ==================== */
 let TIP_ACTIVE_EL = null;
 function showTipPop(el){
   const msg = el?.getAttribute('data-tip');
@@ -524,16 +566,331 @@ function hideTipPop(){
   TIP_ACTIVE_EL = null;
 }
 function initTipListeners(){
-  document.addEventListener('mouseover', e => { const t = e.target.closest('.req-tip'); if(t) showTipPop(t); });
-  document.addEventListener('mouseout', e => { const t = e.target.closest('.req-tip'); if(t) hideTipPop(); });
-  document.addEventListener('focusin', e => { const t = e.target.closest('.req-tip'); if(t) showTipPop(t); });
-  document.addEventListener('focusout', e => { const t = e.target.closest('.req-tip'); if(t) hideTipPop(); });
+  document.addEventListener('mouseover', e => { const t = e.target.closest('.info-tip'); if(t) showTipPop(t); });
+  document.addEventListener('mouseout', e => { const t = e.target.closest('.info-tip'); if(t) hideTipPop(); });
+  document.addEventListener('focusin', e => { const t = e.target.closest('.info-tip'); if(t) showTipPop(t); });
+  document.addEventListener('focusout', e => { const t = e.target.closest('.info-tip'); if(t) hideTipPop(); });
   document.addEventListener('click', e => {
-    const t = e.target.closest('.req-tip');
+    const t = e.target.closest('.info-tip');
     if(t){ e.preventDefault(); e.stopPropagation(); if(TIP_ACTIVE_EL === t) hideTipPop(); else showTipPop(t); }
     else if(TIP_ACTIVE_EL) hideTipPop();
   });
   window.addEventListener('scroll', hideTipPop, true);
+}
+
+/* ==================== VALIDAÇÃO DE CAMPOS OBRIGATÓRIOS (*) ==================== */
+let PENDING_FORCE_SAVE_FN = null;
+let FIRST_MISSING_ITEM = null;
+
+function findAssociatedLabel(el){
+  if(!el) return null;
+  let prev = el.previousElementSibling;
+  while(prev){
+    if(prev.tagName === 'LABEL') return prev;
+    if(prev.matches('input, select, textarea, .checks, .checks-inline')) break;
+    prev = prev.previousElementSibling;
+  }
+  const parent = el.parentElement;
+  if(parent){
+    const lbl = parent.querySelector('label');
+    if(lbl && !lbl.querySelector('input[type="checkbox"]')) return lbl;
+  }
+  return null;
+}
+
+function clearValidationHighlights(scopeEl){
+  const root = scopeEl || document;
+  root.querySelectorAll('.field-err').forEach(e => e.classList.remove('field-err'));
+  root.querySelectorAll('.checks-err').forEach(e => e.classList.remove('checks-err'));
+  root.querySelectorAll('.lbl-err').forEach(e => e.classList.remove('lbl-err'));
+  root.querySelectorAll('.field-warn-yellow').forEach(e => e.classList.remove('field-warn-yellow'));
+  root.querySelectorAll('.checks-warn-yellow').forEach(e => e.classList.remove('checks-warn-yellow'));
+  root.querySelectorAll('.lbl-warn-yellow').forEach(e => e.classList.remove('lbl-warn-yellow'));
+}
+
+function clearSingleFieldHighlight(target){
+  if(!target) return;
+  target.classList.remove('field-err', 'field-warn-yellow');
+  const lbl = findAssociatedLabel(target);
+  if(lbl) lbl.classList.remove('lbl-err', 'lbl-warn-yellow');
+  const grp = target.closest('.checks, .checks-inline');
+  if(grp){
+    grp.classList.remove('checks-err', 'checks-warn-yellow');
+    const gLbl = findAssociatedLabel(grp);
+    if(gLbl) gLbl.classList.remove('lbl-err', 'lbl-warn-yellow');
+  }
+}
+
+function getRequiredSpecsForTool(toolId){
+  const specs = [];
+  const addField = (id, labelTxt) => {
+    const el = document.getElementById(id);
+    if(!el || el.disabled || el.offsetParent === null) return;
+    specs.push({ el, labelEl: findAssociatedLabel(el), text: labelTxt, isEmpty: () => !val(id), isGroup: false });
+  };
+  const addCheckGroup = (selector, labelTxt) => {
+    const boxes = [...document.querySelectorAll(selector)];
+    if(!boxes.length) return;
+    const grp = boxes[0].closest('.checks, .checks-inline') || boxes[0].parentElement;
+    specs.push({ el: grp, focusEl: boxes[0], labelEl: findAssociatedLabel(grp), text: labelTxt, isEmpty: () => !boxes.some(b => b.checked), isGroup: true });
+  };
+
+  if(toolId === 'desafios'){
+    [1,2].forEach(n => {
+      const p = `Caso Real ${n}`;
+      addField(`des_${n}_nome`, `${p} — 1. Nome do desafio ou da iniciativa`);
+      addField(`des_${n}_prob`, `${p} — 2. Problema de negócio`);
+      addField(`des_${n}_rel`, `${p} — 3. Relevância para a organização`);
+      addField(`des_${n}_est`, `${p} — 4. Estágio atual da iniciativa`);
+      if(val(`des_${n}_est`).startsWith('H.')) addField(`des_${n}_outro`, `${p} — Especificação do outro estágio`);
+      addField(`des_${n}_res`, `${p} — 5. Resultado esperado`);
+      addField(`des_${n}_obs`, `${p} — 6. Principais obstáculos`);
+      addField(`des_${n}_dec`, `${p} — 7. Decisão executiva pendente`);
+    });
+  } else if(toolId === 'matriz'){
+    addField('m_b1', 'Seção B — B1. Principal prioridade empresarial');
+    addCheckGroup('.dim-chk', 'Seção B — B2. Dimensões de valor prioritárias');
+    const hasOutra = [...document.querySelectorAll('.dim-chk')].some(x => x.value === 'Outra' && x.checked);
+    if(hasOutra) addField('m_b2_outra', 'Seção B — Especificação de Outra dimensão de valor');
+    addField('m_b3', 'Seção B — B3. Critério próprio de geração de valor');
+    addField('m_b4', 'Seção B — B4. Restrições inegociáveis');
+    [1,2].forEach(n => {
+      const p = `Seção C (Caso Real ${n})`;
+      addField(`mc_${n}_1`, `${p} — C1. Nome do desafio`);
+      addField(`mc_${n}_2`, `${p} — C2. Problema de negócio`);
+      addField(`mc_${n}_3`, `${p} — C3. Resultado esperado`);
+      addField(`mc_${n}_4`, `${p} — C4. Natureza da iniciativa`);
+      addField(`mc_${n}_5`, `${p} — C5. Alinhamento com critério próprio`);
+      addField(`mc_${n}_6`, `${p} — C6. Potencial de geração de valor`);
+      addField(`mc_${n}_7`, `${p} — C7. Viabilidade técnica`);
+      addField(`mc_${n}_8`, `${p} — C8. Prontidão organizacional`);
+      addField(`mc_${n}_9`, `${p} — C9. Esforço de implantação`);
+      addField(`mc_${n}_10`, `${p} — C10. Exposição a riscos`);
+      addField(`mc_${n}_11`, `${p} — C11. Restrições e dependências relevantes`);
+      addField(`mc_${n}_12`, `${p} — C12. Confiança na avaliação`);
+      addField(`mc_${n}_13`, `${p} — C13. Justificativa da avaliação`);
+      addField(`mc_${n}_14`, `${p} — C14. Viabilidade global de implantação`);
+    });
+    addField('m_d1', 'Seção D — D1. Priorização');
+    addField('m_d2', 'Seção D — D2. Justificativa da priorização');
+    addField('m_d3', 'Seção D — D3. Informações que poderiam alterar a priorização');
+  } else if(toolId === 'decisoes'){
+    [1,2].forEach(n => {
+      const p = `Seção B (Caso ${n})`;
+      addField(`dec_${n}_b2`, `${p} — B2. Decisão executiva`);
+      addField(`dec_${n}_b3`, `${p} — B3. Justificativa da decisão`);
+      addField(`dec_${n}_b4`, `${p} — B4. Premissa principal`);
+      addField(`dec_${n}_b5`, `${p} — B5. Trade-off assumido`);
+      addField(`dec_${n}_b6`, `${p} — B6. Evidência necessária`);
+      addField(`dec_${n}_b7`, `${p} — B7. Condição de revisão`);
+    });
+    addField('d_c1', 'Seção C — C1. Principal prioridade de alocação de recursos');
+    addField('d_c2', 'Seção C — C2. Principal renúncia');
+    addField('d_c3', 'Seção C — C3. Justificativa final da alocação de recursos');
+  } else if(toolId === 'debate'){
+    addField('deb_autor', 'Autor em análise');
+    addField('deb_c1a', 'Critério 1 — A premissa se sustenta?');
+    addField('deb_c1q', 'Critério 1 — Qual premissa questionar?');
+    addField('deb_c2a', 'Critério 2 — O critério de valor é aplicável?');
+    addField('deb_c2q', 'Critério 2 — Aspecto do critério a questionar');
+    addField('deb_c3a', 'Critério 3 — O trade-off declarado é o real?');
+    addField('deb_c3q', 'Critério 3 — Renúncia não explicitada');
+    addField('deb_c4i', 'Critério 4 — Qual iniciativa a mesa encerraria?');
+    addField('deb_c4j', 'Critério 4 — Justificativa');
+    addField('deb_d1', 'D1. Principal questionamento');
+  } else if(toolId === 'pos_debate'){
+    addField('r_r1', 'R1. Posição após os questionamentos recebidos');
+    addField('r_r2', 'R2. Principal questionamento recebido');
+    addField('r_r3', 'R3. Revisão realizada ou informação adicional necessária');
+    addField('r_r4', 'R4. Justificativa da posição final');
+    addField('r_decC1', 'Decisão Atualizada — Caso 1');
+    addField('r_decC2', 'Decisão Atualizada — Caso 2');
+    addField('r_prioAtual', 'Prioridade Atualizada do Portfólio');
+    addField('r_renunciaAtual', 'Principal Renúncia Atualizada');
+    addField('r_justFinalAtual', 'Justificativa Final Atualizada');
+  } else if(toolId === 'b3_lab1'){
+    [0,1,2].forEach(i => {
+      const inic3Preenchida = (i === 2) && (val('b3_1_nome_2') || val('b3_1_dono_2') || val('b3_1_alc_2') || val('b3_1_gate_2') || [...document.querySelectorAll('.b3-imp-2:checked')].length > 0);
+      if(i < 2 || inic3Preenchida){
+        const p = `Iniciativa ${i+1}`;
+        addField(`b3_1_nome_${i}`, `${p} — 1. Nome da iniciativa`);
+        addField(`b3_1_dono_${i}`, `${p} — 2. Dono nomeado`);
+        addField(`b3_1_alc_${i}`, `${p} — 3. Alçada`);
+        addCheckGroup(`.b3-imp-${i}`, `${p} — 4. Impacto: o que está em jogo?`);
+        const temImpacto = [...document.querySelectorAll(`.b3-imp-${i}:checked`)].length > 0;
+        if(temImpacto) addField(`b3_1_gate_${i}`, `${p} — Gate antes de ir ao ar`);
+      }
+    });
+  } else if(toolId === 'b3_lab2'){
+    const inics = getIniciativasBaseB3();
+    [0,1,2].forEach(i => {
+      const temInic = (i < 2) || !!(inics[2]?.nome || inics[2]?.dono || val('b3_2_aut_2') || val('b3_2_rev_2') || val('b3_2_grd_2'));
+      if(temInic){
+        const nm = inics[i]?.nome || `Iniciativa ${i+1}`;
+        addField(`b3_2_aut_${i}`, `Passo 5 (${nm}) — O que a IA faz (Autonomia)`);
+        addField(`b3_2_rev_${i}`, `Passo 5 (${nm}) — Nível de revisão`);
+        addField(`b3_2_grd_${i}`, `Passo 5 (${nm}) — Guardrail`);
+      }
+    });
+    addField('b3_2_zona', 'Passo 5 — Zona cinzenta');
+    addField('b3_2_vetar', 'Passo 6 — Vetar');
+    addField('b3_2_reverter', 'Passo 6 — Reverter');
+    addField('b3_2_suspender', 'Passo 6 — Suspender');
+    addField('b3_2_reg_inf', 'Passo 7 — 1. Informação disponível');
+    addField('b3_2_reg_alc', 'Passo 7 — 2. Alçada');
+    addField('b3_2_reg_rev', 'Passo 7 — 3. Revisão feita');
+    addField('b3_2_reg_jus', 'Passo 7 — 4. Justificativa');
+    addField('b3_2_monit', 'Passo 8 — Monitoramento de erros e vieses');
+    addField('b3_2_pol', 'Passo 9 — Política mínima de uso de IA');
+    addField('b3_2_nd_pes', 'Não se delega — 1. Pessoas');
+    addField('b3_2_nd_irr', 'Não se delega — 2. O irreversível');
+    addField('b3_2_nd_ass', 'Não se delega — 3. O que exige assinatura');
+    addField('b3_2_nd_nsd', 'Não se delega — 4. O que a empresa ainda não sabe decidir');
+  } else if(toolId === 'b3_debate2'){
+    addField('b3_d2_q1', 'Ataques da Mesa — 1. Que decisão passaria por essas alçadas sem ser vista?');
+    addField('b3_d2_q2', 'Ataques da Mesa — 2. O registro mostraria quem decidiu, com que informação e por quê?');
+    addField('b3_d2_q3', 'Ataques da Mesa — 3. Onde a política é impossível de cumprir ou que viés ficou de fora?');
+    addField('b3_d2_furo', 'Reescrita — 1. Furo mais grave encontrado pela Mesa');
+    addField('b3_d2_reesc', 'Reescrita — 2. Parte reescrita do esqueleto');
+    addField('b3_d2_rodape', 'Reescrita — 3. Rodapé em uma linha: o que mudou e por quê');
+  } else if(toolId === 'b4_lab1'){
+    addField('b4_1_inic', 'Passo 1 — Iniciativa principal');
+    addField('b4_1_dono', 'Passo 1 — Dono');
+    addField('b4_1_piloto', 'Passo 2 — Etapa 1: Piloto');
+    addField('b4_1_assist', 'Passo 2 — Etapa 2: Operação assistida');
+    addField('b4_1_plena', 'Passo 2 — Etapa 3: Operação plena');
+    addField('b4_1_red_fluxo', 'Passo 3 — Redesenhar: Fluxo');
+    addField('b4_1_red_papeis', 'Passo 3 — Redesenhar: Papéis');
+    addField('b4_1_red_exc', 'Passo 3 — Redesenhar: Exceções');
+    addField('b4_1_red_ind', 'Passo 3 — Redesenhar: Indicadores');
+    [0,1,2].forEach(i => {
+      const p = i === 2 ? 'Cenário 3 (Do seu setor)' : `Cenário ${i+1}`;
+      if(i < 2) addField(`b4_1_cfam_${i}`, `${p} — Família do cenário`);
+      addField(`b4_1_cnome_${i}`, `${p} — Nome e descrição em duas linhas`);
+      addField(`b4_1_csinal_${i}`, `${p} — Sinal que avisa`);
+      addField(`b4_1_cmuda_${i}`, `${p} — O que muda no roadmap`);
+      addField(`b4_1_cop_${i}`, `${p} — Como a operação continua`);
+    });
+    addField('b4_1_rev', 'Passo 6 — Ajustes no roadmap à luz dos cenários');
+    addField('b4_1_pm_acao', 'Passo 6 — Primeiro movimento');
+    addField('b4_1_pm_int', 'Passo 6 — Interlocutor');
+    addField('b4_1_pm_marco', 'Passo 6 — Marco verificável');
+  } else if(toolId === 'b4_lab2'){
+    [0,1,2].forEach(i => {
+      const p = `Público ${i+1}`;
+      addField(`b4_2_pub_${i}`, `${p} — Público`);
+      addField(`b4_2_quem_${i}`, `${p} — Quem leva a mensagem`);
+      addField(`b4_2_ord_${i}`, `${p} — Ordem / Momento`);
+      addField(`b4_2_perde_${i}`, `${p} — O que perde`);
+      addField(`b4_2_ganha_${i}`, `${p} — O que ganha`);
+      addField(`b4_2_arg_${i}`, `${p} — Argumento`);
+    });
+    addField('b4_2_pode', 'Compromissos — O que a empresa PODE prometer');
+    addField('b4_2_naopode', 'Compromissos — O que a empresa NÃO PODE prometer');
+  } else if(toolId === 'b4_debate3'){
+    addField('b4_d3_obj', '1. Que objeção ficou sem resposta?');
+    addField('b4_d3_muda', '2. O que muda no roadmap por causa dela?');
+    addField('b4_d3_rodape', '4. Rodapé em uma linha: o que mudou e por quê');
+  } else if(toolId === 'b5_plano'){
+    addField('b5_pl_investir', '1. Onde investir');
+    addField('b5_pl_c_tar', '2. A conta — 1. Tarefa (Ganho de tempo)');
+    addField('b5_pl_c_proc', '2. A conta — 2. Processo (Valor capturado)');
+    addField('b5_pl_c_fin', '2. A conta — 3. Financeiro (Onde aparece na DRE)');
+    addField('b5_pl_c_cus', '2. A conta — 4. Custo total');
+    addField('b5_pl_c_caixa', '2. A conta — Quando o caixa vira?');
+    addField('b5_pl_ev_tes', '3. Evidência — O que faria TESTAR');
+    addField('b5_pl_ev_amp', '3. Evidência — O que faria AMPLIAR');
+    addField('b5_pl_ev_rev', '3. Evidência — O que faria REVISAR');
+    addField('b5_pl_ev_enc', '3. Evidência — O que faria ENCERRAR');
+    addField('b5_pl_estrut', '4. O que estruturar');
+    addField('b5_pl_com', '5. Como comunicar');
+    addField('b5_pl_comecar', '6. Por onde começar');
+    [0,1,2,3].forEach(i => {
+      addField(`b5_pl_cr_${i}`, `Teste de Coerência — Pergunta ${i+1} (Sim/Não)`);
+      if(val(`b5_pl_cr_${i}`) === 'Não'){
+        addField(`b5_pl_ca_${i}`, `Teste de Coerência — Ajuste da Pergunta ${i+1}`);
+      }
+    });
+  } else if(toolId === 'b5_pitch'){
+    addField('b5_pt_aposta', 'Pitch — 1. A aposta');
+    addField('b5_pt_conta', 'Pitch — 2. A conta');
+    addField('b5_pt_gov', 'Pitch — 3. Como vamos governar e conduzir');
+    addField('b5_pt_pedido', 'Pitch — 4. O pedido');
+    addField('b5_pt_perg', 'Defesa na Mesa — Perguntas mais difíceis');
+  } else if(toolId && toolId.startsWith('ll_')){
+    const sp = LL_SPEC[toolId.replace('ll_', '')];
+    if(sp){
+      addField('ll_q1', sp.q1);
+      addField('ll_q2', sp.q2);
+    }
+  }
+  return specs;
+}
+
+function validarEConfirmarEnvio(toolId, onConfirmedSave, allowForceSend){
+  const root = document.getElementById('toolContent');
+  clearValidationHighlights(root);
+  const specs = getRequiredSpecsForTool(toolId);
+  const missing = specs.filter(s => s.isEmpty());
+  if(!missing.length){
+    onConfirmedSave();
+    return;
+  }
+
+  // Marca todos os itens obrigatórios faltantes em vermelho
+  missing.forEach(m => {
+    if(m.isGroup) m.el.classList.add('checks-err');
+    else m.el.classList.add('field-err');
+    if(m.labelEl) m.labelEl.classList.add('lbl-err');
+  });
+
+  // Rola suavemente até o primeiro item faltante
+  FIRST_MISSING_ITEM = missing[0];
+  if(FIRST_MISSING_ITEM.el && FIRST_MISSING_ITEM.el.scrollIntoView){
+    FIRST_MISSING_ITEM.el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  // Abre modal de confirmação apontando os itens não preenchidos
+  PENDING_FORCE_SAVE_FN = onConfirmedSave;
+  const listEl = document.getElementById('valModalList');
+  listEl.innerHTML = `<ul style="margin:0;padding-left:18px;line-height:1.5;">${missing.map(m => `<li><b>${esc(m.text)}</b></li>`).join('')}</ul>`;
+  const btnForce = document.getElementById('btnValEnviarMesmoAssim');
+  if(btnForce) btnForce.classList.toggle('hidden', allowForceSend === false);
+  document.getElementById('valModal').classList.remove('hidden');
+  setTimeout(() => { document.getElementById('btnValPreencher')?.focus(); }, 60);
+}
+
+function fecharModalValidacao(keepPending){
+  document.getElementById('valModal').classList.add('hidden');
+  if(!keepPending) PENDING_FORCE_SAVE_FN = null;
+}
+
+function confirmarEnvioMesmoAssim(){
+  const fn = PENDING_FORCE_SAVE_FN;
+  fecharModalValidacao(false);
+  if(typeof fn === 'function') fn();
+}
+
+function irParaPrimeiroItemFaltante(){
+  const item = FIRST_MISSING_ITEM;
+  fecharModalValidacao(false);
+  if(!item || !item.el) return;
+
+  // Troca destaque do primeiro item pendente para AMARELO vibrante
+  item.el.classList.remove('field-err', 'checks-err');
+  if(item.isGroup) item.el.classList.add('checks-warn-yellow');
+  else item.el.classList.add('field-warn-yellow');
+
+  if(item.labelEl){
+    item.labelEl.classList.remove('lbl-err');
+    item.labelEl.classList.add('lbl-warn-yellow');
+  }
+
+  item.el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  const targetFocus = item.focusEl || item.el;
+  setTimeout(() => {
+    try { targetFocus.focus({ preventScroll: true }); } catch(e){}
+  }, 260);
 }
 
 /* ==================== ENGINE DE SALVAMENTO AUTOMÁTICO HÍBRIDO (LOCAL + NUVEM) ==================== */
@@ -835,9 +1192,26 @@ function scheduleAutoSave(delayMs){
   AS_TIMER = setTimeout(() => flushAutoSave(false), delayMs || AUTOSAVE_DEBOUNCE_MS);
 }
 
-function flushAutoSave(isManual){
+function flushAutoSave(isManual, forceSkipValidation){
   const toolId = CURRENT_TOOL;
-  if(!isAutoSaveTool(toolId) || !AUTH.email) return;
+  if(!toolId || !AUTH.email) return;
+
+  // Quando o usuário clica manualmente em Salvar/Enviar (ou Salvar agora), valida campos * antes
+  if(isManual && !forceSkipValidation){
+    if(toolId === 'decisoes'){
+      validarEConfirmarEnvio('decisoes', () => salvarDecisaoUI(false, true), true);
+      return;
+    }
+    if(toolId === 'debate'){
+      const hasAutor = !!val('deb_autor');
+      validarEConfirmarEnvio('debate', () => salvarRubricaUI(true), hasAutor);
+      return;
+    }
+    validarEConfirmarEnvio(toolId, () => flushAutoSave(true, true), true);
+    return;
+  }
+
+  if(!isAutoSaveTool(toolId)) return;
   if(AS_TIMER){ clearTimeout(AS_TIMER); AS_TIMER = null; }
   if(!isManual && !AS_DIRTY) return;
   if(AS_INFLIGHT){ AS_RESAVE = true; return; }
@@ -875,6 +1249,9 @@ function initAutoSaveListeners(){
   const tc = document.getElementById('toolContent');
   if(!tc) return;
   const onEdit = (e) => {
+    if(e.target && e.target.matches('input, textarea, select')){
+      clearSingleFieldHighlight(e.target);
+    }
     if(!isAutoSaveTool(CURRENT_TOOL)) return;
     if(!e.target || !e.target.matches('input, textarea, select')) return;
     if(e.target.hasAttribute('data-no-autosave')) return;
@@ -887,6 +1264,16 @@ function initAutoSaveListeners(){
   };
   tc.addEventListener('input', onEdit);
   tc.addEventListener('change', onEdit);
+  const va = document.getElementById('viewAuth');
+  if(va){
+    const clearAuth = e => {
+      if(e.target && e.target.matches('input, select')) clearSingleFieldHighlight(e.target);
+      const ab = document.getElementById('authErrBox');
+      if(ab) ab.classList.add('hidden');
+    };
+    va.addEventListener('input', clearAuth);
+    va.addEventListener('change', clearAuth);
+  }
 }
 
 /* ==================== LEITURA DE LINK INDIVIDUAL (ADALOVE) ==================== */
@@ -964,6 +1351,8 @@ function restaurarSessaoSalva(){
 }
 
 function toggleAuthMode(m){
+  clearValidationHighlights(document.getElementById('viewAuth'));
+  const ab = document.getElementById('authErrBox'); if(ab) ab.classList.add('hidden');
   document.getElementById('tabBtnCad').classList.toggle('active', m==='cadastro');
   document.getElementById('tabBtnLog').classList.toggle('active', m==='login');
   document.getElementById('formCadastro').classList.toggle('hidden', m!=='cadastro');
@@ -981,7 +1370,7 @@ function resetParaLogin(){
   localStorage.removeItem('ai4b_v3_auth'); localStorage.removeItem('ai4b_v3_admin');
   document.body.classList.remove('print-resumido','print-completo');
   document.body.classList.add('is-auth');
-  ['navLogged','viewMateriais','viewTool','viewAdmin','adminModal'].forEach(id=>document.getElementById(id).classList.add('hidden'));
+  ['navLogged','viewMateriais','viewTool','viewAdmin','adminModal','valModal'].forEach(id=>document.getElementById(id).classList.add('hidden'));
   document.getElementById('toolContent').innerHTML=''; document.getElementById('adminContent').innerHTML='';
   document.getElementById('heroBanner').classList.remove('hidden');
   document.getElementById('heroTitle').textContent='Acesso à Imersão';
@@ -1020,9 +1409,46 @@ function baixarLearningLogPDF(){
 }
 
 /* ==================== LOGIN UNIFICADO & SESSÃO ESTÁVEL (SEM AUTO-LOGOUT) ==================== */
+function validarAuthCampos(campos){
+  const va = document.getElementById('viewAuth');
+  clearValidationHighlights(va);
+  const faltando = [];
+  campos.forEach(([id, nome, checkFn]) => {
+    const el = document.getElementById(id);
+    if(!el) return;
+    const ok = checkFn ? checkFn(val(id)) : !!val(id);
+    if(!ok){
+      el.classList.add('field-err');
+      const lbl = findAssociatedLabel(el);
+      if(lbl) lbl.classList.add('lbl-err');
+      faltando.push({ el, nome });
+    }
+  });
+  if(faltando.length){
+    faltando[0].el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(() => { try { faltando[0].el.focus({ preventScroll: true }); } catch(e){} }, 220);
+    const box = document.getElementById('authErrBox');
+    if(box){
+      box.innerHTML = `<b>Preencha os itens obrigatórios (*) antes de continuar:</b> ${faltando.map(f => esc(f.nome)).join(', ')}.`;
+      box.classList.remove('hidden');
+    }
+    return false;
+  }
+  return true;
+}
+
 function fazerCadastro(){
+  const ok = validarAuthCampos([
+    ['cad_nome', 'Nome completo'],
+    ['cad_email', 'E-mail'],
+    ['cad_empresa', 'Empresa / Organização'],
+    ['cad_cargo', 'Cargo'],
+    ['cad_setor', 'Setor de atuação'],
+    ['cad_mesa', 'Mesa de Decisão'],
+    ['cad_pin', 'PIN numérico (mínimo 4 dígitos)', v => v.length >= 4]
+  ]);
+  if(!ok) return;
   const d = { nome:val('cad_nome'), email:val('cad_email'), empresa:val('cad_empresa'), cargo:val('cad_cargo'), setor:val('cad_setor'), mesa:val('cad_mesa'), pin:val('cad_pin') };
-  if(!d.nome||!d.email||!d.empresa||!d.cargo||!d.setor||!d.mesa||d.pin.length<4) return alert('Preencha todos os campos e defina um PIN de pelo menos 4 dígitos.');
   setLoad(true);
   google.script.run.withSuccessHandler(st=>{
     setLoad(false); AUTH={email:d.email.toLowerCase(), pin:d.pin, token:st.user.sessionToken};
@@ -1031,8 +1457,12 @@ function fazerCadastro(){
 }
 
 function fazerLogin(){
+  const ok = validarAuthCampos([
+    ['log_email', 'E-mail'],
+    ['log_pin', 'PIN']
+  ]);
+  if(!ok) return;
   const email=val('log_email').toLowerCase(), pin=val('log_pin');
-  if(!email||!pin) return alert('Informe e-mail e PIN.');
   setLoad(true);
   google.script.run.withSuccessHandler(res=>{
     setLoad(false);
@@ -1229,14 +1659,14 @@ function renderDesafios(){
   [1,2].forEach(n=>{
     const d=STATE.desafios[n]||{};
     html += `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;"><h3 style="margin:0;">Caso Real ${n}</h3><span id="des_badge_${n}" class="st-tag ${d.idCaso?'st-ok':'st-warn'}">${d.idCaso?'SALVO EM '+esc(d.ultimaAtualizacao):'PENDENTE'}</span></div>
-      <label>1. Nome do desafio ou da iniciativa ${tip('Atribua um nome curto e claro (ex.: Otimização do fechamento financeiro; Previsão de demanda; Assistente de atendimento).')}</label><input type="text" id="des_${n}_nome" value="${esc(d.nome)}">
-      <label>2. Problema de negócio ${tip('Descreva o problema ou oportunidade empresarial real — não comece pela ferramenta de IA.')}</label><textarea id="des_${n}_prob">${esc(d.problema)}</textarea>
-      <label>3. Relevância para a organização ${tip('Explique consequências atuais ou benefícios potenciais (econômicos, operacionais, estratégicos, qualidade ou reputação) e sua magnitude.')}</label><textarea id="des_${n}_rel">${esc(d.relevancia)}</textarea>
-      <label>4. Estágio atual da iniciativa ${tip('Selecione o nível real de maturidade hoje — da oportunidade ainda não explorada até iniciativa em escala ou suspensa.')}</label><select id="des_${n}_est" onchange="document.getElementById('des_${n}_outro').classList.toggle('hidden',!this.value.startsWith('H.'))">${optList(ESTAGIOS, d.estagio)}</select>
+      <label>1. Nome do desafio ou da iniciativa ${req()} ${tip('Atribua um nome curto e claro (ex.: Otimização do fechamento financeiro; Previsão de demanda; Assistente de atendimento).')}</label><input type="text" id="des_${n}_nome" value="${esc(d.nome)}">
+      <label>2. Problema de negócio ${req()} ${tip('Descreva o problema ou oportunidade empresarial real — não comece pela ferramenta de IA.')}</label><textarea id="des_${n}_prob">${esc(d.problema)}</textarea>
+      <label>3. Relevância para a organização ${req()} ${tip('Explique consequências atuais ou benefícios potenciais (econômicos, operacionais, estratégicos, qualidade ou reputação) e sua magnitude.')}</label><textarea id="des_${n}_rel">${esc(d.relevancia)}</textarea>
+      <label>4. Estágio atual da iniciativa ${req()} ${tip('Selecione o nível real de maturidade hoje — da oportunidade ainda não explorada até iniciativa em escala ou suspensa.')}</label><select id="des_${n}_est" onchange="document.getElementById('des_${n}_outro').classList.toggle('hidden',!this.value.startsWith('H.'))">${optList(ESTAGIOS, d.estagio)}</select>
       <input type="text" id="des_${n}_outro" value="${esc(d.outroEstagio)}" placeholder="Especifique o outro estágio..." class="${d.estagio?.startsWith('H.')?'':'hidden'}" style="margin-top:6px;">
-      <label>5. Resultado esperado ${tip('Qual resultado empresarial espera alcançar? Sempre que possível, indique um indicador verificável (sem necessidade de cálculo financeiro preciso).')}</label><textarea id="des_${n}_res">${esc(d.resultado)}</textarea>
-      <label>6. Principais obstáculos ${tip('O que impede ou dificulta avançar? Considere dados, tecnologia, priorização, competências, processos, governança, segurança, resistência e cultura.')}</label><textarea id="des_${n}_obs">${esc(d.obstaculos)}</textarea>
-      <label>7. Decisão executiva pendente ${tip('Qual decisão você ou a liderança precisa tomar agora para avançar (ou qual é a principal dúvida a esclarecer)?')}</label><textarea id="des_${n}_dec">${esc(d.decisaoPendente)}</textarea>
+      <label>5. Resultado esperado ${req()} ${tip('Qual resultado empresarial espera alcançar? Sempre que possível, indique um indicador verificável (sem necessidade de cálculo financeiro preciso).')}</label><textarea id="des_${n}_res">${esc(d.resultado)}</textarea>
+      <label>6. Principais obstáculos ${req()} ${tip('O que impede ou dificulta avançar? Considere dados, tecnologia, priorização, competências, processos, governança, segurança, resistência e cultura.')}</label><textarea id="des_${n}_obs">${esc(d.obstaculos)}</textarea>
+      <label>7. Decisão executiva pendente ${req()} ${tip('Qual decisão você ou a liderança precisa tomar agora para avançar (ou qual é a principal dúvida a esclarecer)?')}</label><textarea id="des_${n}_dec">${esc(d.decisaoPendente)}</textarea>
     </div>`;
   });
   html += `<div class="card no-print" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
@@ -1256,36 +1686,36 @@ function renderMatriz(){
   const p=STATE.matriz.priorizacao||{};
   document.getElementById('toolContent').innerHTML = `<div class="card"><div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 2 · ARTEFATO 1</div><h2>Matriz de Portfólio de IA</h2><p class="help">Defina seu critério de valor e avalie qualitativamente os dois casos recuperados do Bloco 1.</p></div>
   <div class="card"><h3>Seção B — Critério Próprio de Valor</h3>
-    <label>B1. Principal prioridade empresarial ${tip('Qual é a principal prioridade estratégica que deve orientar suas decisões de investimento em IA?')}</label><textarea id="m_b1">${esc(c.b1)}</textarea>
-    <label>B2. Dimensões de valor prioritárias (até 3) ${tip('Escolha no máximo 3 dimensões que realmente diferenciam o que gera valor na sua empresa.')}</label>
+    <label>B1. Principal prioridade empresarial ${req()} ${tip('Qual é a principal prioridade estratégica que deve orientar suas decisões de investimento em IA?')}</label><textarea id="m_b1">${esc(c.b1)}</textarea>
+    <label>B2. Dimensões de valor prioritárias (até 3) ${req()} ${tip('Escolha no máximo 3 dimensões que realmente diferenciam o que gera valor na sua empresa.')}</label>
     <div class="checks">${DIMENSOES_VALOR.map(dim=>`<label><input type="checkbox" class="dim-chk" value="${esc(dim)}" ${sel.some(x=>x===dim||(dim==='Outra'&&x.startsWith('Outra:')))?'checked':''} onchange="checkMaxDim(this)"> ${esc(dim)}</label>`).join('')}</div>
     <input type="text" id="m_b2_outra" value="${esc(outraTxt)}" placeholder="Especifique a outra dimensão..." class="${outraTxt||sel.includes('Outra')?'':'hidden'}" style="margin-top:8px;">
-    <label>B3. Critério próprio de geração de valor ${tip('O que uma iniciativa precisa entregar para justificar recursos e se distinguir de mera experimentação tecnológica?')}</label><textarea id="m_b3">${esc(c.b3)}</textarea>
-    <label>B4. Restrições inegociáveis ${tip('Limites legais, regulatórios, LGPD, segurança, confidencialidade, confiabilidade ou orçamento que não podem ser violados.')}</label><textarea id="m_b4">${esc(c.b4)}</textarea></div>
+    <label>B3. Critério próprio de geração de valor ${req()} ${tip('O que uma iniciativa precisa entregar para justificar recursos e se distinguir de mera experimentação tecnológica?')}</label><textarea id="m_b3">${esc(c.b3)}</textarea>
+    <label>B4. Restrições inegociáveis ${req()} ${tip('Limites legais, regulatórios, LGPD, segurança, confidencialidade, confiabilidade ou orçamento que não podem ser violados.')}</label><textarea id="m_b4">${esc(c.b4)}</textarea></div>
   <div class="card"><h3>Seção C — Avaliação dos Dois Casos Reais</h3><div class="grid-2">${[1,2].map(n=>{
     const des=STATE.desafios[n]||{}, av=STATE.matriz.avaliacoes[n]||{};
     return `<div class="subbox"><h3 style="margin-top:0;">Caso Real ${n}</h3>
-      <label>C1. Nome do desafio</label><input type="text" id="mc_${n}_1" value="${esc(av.c1||des.nome)}">
-      <label>C2. Problema de negócio</label><textarea id="mc_${n}_2">${esc(av.c2||des.problema)}</textarea>
-      <label>C3. Resultado esperado</label><textarea id="mc_${n}_3">${esc(av.c3||des.resultado)}</textarea>
-      <label>C4. Natureza da iniciativa ${tip('Não presuma que IA é sempre a melhor solução — considere também alternativas sem IA ou capacidades estruturantes.')}</label><select id="mc_${n}_4">${optList(NATUREZAS,av.c4)}</select>
-      <label>C5. Alinhamento com critério próprio ${tip('O quanto este caso conversa diretamente com o critério definido em B3?')}</label><select id="mc_${n}_5">${optList(q1,av.c5)}</select>
-      <label>C6. Potencial de geração de valor ${tip('Eixo Y da Matriz 3x3: magnitude do benefício empresarial, independente da facilidade de implantar.')}</label><select id="mc_${n}_6">${optList(q1,av.c6)}</select>
-      <label>C7. Viabilidade técnica ${tip('Disponibilidade de dados, tecnologia, infraestrutura, integrações e competências técnicas.')}</label><select id="mc_${n}_7">${optList(q3,av.c7)}</select>
-      <label>C8. Prontidão organizacional ${tip('Maturidade de processos, pessoas, liderança e capacidade real de adoção no dia a dia.')}</label><select id="mc_${n}_8">${optList(q2,av.c8)}</select>
-      <label>C9. Esforço de implantação ${tip('Recursos, mudanças de processo, tempo de equipe e custos recorrentes de sustentação.')}</label><select id="mc_${n}_9">${optList(q1,av.c9)}</select>
-      <label>C10. Exposição a riscos ${tip('Riscos empresariais, operacionais, regulatórios, jurídicos, éticos ou reputacionais.')}</label><select id="mc_${n}_10">${optList(q2,av.c10)}</select>
-      <label>C11. Restrições e dependências relevantes</label><textarea id="mc_${n}_11">${esc(av.c11)}</textarea>
-      <label>C12. Confiança na avaliação ${tip('Indique se sua avaliação acima está apoiada em evidências reais ou predominantemente em hipóteses.')}</label><select id="mc_${n}_12">${optList(qC,av.c12)}</select>
-      <label>C13. Justificativa da avaliação</label><textarea id="mc_${n}_13">${esc(av.c13)}</textarea>
-      <label>C14. Viabilidade global de implantação ${tip('Eixo X da Matriz 3x3: seu julgamento executivo global (não é média automática de C7–C10).')}</label><select id="mc_${n}_14">${optList(q3,av.c14)}</select></div>`;
+      <label>C1. Nome do desafio ${req()} ${tip('Identificação do desafio recuperado do Bloco 1 para avaliação comparativa sob o mesmo critério.')}</label><input type="text" id="mc_${n}_1" value="${esc(av.c1||des.nome)}">
+      <label>C2. Problema de negócio ${req()} ${tip('Síntese objetiva da dor ou oportunidade empresarial que a iniciativa busca resolver.')}</label><textarea id="mc_${n}_2">${esc(av.c2||des.problema)}</textarea>
+      <label>C3. Resultado esperado ${req()} ${tip('Benefício empresarial concreto esperado quando a capacidade liberada for efetivamente aproveitada pela organização.')}</label><textarea id="mc_${n}_3">${esc(av.c3||des.resultado)}</textarea>
+      <label>C4. Natureza da iniciativa ${req()} ${tip('Não presuma que IA é sempre a melhor solução — considere também alternativas sem IA ou capacidades estruturantes.')}</label><select id="mc_${n}_4">${optList(NATUREZAS,av.c4)}</select>
+      <label>C5. Alinhamento com critério próprio ${req()} ${tip('O quanto este caso conversa diretamente com o critério definido em B3?')}</label><select id="mc_${n}_5">${optList(q1,av.c5)}</select>
+      <label>C6. Potencial de geração de valor ${req()} ${tip('Eixo Y da Matriz 3x3: magnitude do benefício empresarial, independente da facilidade de implantar.')}</label><select id="mc_${n}_6">${optList(q1,av.c6)}</select>
+      <label>C7. Viabilidade técnica ${req()} ${tip('Disponibilidade de dados, tecnologia, infraestrutura, integrações e competências técnicas.')}</label><select id="mc_${n}_7">${optList(q3,av.c7)}</select>
+      <label>C8. Prontidão organizacional ${req()} ${tip('Maturidade de processos, pessoas, liderança e capacidade real de adoção no dia a dia.')}</label><select id="mc_${n}_8">${optList(q2,av.c8)}</select>
+      <label>C9. Esforço de implantação ${req()} ${tip('Recursos, mudanças de processo, tempo de equipe e custos recorrentes de sustentação.')}</label><select id="mc_${n}_9">${optList(q1,av.c9)}</select>
+      <label>C10. Exposição a riscos ${req()} ${tip('Riscos empresariais, operacionais, regulatórios, jurídicos, éticos ou reputacionais.')}</label><select id="mc_${n}_10">${optList(q2,av.c10)}</select>
+      <label>C11. Restrições e dependências relevantes ${req()} ${tip('Condições prévias necessárias (integração de dados, aprovação jurídica, capacitação) e se alguma restrição inegociável ainda não está atendida.')}</label><textarea id="mc_${n}_11">${esc(av.c11)}</textarea>
+      <label>C12. Confiança na avaliação ${req()} ${tip('Indique se sua avaliação acima está apoiada em evidências reais ou predominantemente em hipóteses.')}</label><select id="mc_${n}_12">${optList(qC,av.c12)}</select>
+      <label>C13. Justificativa da avaliação ${req()} ${tip('Razões que sustentam os níveis marcados acima e quais informações relevantes ainda precisam ser levantadas.')}</label><textarea id="mc_${n}_13">${esc(av.c13)}</textarea>
+      <label>C14. Viabilidade global de implantação ${req()} ${tip('Eixo X da Matriz 3x3: seu julgamento executivo global (não é média automática de C7–C10).')}</label><select id="mc_${n}_14">${optList(q3,av.c14)}</select></div>`;
   }).join('')}</div></div>
   <div class="card"><h3>Seção D — Comparação, Matriz Gráfica e Priorização</h3>
     <button class="btn btn-outline no-print" onclick="renderResumoMatriz()">↻ Atualizar Comparação e Matriz</button>
     <div id="matrizComparativoWrap" style="overflow-x:auto;margin-top:10px;"></div><div id="matrizGraficaWrap" style="margin-top:14px;"></div>
-    <label>D1. Priorização ${tip('Considerando critério de valor, restrições e a Matriz 3x3, qual iniciativa merece prioridade agora?')}</label><select id="m_d1">${optList(prioOpts,p.d1)}</select>
-    <label>D2. Justificativa da priorização</label><textarea id="m_d2">${esc(p.d2)}</textarea>
-    <label>D3. Informações que poderiam alterar a priorização</label><textarea id="m_d3">${esc(p.d3)}</textarea>
+    <label>D1. Priorização ${req()} ${tip('Considerando critério de valor, restrições e a Matriz 3x3, qual iniciativa merece prioridade agora?')}</label><select id="m_d1">${optList(prioOpts,p.d1)}</select>
+    <label>D2. Justificativa da priorização ${req()} ${tip('Por que esta escolha representa o melhor uso de capital, talento e atenção da liderança frente à alternativa?')}</label><textarea id="m_d2">${esc(p.d2)}</textarea>
+    <label>D3. Informações que poderiam alterar a priorização ${req()} ${tip('A priorização não é estática: quais novas evidências, custos ou mudanças estratégicas fariam você alterar esta ordem?')}</label><textarea id="m_d3">${esc(p.d3)}</textarea>
     <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="flushAutoSave(true)">Salvar Matriz de Portfólio</button></div></div>`;
   renderResumoMatriz();
 }
@@ -1350,21 +1780,25 @@ function renderDecisoes(){
   <div class="card"><h3>Seção B — Decisão Individual</h3><div class="grid-2">${[1,2].map(n=>{
     const av=STATE.matriz.avaliacoes[n]||{}, des=STATE.desafios[n]||{}, dc=STATE.decisoes.casos[n]||{};
     return `<div class="subbox"><h3 style="margin-top:0;">Caso ${n}: ${esc(av.c1||des.nome||'—')}</h3>
-      <label>B2. Decisão executiva</label><select id="dec_${n}_b2" ${dis}>${optList(DECISOES_OPT,dc.b2)}</select>
-      <label>B3. Justificativa da decisão</label><textarea id="dec_${n}_b3" ${dis}>${esc(dc.b3)}</textarea>
-      <label>B4. Premissa principal</label><textarea id="dec_${n}_b4" ${dis}>${esc(dc.b4)}</textarea>
-      <label>B5. Trade-off assumido</label><textarea id="dec_${n}_b5" ${dis}>${esc(dc.b5)}</textarea>
-      <label>B6. Evidência necessária</label><textarea id="dec_${n}_b6" ${dis}>${esc(dc.b6)}</textarea>
-      <label>B7. Condição de revisão</label><textarea id="dec_${n}_b7" ${dis}>${esc(dc.b7)}</textarea></div>`;
+      <label>B2. Decisão executiva ${req()} ${tip('Investir = avançar/escalar; Iterar = validar/testar antes de escalar; Encerrar = interromper sem cair em sunk costs; Não iniciar = não mobilizar recursos agora.')}</label><select id="dec_${n}_b2" ${dis}>${optList(DECISOES_OPT,dc.b2)}</select>
+      <label>B3. Justificativa da decisão ${req()} ${tip('Fundamente a escolha conectando critério de valor, restrições inegociáveis, prontidão organizacional e evidências disponíveis.')}</label><textarea id="dec_${n}_b3" ${dis}>${esc(dc.b3)}</textarea>
+      <label>B4. Premissa principal ${req()} ${tip('O que precisa ser verdade (sobre dados, adoção, qualidade ou retorno) para que essa decisão produza o resultado esperado?')}</label><textarea id="dec_${n}_b4" ${dis}>${esc(dc.b4)}</textarea>
+      <label>B5. Trade-off assumido ${req()} ${tip('Priorizar significa escolher e renunciar: que oportunidade, velocidade ou alocação de equipe você sacrifica ou adia?')}</label><textarea id="dec_${n}_b5" ${dis}>${esc(dc.b5)}</textarea>
+      <label>B6. Evidência necessária ${req()} ${tip('Qual dado, teste ou indicador concreto precisa ser produzido para reduzir a principal incerteza antes do próximo passo?')}</label><textarea id="dec_${n}_b6" ${dis}>${esc(dc.b6)}</textarea>
+      <label>B7. Condição de revisão ${req()} ${tip('Qual sinal objetivo ou limite de erro/custo faria você mudar de ideia e rever esta decisão?')}</label><textarea id="dec_${n}_b7" ${dis}>${esc(dc.b7)}</textarea></div>`;
   }).join('')}</div></div>
   <div class="card"><h3>Seção C — Síntese de Portfólio</h3>
-    <label>C1. Principal prioridade de alocação de recursos</label><select id="d_c1" ${dis}>${optList(pOpts,dp.c1||mp.d1)}</select>
-    <label>C2. Principal renúncia</label><textarea id="d_c2" ${dis}>${esc(dp.c2)}</textarea>
-    <label>C3. Justificativa final da alocação de recursos</label><textarea id="d_c3" ${dis}>${esc(dp.c3)}</textarea>
+    <label>C1. Principal prioridade de alocação de recursos ${req()} ${tip('Se a organização puder concentrar recursos limitados em apenas uma iniciativa neste momento, qual deve liderar?')}</label><select id="d_c1" ${dis}>${optList(pOpts,dp.c1||mp.d1)}</select>
+    <label>C2. Principal renúncia ${req()} ${tip('Qual iniciativa, oportunidade ou benefício deixará explicitamente de receber recursos em função dessa escolha?')}</label><textarea id="d_c2" ${dis}>${esc(dp.c2)}</textarea>
+    <label>C3. Justificativa final da alocação de recursos ${req()} ${tip('Por que esta alocação é mais defensável que as alternativas considerando critério de valor, restrições, prontidão e trade-offs?')}</label><textarea id="d_c3" ${dis}>${esc(dp.c3)}</textarea>
     <div style="margin:14px 0;padding:10px;background:#F4F4F5;border:1px solid var(--line);"><label style="margin:0;display:flex;gap:8px;align-items:center;cursor:pointer;font-weight:500;"><input type="checkbox" id="d_authMesa" ${dp.autorizadoMesa?'checked':''} style="width:auto;"> Autorizo minha Mesa de Decisão a consultar esta síntese no Debate Crítico 1.</label></div>
     <div class="no-print" style="display:flex;gap:10px;flex-wrap:wrap;">${tr?`<button class="btn" onclick="salvarDecisaoUI(true)">Atualizar Permissão da Mesa</button>`:`<button class="btn btn-outline" onclick="salvarDecisaoUI(false)">Salvar Rascunho</button><button class="btn btn-ok" onclick="salvarDecisaoUI(true)">Concluir e Preservar Pré-Debate</button>`}</div></div>`;
 }
-function salvarDecisaoUI(tr){
+function salvarDecisaoUI(tr, forceSkipValidation){
+  if(!forceSkipValidation && !(tr && STATE.decisoes.travado)){
+    validarEConfirmarEnvio('decisoes', () => salvarDecisaoUI(tr, true), true);
+    return;
+  }
   const p={casos:{1:{},2:{}},criterioValor:STATE.matriz.criterios?.b3||'',restricoes:STATE.matriz.criterios?.b4||'',prioridadeMatriz:STATE.matriz.priorizacao?.d1||'',c1:val('d_c1'),c2:val('d_c2'),c3:val('d_c3'),autorizadoMesa:document.getElementById('d_authMesa').checked};
   [1,2].forEach(n=>{ p.casos[n]={nomeDesafio:STATE.matriz.avaliacoes[n]?.c1||STATE.desafios[n]?.nome||'',natureza:STATE.matriz.avaliacoes[n]?.c4||'',estagio:STATE.desafios[n]?.estagio||'',b2:val(`dec_${n}_b2`),b3:val(`dec_${n}_b3`),b4:val(`dec_${n}_b4`),b5:val(`dec_${n}_b5`),b6:val(`dec_${n}_b6`),b7:val(`dec_${n}_b7`)}; });
   if(tr && !STATE.decisoes.travado && !confirm('Confirmar e preservar versão pré-debate?')) return;
@@ -1372,19 +1806,19 @@ function salvarDecisaoUI(tr){
 }
 
 function renderDebate(){
-  document.getElementById('toolContent').innerHTML=`<div class="card"><div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 2 · DEBATE CRÍTICO 1</div><h2>Rubrica do Debate Crítico 1</h2><label>Autor em análise (${esc(STATE.user.mesa)})</label><select id="deb_autor" onchange="carregarAutorDebate()"><option value="">Selecione um colega da sua mesa...</option>${STATE.colegasMesa.map(c=>`<option value="${esc(c.id)}">${esc(c.nome)} — ${esc(c.empresa)}</option>`).join('')}</select></div>
+  document.getElementById('toolContent').innerHTML=`<div class="card"><div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 2 · DEBATE CRÍTICO 1</div><h2>Rubrica do Debate Crítico 1</h2><label>Autor em análise (${esc(STATE.user.mesa)}) ${req()} ${tip('Ordem circular na Mesa: cada participante apresenta uma vez e atua como relator das contribuições recebidas pelo colega seguinte.')}</label><select id="deb_autor" onchange="carregarAutorDebate()"><option value="">Selecione um colega da sua mesa...</option>${STATE.colegasMesa.map(c=>`<option value="${esc(c.id)}">${esc(c.nome)} — ${esc(c.empresa)}</option>`).join('')}</select></div>
   <div id="debFormWrap" class="hidden"><div class="card"><details open><summary>Síntese do Autor</summary><div id="debSinteseAutor" style="margin-top:8px;"></div></details></div>
   <div class="card"><h3>4 Critérios Oficiais de Contraditório</h3>
-    <label>1. A premissa se sustenta?</label><select id="deb_c1a"><option value="">Selecione...</option><option>Sim.</option><option>Parcialmente.</option><option>Não.</option><option>Informações insuficientes para avaliar.</option></select>
-    <label>Qual premissa questionar?</label><textarea id="deb_c1q"></textarea>
-    <label>2. O critério de valor é aplicável?</label><select id="deb_c2a"><option value="">Selecione...</option><option>Sim.</option><option>Parcialmente.</option><option>Não.</option><option>Informações insuficientes para avaliar.</option></select>
-    <label>Aspecto do critério a questionar</label><textarea id="deb_c2q"></textarea>
-    <label>3. O trade-off declarado é o real?</label><select id="deb_c3a"><option value="">Selecione...</option><option>Sim.</option><option>Parcialmente.</option><option>Não.</option><option>Informações insuficientes para avaliar.</option></select>
-    <label>Renúncia não explicitada</label><textarea id="deb_c3q"></textarea>
-    <label>4. Qual iniciativa a mesa encerraria?</label><select id="deb_c4i"></select>
-    <label>Justificativa</label><textarea id="deb_c4j"></textarea>
-    <label>D1. Principal questionamento</label><textarea id="deb_d1"></textarea>
-    <label>D2. Divergências relevantes (opcional)</label><textarea id="deb_d2"></textarea>
+    <label>1. A premissa se sustenta? ${req()} ${tip('Teste se as premissas sobre qualidade de dados, adoção, conversão de horas em valor, custos recorrentes ou superioridade sobre solução sem IA se sustentam.')}</label><select id="deb_c1a"><option value="">Selecione...</option><option>Sim.</option><option>Parcialmente.</option><option>Não.</option><option>Informações insuficientes para avaliar.</option></select>
+    <label>Qual premissa questionar? ${req()} ${tip('Aponte qual premissa parece frágil ou pouco fundamentada e explique por quê.')}</label><textarea id="deb_c1q"></textarea>
+    <label>2. O critério de valor é aplicável? ${req()} ${tip('Avalie se o critério diferencia geração efetiva de valor empresarial de mera movimentação tecnológica.')}</label><select id="deb_c2a"><option value="">Selecione...</option><option>Sim.</option><option>Parcialmente.</option><option>Não.</option><option>Informações insuficientes para avaliar.</option></select>
+    <label>Aspecto do critério a questionar ${req()} ${tip('Indique que ponto do critério deveria ser esclarecido ou aprimorado (incluindo reconhecer quando não usar IA é melhor).')}</label><textarea id="deb_c2q"></textarea>
+    <label>3. O trade-off declarado é o real? ${req()} ${tip('Verifique se o autor explicitou o custo de oportunidade efetivo: orçamento, capacidade gerencial, equipes e adiamentos.')}</label><select id="deb_c3a"><option value="">Selecione...</option><option>Sim.</option><option>Parcialmente.</option><option>Não.</option><option>Informações insuficientes para avaliar.</option></select>
+    <label>Renúncia não explicitada ${req()} ${tip('Registre qual consequência ou uso alternativo dos recursos ficou oculto na decisão do autor.')}</label><textarea id="deb_c3q"></textarea>
+    <label>4. Qual iniciativa a mesa encerraria? ${req()} ${tip('Entre as iniciativas que o autor decidiu manter, existe alguma cuja continuidade a Mesa não recomendaria?')}</label><select id="deb_c4i"></select>
+    <label>Justificativa ${req()} ${tip('Fundamente por que encerrar, suspender ou não iniciar aquela iniciativa seria mais adequado para a organização.')}</label><textarea id="deb_c4j"></textarea>
+    <label>D1. Principal questionamento ${req()} ${tip('Consolide a provocação com maior potencial de fortalecer ou alterar as escolhas do autor.')}</label><textarea id="deb_d1"></textarea>
+    <label>D2. Divergências relevantes (opcional) ${tip('Sem consenso na Mesa, registre perspectivas distintas ou pontos em que faltam informações.')}</label><textarea id="deb_d2"></textarea>
     <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="salvarRubricaUI()">Salvar Rubrica</button></div></div></div>`;
 }
 function carregarAutorDebate(){
@@ -1401,7 +1835,12 @@ function carregarAutorDebate(){
     ['c1a','c1q','c2a','c2q','c3a','c3q','c4j','d1','d2'].forEach((k,i)=>{ const vals=[r.c1Aval,r.c1Quest,r.c2Aval,r.c2Quest,r.c3Aval,r.c3Quest,r.c4Just,r.d1Principal,r.d2Diverg]; document.getElementById('deb_'+k).value=vals[i]||''; });
   }).withFailureHandler(e=>{ setLoad(false); alert(e.message); }).getDadosParaDebate(AUTH.email,AUTH.pin,AUTH.token,idA);
 }
-function salvarRubricaUI(){
+function salvarRubricaUI(forceSkipValidation){
+  if(!forceSkipValidation){
+    const hasAutor = !!val('deb_autor');
+    validarEConfirmarEnvio('debate', () => salvarRubricaUI(true), hasAutor);
+    return;
+  }
   const d={c1Aval:val('deb_c1a'),c1Quest:val('deb_c1q'),c2Aval:val('deb_c2a'),c2Quest:val('deb_c2q'),c3Aval:val('deb_c3a'),c3Quest:val('deb_c3q'),c4Inic:val('deb_c4i'),c4Just:val('deb_c4j'),d1Principal:val('deb_d1'),d2Diverg:val('deb_d2')};
   setLoad(true); google.script.run.withSuccessHandler(()=>{ setLoad(false); toast('Rubrica salva!'); }).withFailureHandler(e=>{ setLoad(false); alert(e.message); }).salvarRubricaDebate(AUTH.email,AUTH.pin,AUTH.token,val('deb_autor'),d);
 }
@@ -1412,15 +1851,15 @@ function renderPosDebate(){
   const pOpts=[`Caso Real 1 — ${n1}`,`Caso Real 2 — ${n2}`,'Nenhuma das duas iniciativas deveria receber prioridade neste momento.','Informações insuficientes para estabelecer uma prioridade.'];
   document.getElementById('toolContent').innerHTML=`<div class="card"><div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 2 · REVISÃO PÓS-DEBATE</div><h2>Revisão após o Debate Crítico 1</h2>
     ${rub?`<div class="alert alert-warn"><b>Crítica registrada por ${esc(rub.relator)}:</b> ${esc(rub.d1Principal)}</div>`:`<div class="alert">Aguardando registro da Rubrica pela sua Mesa.</div>`}
-    <label>R1. Posição após os questionamentos recebidos</label><select id="r_r1">${optList(['Mantive todas as decisões.','Modifiquei pelo menos uma decisão.','Preciso obter informações adicionais antes de confirmar uma ou mais decisões.'],pd.r1)}</select>
-    <label>R2. Principal questionamento recebido</label><textarea id="r_r2">${esc(pd.r2||rub?.d1Principal)}</textarea>
-    <label>R3. Revisão realizada ou informação adicional necessária</label><textarea id="r_r3">${esc(pd.r3)}</textarea>
-    <label>R4. Justificativa da posição final</label><textarea id="r_r4">${esc(pd.r4)}</textarea>
-    <div class="grid-2"><div><label>Decisão Atualizada — Caso 1</label><select id="r_decC1">${optList(DECISOES_OPT,pd.decAtualC1||STATE.decisoes.casos[1]?.b2)}</select></div>
-    <div><label>Decisão Atualizada — Caso 2</label><select id="r_decC2">${optList(DECISOES_OPT,pd.decAtualC2||STATE.decisoes.casos[2]?.b2)}</select></div></div>
-    <label>Prioridade Atualizada do Portfólio</label><select id="r_prioAtual">${optList(pOpts,pd.prioAtual||dp.c1)}</select>
-    <label>Principal Renúncia Atualizada</label><textarea id="r_renunciaAtual">${esc(pd.renunciaAtual||dp.c2)}</textarea>
-    <label>Justificativa Final Atualizada</label><textarea id="r_justFinalAtual">${esc(pd.justFinalAtual||dp.c3)}</textarea>
+    <label>R1. Posição após os questionamentos recebidos ${req()} ${tip('A autonomia permanece individual: você pode manter as decisões originais, modificar escolhas ou condicionar a novas evidências.')}</label><select id="r_r1">${optList(['Mantive todas as decisões.','Modifiquei pelo menos uma decisão.','Preciso obter informações adicionais antes de confirmar uma ou mais decisões.'],pd.r1)}</select>
+    <label>R2. Principal questionamento recebido ${req()} ${tip('Registre a crítica dos pares que mais contribuiu para testar suas premissas e trade-offs.')}</label><textarea id="r_r2">${esc(pd.r2||rub?.d1Principal)}</textarea>
+    <label>R3. Revisão realizada ou informação adicional necessária ${req()} ${tip('Especifique o que mudou na decisão, prioridade, premissa ou evidências exigidas (o registro original segue preservado).')}</label><textarea id="r_r3">${esc(pd.r3)}</textarea>
+    <label>R4. Justificativa da posição final ${req()} ${tip('Explique por que sua posição final após o Debate Crítico é defensável diante dos questionamentos levantados.')}</label><textarea id="r_r4">${esc(pd.r4)}</textarea>
+    <div class="grid-2"><div><label>Decisão Atualizada — Caso 1 ${req()} ${tip('Mantenha ou atualize a decisão executiva do Caso 1 após refletir sobre o debate na Mesa.')}</label><select id="r_decC1">${optList(DECISOES_OPT,pd.decAtualC1||STATE.decisoes.casos[1]?.b2)}</select></div>
+    <div><label>Decisão Atualizada — Caso 2 ${req()} ${tip('Mantenha ou atualize a decisão executiva do Caso 2 após refletir sobre o debate na Mesa.')}</label><select id="r_decC2">${optList(DECISOES_OPT,pd.decAtualC2||STATE.decisoes.casos[2]?.b2)}</select></div></div>
+    <label>Prioridade Atualizada do Portfólio ${req()} ${tip('Confirme ou ajuste qual iniciativa deve concentrar recursos após o contraditório da Mesa.')}</label><select id="r_prioAtual">${optList(pOpts,pd.prioAtual||dp.c1)}</select>
+    <label>Principal Renúncia Atualizada ${req()} ${tip('Atualize o principal trade-off assumido caso sua prioridade ou escopo tenha mudado.')}</label><textarea id="r_renunciaAtual">${esc(pd.renunciaAtual||dp.c2)}</textarea>
+    <label>Justificativa Final Atualizada ${req()} ${tip('Síntese final da alocação de recursos do portfólio após o Debate Crítico 1.')}</label><textarea id="r_justFinalAtual">${esc(pd.justFinalAtual||dp.c3)}</textarea>
     <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="flushAutoSave(true)">Salvar Revisão Pós-Debate</button></div></div>`;
 }
 function salvarPosDebateUI(){
@@ -1598,16 +2037,16 @@ function renderB3Lab1(){
         <span id="b3_1_tag_${i}">${origemTag}</span>
       </div>
       <div class="grid-2">
-        <div><label>1. Nome da iniciativa</label><input type="text" id="b3_1_nome_${i}" value="${esc(it.nome)}" oninput="syncB3CardTitle(${i})" placeholder="Ex: Assistente de atendimento / Precificação dinâmica"></div>
-        <div><label>2. Dono nomeado (pessoa, não área) ${tip('Uma área não responde; uma pessoa responde pelo uso, qualidade dos dados e manutenção.')}</label><input type="text" id="b3_1_dono_${i}" value="${esc(it.dono)}" placeholder="Quem responde pelo uso, pelos dados e pela manutenção"></div>
+        <div><label>1. Nome da iniciativa ${i<2?req():''} ${tip('Liste até três iniciativas de IA da empresa (você pode usar as iniciativas vivas do Registro de Decisões ou novas iniciativas; iniciativas encerradas ficam fora).')}</label><input type="text" id="b3_1_nome_${i}" value="${esc(it.nome)}" oninput="syncB3CardTitle(${i})" placeholder="Ex: Assistente de atendimento / Precificação dinâmica"></div>
+        <div><label>2. Dono nomeado (pessoa, não área) ${i<2?req():''} ${tip('Uma área não responde; uma pessoa responde pelo uso, qualidade dos dados e manutenção.')}</label><input type="text" id="b3_1_dono_${i}" value="${esc(it.dono)}" placeholder="Quem responde pelo uso, pelos dados e pela manutenção"></div>
       </div>
-      <label>3. Alçada ${tip('Limite de valor, volume ou risco que o dono aprova sozinho e a partir de onde a decisão sobe.')}</label>
+      <label>3. Alçada ${i<2?req():''} ${tip('Limite de valor, volume ou risco que o dono aprova sozinho e a partir de onde a decisão sobe.')}</label>
       <textarea id="b3_1_alc_${i}" placeholder="Até que valor, volume ou risco o dono aprova sozinho, e quem aprova acima disso?">${esc(it.alcada)}</textarea>
-      <label>4. Impacto: o que está em jogo? ${tip('Se toca dados pessoais, clientes, pessoas ou dinheiro, um erro custa caro e exige gate e mais revisão.')}</label>
+      <label>4. Impacto: o que está em jogo? ${i<2?req():''} ${tip('Se toca dados pessoais, clientes, pessoas ou dinheiro, um erro custa caro e exige gate e mais revisão.')}</label>
       <div class="checks-inline">
         ${IMPACTOS_B3.map(imp=>`<label><input type="checkbox" class="b3-imp-${i}" value="${esc(imp)}" ${imps.includes(imp)?'checked':''}> ${esc(imp)}</label>`).join('')}
       </div>
-      <label>Gate (se marcou algum impacto acima) ${tip('Critério objetivo que precisa ser aprovado antes de a iniciativa ir ao ar — e quem aprova.')}</label>
+      <label>Gate (se marcou algum impacto acima) ${i<2?req():''} ${tip('Critério objetivo que precisa ser aprovado antes de a iniciativa ir ao ar — e quem aprova.')}</label>
       <textarea id="b3_1_gate_${i}" placeholder="O que precisa ser aprovado antes de ir ao ar, e por quem?">${esc(it.gate)}</textarea>
     </div>`;
   }).join('')}
@@ -1663,14 +2102,14 @@ function renderB3Lab2(){
         </div>
         ${refStrip([['Alçada (Lab 1)', it.alcada], ['Gate (Lab 1)', it.gate]])}
         <div class="grid-2">
-          <div><label style="margin-top:4px;">O que a IA faz (Autonomia) ${tip('Recomenda = humano decide; Decide = vale salvo revisão; Executa = age no mundo (paga, envia, bloqueia).')}</label><select id="b3_2_aut_${i}">${optList(AUTONOMIA_OPT, a.nivel)}</select></div>
-          <div><label style="margin-top:4px;">Nível de revisão (célula da matriz) ${tip('Guarde revisão total para alto impacto; no restante use exceções, amostragem ou monitoramento para evitar gargalo.')}</label><select id="b3_2_rev_${i}">${optList(REVISAO_OPT, a.revisao)}</select></div>
+          <div><label style="margin-top:4px;">O que a IA faz (Autonomia) ${i<2?req():''} ${tip('Recomenda = humano decide; Decide = vale salvo revisão; Executa = age no mundo (paga, envia, bloqueia).')}</label><select id="b3_2_aut_${i}">${optList(AUTONOMIA_OPT, a.nivel)}</select></div>
+          <div><label style="margin-top:4px;">Nível de revisão (célula da matriz) ${i<2?req():''} ${tip('Guarde revisão total para alto impacto; no restante use exceções, amostragem ou monitoramento para evitar gargalo.')}</label><select id="b3_2_rev_${i}">${optList(REVISAO_OPT, a.revisao)}</select></div>
         </div>
-        <label>Guardrail (limites técnicos e de processo) ${tip('Travas concretas como teto de valor, piso de margem, bloqueio de dados sensíveis ou escalonamento automático.')}</label>
+        <label>Guardrail (limites técnicos e de processo) ${i<2?req():''} ${tip('Travas concretas como teto de valor, piso de margem, bloqueio de dados sensíveis ou escalonamento automático.')}</label>
         <input type="text" id="b3_2_grd_${i}" value="${esc(a.guardrail)}" placeholder="Ex: teto por pedido, piso de margem, não acessa dados de cartão, passa a humano se o cliente pedir...">
       </div>`;
     }).join('')}
-    <label>Zona cinzenta (impacto incerto ou caso fora do padrão)</label>
+    <label>Zona cinzenta (impacto incerto ou caso fora do padrão) ${req()} ${tip('Situações atípicas ou de impacto incerto (ex.: promoção fora da curva, reclamação formal): a IA não decide nem executa — escala para quem tem a alçada.')}</label>
     <input type="text" id="b3_2_zona" value="${esc(l2.zonaCinzenta)}" placeholder="Em que situações a IA não decide nem executa e escala para quem tem a alçada?">
   </div>
 
@@ -1679,40 +2118,40 @@ function renderB3Lab2(){
     ${refStrip(inics.filter(x=>x.nome||x.dono).map((x,idx)=>[`${idx+1}. ${x.nome||'Iniciativa'}`, `Dono: ${x.dono||'—'} · Alçada: ${x.alcada||'—'}`]))}
     <p class="help">Poder sem condição escrita não é usado. Indique <b>quem</b> aciona e <b>quando</b>.</p>
     <div class="grid-3">
-      <div><label>Vetar (impedir antes de valer) ${tip('Preventivo: quem impede uma recomendação/ação fora do padrão ou da alçada antes de valer.')}</label><textarea id="b3_2_vetar" placeholder="Quem veta e em que condição?">${esc(inv.vetar)}</textarea></div>
-      <div><label>Reverter (desfazer o que a IA já fez) ${tip('Corretivo: exige registro e caminho de volta prontos quando um erro é confirmado.')}</label><textarea id="b3_2_reverter" placeholder="Quem reverte, com qual caminho de volta e quando?">${esc(inv.reverter)}</textarea></div>
-      <div><label>Suspender (tirar do ar para investigar) ${tip('Congela a iniciativa em caso de incidente, viés detectado ou dado comprometido — defina quem e em que gatilho.')}</label><textarea id="b3_2_suspender" placeholder="Quem suspende (dono, risco, jurídico) e em qual gatilho?">${esc(inv.suspender)}</textarea></div>
+      <div><label>Vetar (impedir antes de valer) ${req()} ${tip('Preventivo: quem impede uma recomendação/ação fora do padrão ou da alçada antes de valer.')}</label><textarea id="b3_2_vetar" placeholder="Quem veta e em que condição?">${esc(inv.vetar)}</textarea></div>
+      <div><label>Reverter (desfazer o que a IA já fez) ${req()} ${tip('Corretivo: exige registro e caminho de volta prontos quando um erro é confirmado.')}</label><textarea id="b3_2_reverter" placeholder="Quem reverte, com qual caminho de volta e quando?">${esc(inv.reverter)}</textarea></div>
+      <div><label>Suspender (tirar do ar para investigar) ${req()} ${tip('Congela a iniciativa em caso de incidente, viés detectado ou dado comprometido — defina quem e em que gatilho.')}</label><textarea id="b3_2_suspender" placeholder="Quem suspende (dono, risco, jurídico) e em qual gatilho?">${esc(inv.suspender)}</textarea></div>
     </div>
   </div>
 
   <div class="card">
     <h3 style="margin-top:0;">Passo 7 — Registro que reconstrói a decisão (as 4 perguntas dos dilemas)</h3>
     <div class="grid-2">
-      <div><label>1. Informação disponível</label><textarea id="b3_2_reg_inf" placeholder="O que fica guardado sobre o que estava disponível no momento da decisão?">${esc(reg.informacao)}</textarea></div>
-      <div><label>2. Alçada</label><textarea id="b3_2_reg_alc" placeholder="Como fica registrado quem decidiu e se tinha autoridade?">${esc(reg.alcada)}</textarea></div>
-      <div><label>3. Revisão feita</label><textarea id="b3_2_reg_rev" placeholder="Como evidenciar que a revisão humana foi real e não de fachada?">${esc(reg.revisao)}</textarea></div>
-      <div><label>4. Justificativa</label><textarea id="b3_2_reg_jus" placeholder="Como e quando o motivo da decisão (ou recusa) fica registrado?">${esc(reg.justificativa)}</textarea></div>
+      <div><label>1. Informação disponível ${req()} ${tip('1ª pergunta dos dilemas: o que fica guardado sobre os dados, histórico e contexto disponíveis no momento em que a IA recomendou ou decidiu?')}</label><textarea id="b3_2_reg_inf" placeholder="O que fica guardado sobre o que estava disponível no momento da decisão?">${esc(reg.informacao)}</textarea></div>
+      <div><label>2. Alçada ${req()} ${tip('2ª pergunta dos dilemas: como o registro comprova quem aprovou a decisão e se o valor ou risco estava dentro da alçada dessa pessoa?')}</label><textarea id="b3_2_reg_alc" placeholder="Como fica registrado quem decidiu e se tinha autoridade?">${esc(reg.alcada)}</textarea></div>
+      <div><label>3. Revisão feita ${req()} ${tip('3ª pergunta dos dilemas: como evidenciar que a revisão humana foi real e não de fachada (ex.: alterações feitas, alertas ou tempo de revisão)?')}</label><textarea id="b3_2_reg_rev" placeholder="Como evidenciar que a revisão humana foi real e não de fachada?">${esc(reg.revisao)}</textarea></div>
+      <div><label>4. Justificativa ${req()} ${tip('4ª pergunta dos dilemas: em que momento o motivo de aceitar, alterar ou recusar a recomendação da IA fica registrado?')}</label><textarea id="b3_2_reg_jus" placeholder="Como e quando o motivo da decisão (ou recusa) fica registrado?">${esc(reg.justificativa)}</textarea></div>
     </div>
   </div>
 
   <div class="card">
     <h3 style="margin-top:0;">Passo 8 — Monitoramento de erros e vieses</h3>
     ${refStrip(inics.filter(x=>x.nome||x.dono).map((x,idx)=>[`${idx+1}. ${x.nome||'Iniciativa'}`, `Dono: ${x.dono||'—'}${(x.impactos||[]).length ? ' · Impacto: ' + x.impactos.join(', ') : ''}`]))}
-    <label>Como erros e vieses serão monitorados por grupo, e quem olha?</label>
+    <label>Como erros e vieses serão monitorados por grupo, e quem olha? ${req()} ${tip('Viés é erro sistemático na mesma direção (dados, modelo ou viés de automação). Defina métricas de erro, testes por grupo (LGPD art. 20), frequência e o nome de quem acompanha.')}</label>
     <textarea id="b3_2_monit" placeholder="Descreva métricas de erro, hipótese de viés por grupo, frequência e nome/cargo de quem acompanha.">${esc(l2.monitoramento)}</textarea>
   </div>
 
   <div class="card">
     <h3 style="margin-top:0;">Passo 9 — Política mínima em cinco linhas &amp; O que não se delega</h3>
-    <label>Política mínima de uso de IA (em até 5 linhas — cobrindo Shadow AI, dados, gates e aviso de incidentes)</label>
+    <label>Política mínima de uso de IA (em até 5 linhas — cobrindo Shadow AI, dados, gates e aviso de incidentes) ${req()} ${tip('Cubra: ferramenta corporativa aprovada (Shadow AI), separação de dados sensíveis, exigência de dono e gate, via rápida para uso interno sem dados pessoais e reporte sem punição.')}</label>
     <textarea id="b3_2_pol" style="min-height:110px;" placeholder="1. ...\n2. ...\n3. ...\n4. ...\n5. ...">${esc(l2.politica5)}</textarea>
 
     <h3 style="margin-top:18px;">Lista do que não se delega (com nomes de quem decide)</h3>
     <div class="grid-2">
-      <div><label>1. Pessoas (contratar, demitir, avaliar desempenho)</label><textarea id="b3_2_nd_pes" placeholder="Itens + nome de quem decide">${esc(nd.pessoas)}</textarea></div>
-      <div><label>2. O irreversível (contratos, recusas, comunicação pública)</label><textarea id="b3_2_nd_irr" placeholder="Itens + nome de quem decide">${esc(nd.irreversivel)}</textarea></div>
-      <div><label>3. O que exige assinatura (perante cliente, regulador ou conselho)</label><textarea id="b3_2_nd_ass" placeholder="Itens + nome de quem decide">${esc(nd.assinatura)}</textarea></div>
-      <div><label>4. O que a empresa ainda não sabe decidir</label><textarea id="b3_2_nd_nsd" placeholder="Tema ainda em disputa interna que fica fora da IA até decisão formal">${esc(nd.naoSabeDecidir)}</textarea></div>
+      <div><label>1. Pessoas (contratar, demitir, avaliar desempenho) ${req()} ${tip('A máquina opina ("voz, mas não voto"); contratar, demitir e avaliar desempenho exigem alguém com nome decidindo.')}</label><textarea id="b3_2_nd_pes" placeholder="Itens + nome de quem decide">${esc(nd.pessoas)}</textarea></div>
+      <div><label>2. O irreversível (contratos, recusas, comunicação pública) ${req()} ${tip('Ações difíceis ou impossíveis de desfazer (assinar contrato, trocar fornecedor, recusar crédito, comunicado público) — nomeie o responsável.')}</label><textarea id="b3_2_nd_irr" placeholder="Itens + nome de quem decide">${esc(nd.irreversivel)}</textarea></div>
+      <div><label>3. O que exige assinatura (perante cliente, regulador ou conselho) ${req()} ${tip('Decisões em que alguém responde formalmente perante cliente, órgão regulador ou conselho — indique quem assina.')}</label><textarea id="b3_2_nd_ass" placeholder="Itens + nome de quem decide">${esc(nd.assinatura)}</textarea></div>
+      <div><label>4. O que a empresa ainda não sabe decidir ${req()} ${tip('Temas em que objetivo, critério ou custo de errar ainda estão em disputa na diretoria ficam fora da IA até decisão formal.')}</label><textarea id="b3_2_nd_nsd" placeholder="Tema ainda em disputa interna que fica fora da IA até decisão formal">${esc(nd.naoSabeDecidir)}</textarea></div>
     </div>
     <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="flushAutoSave(true)">Salvar Laboratório 2 (Esqueleto completo)</button></div>
   </div>`;
@@ -1758,23 +2197,23 @@ function renderB3Debate2(){
   </div>
   <div class="card">
     <h3 style="margin-top:0;">Ataques da Mesa — 3 perguntas do Teste pelo Avesso</h3>
-    <label>1. Que decisão passaria por essas alçadas sem ser vista?</label>
+    <label>1. Que decisão passaria por essas alçadas sem ser vista? ${req()} ${tip('Teste pelo avesso: cheque brechas como fatiamento de pedidos abaixo do teto ou falta de limite acumulado por período/fornecedor.')}</label>
     ${refStrip([['Suas alçadas (Lab 1)', alcResumo]])}
     <textarea id="b3_d2_q1" placeholder="Anote o que a Mesa apontou...">${esc(d.q1Alcada)}</textarea>
-    <label>2. Num dos dois dilemas, o registro mostraria quem decidiu, com que informação e por quê?</label>
+    <label>2. Num dos dois dilemas, o registro mostraria quem decidiu, com que informação e por quê? ${req()} ${tip('Teste os dois dilemas (rejeitar IA certa vs. aceitar IA errada): se o revisor aprova centenas de casos por dia, a revisão vira carimbo.')}</label>
     ${refStrip([['Seu registro (Lab 2)', regResumo]])}
     <textarea id="b3_d2_q2" placeholder="Anote o que a Mesa apontou sobre revisão real vs. de fachada e rastreabilidade...">${esc(d.q2Registro)}</textarea>
-    <label>3. Onde a política é impossível de cumprir, ou que risco de viés ficou de fora?</label>
+    <label>3. Onde a política é impossível de cumprir, ou que risco de viés ficou de fora? ${req()} ${tip('Regra que ninguém consegue fiscalizar vira papel e empurra o uso para o Shadow AI; verifique também variáveis substitutas de viés (ex.: CEP).')}</label>
     ${refStrip([['Sua política (Lab 2)', l2.politica5], ['Monitoramento de erros/vieses', l2.monitoramento]])}
     <textarea id="b3_d2_q3" placeholder="Anote o que a Mesa apontou sobre política inexequível ou vieses não cobertos...">${esc(d.q3PoliticaVies)}</textarea>
   </div>
   <div class="card">
     <h3 style="margin-top:0;">Reescreva o que não sobreviveu ao debate</h3>
-    <label>1. Qual foi o furo mais grave que a Mesa encontrou no seu esqueleto?</label>
+    <label>1. Qual foi o furo mais grave que a Mesa encontrou no seu esqueleto? ${req()} ${tip('Selecione a vulnerabilidade mais crítica apontada no teste pelo avesso (ex.: revisão de fachada, brecha na alçada ou regra inexequível).')}</label>
     <textarea id="b3_d2_furo">${esc(d.furoGrave)}</textarea>
-    <label>2. Reescreva a parte que ele atinge (dono, alçada, gate, revisão, política ou lista do não delegável)</label>
+    <label>2. Reescreva a parte que ele atinge (dono, alçada, gate, revisão, política ou lista do não delegável) ${req()} ${tip('Reescreva diretamente a regra atingida para fechar o furo. Peças que ficarem pendentes entram depois no Plano AI-first.')}</label>
     <textarea id="b3_d2_reesc" style="min-height:95px;">${esc(d.parteReescrita)}</textarea>
-    <label>3. Rodapé em uma linha: o que mudou e por quê</label>
+    <label>3. Rodapé em uma linha: o que mudou e por quê ${req()} ${tip('Sintetize em uma frase objetiva a correção feita no esqueleto e o motivo.')}</label>
     <input type="text" id="b3_d2_rodape" value="${esc(d.rodape)}" placeholder="Ex: Mudou a revisão da previsão: revisar tudo virava carimbo; passou para revisão por exceção.">
     <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="flushAutoSave(true)">Salvar Debate Crítico 2 &amp; Reescrita</button></div>
   </div>`;
@@ -1803,7 +2242,7 @@ function renderB4Lab1(){
   const b3List = (STATE.b3?.lab1?.iniciativas || []).filter(x => x.nome || x.dono);
   const manhaList = getCasosManhaLista();
   const pickerB3 = (b3List.length || manhaList.length)
-    ? `<div style="margin-bottom:10px;"><label style="margin-top:0;">Continuar com iniciativa do Bloco 3 ou caso da manhã (ou digite uma nova abaixo)</label>
+    ? `<div style="margin-bottom:10px;"><label style="margin-top:0;">Continuar com iniciativa do Bloco 3 ou caso da manhã (ou digite uma nova abaixo) ${tip('O laboratório parte da iniciativa principal em que você decidiu investir. Selecione aqui para puxar dono, alçada e gate, ou digite uma nova iniciativa.')}</label>
        <select data-no-autosave="1" onchange="selecionarOrigemNoB4(this.value)">
          <option value="">Selecionar para reinserir dados...</option>
          ${b3List.length ? `<optgroup label="Do Esqueleto de Governança (Bloco 3)">${b3List.map((x, idx) => `<option value="b3:${idx}">${idx+1}. ${esc(x.nome || 'Sem nome')}${x.dono ? ' · Dono: ' + esc(x.dono) : ''}</option>`).join('')}</optgroup>` : ''}
@@ -1828,8 +2267,8 @@ function renderB4Lab1(){
     <h3 style="margin-top:0;">Passo 1 — Iniciativa e Dono</h3>
     ${pickerB3}
     <div class="grid-2">
-      <div><label>Iniciativa principal</label><input type="text" id="b4_1_inic" value="${esc(inicCur)}" oninput="syncB4Titulo()"></div>
-      <div><label>Dono (do Plano Inicial de Governança)</label><input type="text" id="b4_1_dono" value="${esc(donoCur)}" oninput="syncB4Titulo()"></div>
+      <div><label>Iniciativa principal ${req()} ${tip('A iniciativa escolhida para sair do piloto até a operação plena.')}</label><input type="text" id="b4_1_inic" value="${esc(inicCur)}" oninput="syncB4Titulo()"></div>
+      <div><label>Dono (do Plano Inicial de Governança) ${req()} ${tip('Pessoa nomeada que responde pela iniciativa na operação (não o time de projeto).')}</label><input type="text" id="b4_1_dono" value="${esc(donoCur)}" oninput="syncB4Titulo()"></div>
     </div>
 
     <div class="title-row" style="margin-top:18px;">
@@ -1838,9 +2277,9 @@ function renderB4Lab1(){
     </div>
     <div id="b4_1_gateref"></div>
     <div class="grid-3">
-      <div class="subbox"><label style="margin-top:0;">Etapa 1 — Piloto ${tip('Escopo controlado para aprender. Toda condição para avançar precisa ser mensurável por alguém.')}</label><textarea id="b4_1_piloto" placeholder="Escopo do piloto e condições mensuráveis para avançar...">${esc(pas.piloto)}</textarea></div>
-      <div class="subbox"><label style="margin-top:0;">Etapa 2 — Operação assistida ${tip('Volume real com revisão reforçada. Inclua aqui o gate do Plano Inicial de Governança.')}</label><textarea id="b4_1_assist" placeholder="Volume real com revisão reforçada e condições/gate para avançar...">${esc(pas.assistida)}</textarea></div>
-      <div class="subbox"><label style="margin-top:0;">Etapa 3 — Operação plena ${tip('O novo fluxo vira padrão. Defina quem monitora amostras, alertas e indicadores.')}</label><textarea id="b4_1_plena" placeholder="Novo fluxo como padrão e condições para manter...">${esc(pas.plena)}</textarea></div>
+      <div class="subbox"><label style="margin-top:0;">Etapa 1 — Piloto ${req()} ${tip('Escopo controlado para aprender. Toda condição para avançar precisa ser mensurável por alguém.')}</label><textarea id="b4_1_piloto" placeholder="Escopo do piloto e condições mensuráveis para avançar...">${esc(pas.piloto)}</textarea></div>
+      <div class="subbox"><label style="margin-top:0;">Etapa 2 — Operação assistida ${req()} ${tip('Volume real com revisão reforçada. Inclua aqui o gate do Plano Inicial de Governança.')}</label><textarea id="b4_1_assist" placeholder="Volume real com revisão reforçada e condições/gate para avançar...">${esc(pas.assistida)}</textarea></div>
+      <div class="subbox"><label style="margin-top:0;">Etapa 3 — Operação plena ${req()} ${tip('O novo fluxo vira padrão. Defina quem monitora amostras, alertas e indicadores.')}</label><textarea id="b4_1_plena" placeholder="Novo fluxo como padrão e condições para manter...">${esc(pas.plena)}</textarea></div>
     </div>
 
     <div class="title-row" style="margin-top:18px;">
@@ -1848,10 +2287,10 @@ function renderB4Lab1(){
       <span class="ref-pill b4-live-inic">${esc(liveTxt)}</span>
     </div>
     <div class="grid-2">
-      <div><label>Fluxo</label><textarea id="b4_1_red_fluxo" placeholder="O que muda no processo de ponta a ponta?">${esc(red.fluxo)}</textarea></div>
-      <div><label>Papéis</label><textarea id="b4_1_red_papeis" placeholder="Quem revisa (com que tempo) e quem trata exceções?">${esc(red.papeis)}</textarea></div>
-      <div><label>Exceções</label><textarea id="b4_1_red_exc" placeholder="Regras claras para os casos fora do padrão">${esc(red.excecoes)}</textarea></div>
-      <div><label>Indicadores</label><textarea id="b4_1_red_ind" placeholder="Indicadores que o dono acompanha">${esc(red.indicadores)}</textarea></div>
+      <div><label>Fluxo ${req()} ${tip('O que muda no processo de ponta a ponta para que o ganho fique quando o projeto acabar (ex.: pedido semanal em planilha vira diário por exceção).')}</label><textarea id="b4_1_red_fluxo" placeholder="O que muda no processo de ponta a ponta?">${esc(red.fluxo)}</textarea></div>
+      <div><label>Papéis ${req()} ${tip('Revisão é trabalho: defina quem revisa (com que tempo alocado), quem trata exceções e o que muda no trabalho da equipe.')}</label><textarea id="b4_1_red_papeis" placeholder="Quem revisa (com que tempo) e quem trata exceções?">${esc(red.papeis)}</textarea></div>
+      <div><label>Exceções ${req()} ${tip('Regras escritas para os casos fora do padrão (ex.: promoções, grandes obras, lançamentos) que não seguem o fluxo automático.')}</label><textarea id="b4_1_red_exc" placeholder="Regras claras para os casos fora do padrão">${esc(red.excecoes)}</textarea></div>
+      <div><label>Indicadores ${req()} ${tip('Métricas de resultado e qualidade que o dono acompanha continuamente na operação.')}</label><textarea id="b4_1_red_ind" placeholder="Indicadores que o dono acompanha">${esc(red.indicadores)}</textarea></div>
     </div>
   </div>
 
@@ -1866,13 +2305,13 @@ function renderB4Lab1(){
       const isSetor = i === 2;
       return `<div class="subbox">
         <div style="font-weight:700;font-size:.9rem;color:var(--plum);margin-bottom:6px;">Cenário ${i+1} ${isSetor ? '— Do seu setor' : `— Família ${i+1}`}</div>
-        ${isSetor ? `<input type="hidden" id="b4_1_cfam_${i}" value="Do seu setor">` : `<label style="margin-top:4px;">Família do cenário</label><select id="b4_1_cfam_${i}">${optList(FAMILIAS_CENARIO, cn.familia)}</select>`}
-        <label>Nome do cenário e descrição em duas linhas</label>
+        ${isSetor ? `<input type="hidden" id="b4_1_cfam_${i}" value="Do seu setor">` : `<label style="margin-top:4px;">Família do cenário ${req()} ${tip('Escolha entre as quatro incertezas críticas: baixa adesão da linha de frente, dados fracos, perda/aposentadoria de modelo ou mudança regulatória.')}</label><select id="b4_1_cfam_${i}">${optList(FAMILIAS_CENARIO, cn.familia)}</select>`}
+        <label>Nome do cenário e descrição em duas linhas ${req()} ${tip('Dê um nome neutro que descreva um estado do mundo daqui a 9 a 18 meses (não um evento isolado de um dia).')}</label>
         <textarea id="b4_1_cnome_${i}" placeholder="Ex: Planilha paralela — Metade da equipe refaz o trabalho fora da IA...">${esc(cn.nomeDesc)}</textarea>
         <div class="grid-3">
-          <div><label>Sinal que avisa</label><textarea id="b4_1_csinal_${i}" placeholder="Sinal observável que dispara o alerta">${esc(cn.sinal)}</textarea></div>
-          <div><label>O que muda no roadmap</label><textarea id="b4_1_cmuda_${i}" placeholder="O que segura, antecipa ou adiciona?">${esc(cn.mudaRoadmap)}</textarea></div>
-          <div><label>Como a operação continua</label><textarea id="b4_1_cop_${i}" placeholder="Plano de continuidade / recuo seguro">${esc(cn.operacaoContinua)}</textarea></div>
+          <div><label>Sinal que avisa ${req()} ${tip('Indicador observável com limiar claro que avisa cedo que este cenário está se materializando.')}</label><textarea id="b4_1_csinal_${i}" placeholder="Sinal observável que dispara o alerta">${esc(cn.sinal)}</textarea></div>
+          <div><label>O que muda no roadmap ${req()} ${tip('O que o dono segura, antecipa ou adiciona no caminho até a operação plena quando o sinal dispara.')}</label><textarea id="b4_1_cmuda_${i}" placeholder="O que segura, antecipa ou adiciona?">${esc(cn.mudaRoadmap)}</textarea></div>
+          <div><label>Como a operação continua ${req()} ${tip('Em nenhum cenário a operação para: descreva para qual modo conhecido e seguro ela recua.')}</label><textarea id="b4_1_cop_${i}" placeholder="Plano de continuidade / recuo seguro">${esc(cn.operacaoContinua)}</textarea></div>
         </div>
       </div>`;
     }).join('')}
@@ -1884,12 +2323,12 @@ function renderB4Lab1(){
       <span class="ref-pill b4-live-inic">${esc(liveTxt)}</span>
     </div>
     <p class="help">O primeiro movimento deve valer em <b>todos os cenários</b> e ser uma <b>ação concreta</b> (não a etapa inteira de piloto).</p>
-    <label>Ajustes no roadmap à luz dos cenários</label>
+    <label>Ajustes no roadmap à luz dos cenários ${req()} ${tip('O que precisa vir para antes do piloto (ex.: cláusula de saída e exportação de dados, regra antiga ativa como reserva) para proteger o plano nos 3 cenários?')}</label>
     <textarea id="b4_1_rev" placeholder="O que mudou na ordem ou nas condições do seu roadmap depois de testá-lo nos 3 cenários?">${esc(l1.roadmapRevisado)}</textarea>
     <div class="grid-3">
-      <div><label>Primeiro movimento (uma ação, não a etapa) ${tip('Uma ação concreta que vale em todos os cenários — não confunda com a etapa inteira de piloto.')}</label><textarea id="b4_1_pm_acao" placeholder="Ação concreta imediata">${esc(pm.acao)}</textarea></div>
-      <div><label>Interlocutor ${tip('A pessoa na empresa com quem você fará esse primeiro movimento acontecer.')}</label><textarea id="b4_1_pm_int" placeholder="Com quem na empresa você faz esse movimento acontecer?">${esc(pm.interlocutor)}</textarea></div>
-      <div><label>Marco verificável ${tip('Teste do marco: alguém de fora consegue verificar objetivamente se aconteceu?')}</label><textarea id="b4_1_pm_marco" placeholder="O que alguém de fora consegue verificar para saber se aconteceu?">${esc(pm.marco60d)}</textarea></div>
+      <div><label>Primeiro movimento (uma ação, não a etapa) ${req()} ${tip('Uma ação concreta que vale em todos os cenários — não confunda com a etapa inteira de piloto.')}</label><textarea id="b4_1_pm_acao" placeholder="Ação concreta imediata">${esc(pm.acao)}</textarea></div>
+      <div><label>Interlocutor ${req()} ${tip('A pessoa na empresa com quem você fará esse primeiro movimento acontecer.')}</label><textarea id="b4_1_pm_int" placeholder="Com quem na empresa você faz esse movimento acontecer?">${esc(pm.interlocutor)}</textarea></div>
+      <div><label>Marco verificável ${req()} ${tip('Teste do marco: alguém de fora consegue verificar objetivamente se aconteceu?')}</label><textarea id="b4_1_pm_marco" placeholder="O que alguém de fora consegue verificar para saber se aconteceu?">${esc(pm.marco60d)}</textarea></div>
     </div>
     <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="flushAutoSave(true)">Salvar Laboratório 1 (Roadmap &amp; Cenários)</button></div>
   </div>`;
@@ -1949,14 +2388,14 @@ function renderB4Lab2(){
         ${i===0 ? '<span class="ref-pill">Comece por quem mais perde</span>' : ''}
       </div>
       <div class="grid-3">
-        <div><label style="margin-top:4px;">Público</label><input type="text" id="b4_2_pub_${i}" value="${esc(p.publico)}" placeholder="Ex: Compradores / Atendentes / TI"></div>
-        <div><label style="margin-top:4px;">Quem leva a mensagem</label><input type="text" id="b4_2_quem_${i}" value="${esc(p.quemLeva)}" placeholder="Ex: Dono da iniciativa, gestor direto..."></div>
-        <div><label style="margin-top:4px;">Ordem / Momento</label><input type="text" id="b4_2_ord_${i}" value="${esc(p.ordem)}" placeholder="Ex: 1º, antes do piloto"></div>
+        <div><label style="margin-top:4px;">Público ${req()} ${tip('Escolha 3 públicos atingidos pelo primeiro movimento, começando por quem mais perde e incluindo quem pode travar o piloto.')}</label><input type="text" id="b4_2_pub_${i}" value="${esc(p.publico)}" placeholder="Ex: Compradores / Atendentes / TI"></div>
+        <div><label style="margin-top:4px;">Quem leva a mensagem ${req()} ${tip('O mensageiro importa: use o dono da iniciativa ou gestor direto com credibilidade, evitando delegar a conversa ao RH.')}</label><input type="text" id="b4_2_quem_${i}" value="${esc(p.quemLeva)}" placeholder="Ex: Dono da iniciativa, gestor direto..."></div>
+        <div><label style="margin-top:4px;">Ordem / Momento ${req()} ${tip('Quem mais perde deve ouvir primeiro, antes de saber por terceiros e antes de fechar métricas ou contratos.')}</label><input type="text" id="b4_2_ord_${i}" value="${esc(p.ordem)}" placeholder="Ex: 1º, antes do piloto"></div>
       </div>
       <div class="grid-3">
-        <div><label>O que perde</label><textarea id="b4_2_perde_${i}" placeholder="Leitura honesta do que esse grupo perde">${esc(p.perde)}</textarea></div>
-        <div><label>O que ganha</label><textarea id="b4_2_ganha_${i}" placeholder="Ganho real para esse público">${esc(p.ganha)}</textarea></div>
-        <div><label>Argumento</label><textarea id="b4_2_arg_${i}" placeholder="Argumento ancorado no que o roadmap garante">${esc(p.argumento)}</textarea></div>
+        <div><label>O que perde ${req()} ${tip('Leitura honesta do que este grupo perde na prática: ofício, poder, autonomia, sensação de vigilância ou ficar só com casos difíceis.')}</label><textarea id="b4_2_perde_${i}" placeholder="Leitura honesta do que esse grupo perde">${esc(p.perde)}</textarea></div>
+        <div><label>O que ganha ${req()} ${tip('Benefício concreto para este público (ex.: sair da planilha repetitiva, ganhar autonomia nos casos complexos).')}</label><textarea id="b4_2_ganha_${i}" placeholder="Ganho real para esse público">${esc(p.ganha)}</textarea></div>
+        <div><label>Argumento ${req()} ${tip('Ancore o argumento no que o roadmap e a governança já garantem (ex.: condição de qualidade, regra de reserva, métrica avalia a IA e não a pessoa).')}</label><textarea id="b4_2_arg_${i}" placeholder="Argumento ancorado no que o roadmap garante">${esc(p.argumento)}</textarea></div>
       </div>
     </div>`;
   }).join('')}
@@ -1966,8 +2405,8 @@ function renderB4Lab2(){
     ${refStrip([['O que não se delega — Pessoas (Bloco 3)', ndPes]])}
     <p class="help">Promessa que não se cumpre destrói a conversa seguinte.</p>
     <div class="grid-2">
-      <div><label>O que a empresa PODE prometer</label><textarea id="b4_2_pode" placeholder="Ex: compartilhar ganhos, planejar realocação antes de automatizar, manter decisões sobre pessoas com alguém com nome...">${esc(comp.podePrometer)}</textarea></div>
-      <div><label>O que a empresa NÃO PODE prometer</label><textarea id="b4_2_naopode" placeholder="Ex: que nenhum cargo vai mudar, que o ritmo não mudará, o que depende de cenário externo...">${esc(comp.naoPodePrometer)}</textarea></div>
+      <div><label>O que a empresa PODE prometer ${req()} ${tip('Compromissos sob controle da empresa: compartilhar ganhos, planejar realocação antes de automatizar, dar acesso a ferramentas e manter decisões sobre pessoas com nome.')}</label><textarea id="b4_2_pode" placeholder="Ex: compartilhar ganhos, planejar realocação antes de automatizar, manter decisões sobre pessoas com alguém com nome...">${esc(comp.podePrometer)}</textarea></div>
+      <div><label>O que a empresa NÃO PODE prometer ${req()} ${tip('Promessa que não se cumpre destrói a conversa seguinte: nunca prometa que nenhum cargo mudará ou o que depende de cenário externo.')}</label><textarea id="b4_2_naopode" placeholder="Ex: que nenhum cargo vai mudar, que o ritmo não mudará, o que depende de cenário externo...">${esc(comp.naoPodePrometer)}</textarea></div>
     </div>
     <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="flushAutoSave(true)">Salvar Laboratório 2 (Comunicação)</button></div>
   </div>`;
@@ -2014,15 +2453,15 @@ function renderB4Debate3(){
     ])}
   </div>
   <div class="card">
-    <label style="margin-top:0;">1. Que objeção ficou sem resposta?</label>
+    <label style="margin-top:0;">1. Que objeção ficou sem resposta? ${req()} ${tip('Registre a objeção mais difícil trazida pelas personas resistentes da Mesa (gerente médio, especialista sênior, RH/jurídico, linha de frente ou CFO cético).')}</label>
     <textarea id="b4_d3_obj" placeholder="Anote a objeção realista da Mesa que sua conversa ou roadmap não sustentou...">${esc(d.objecaoSemResposta)}</textarea>
-    <label>2. O que muda no roadmap por causa dela?</label>
+    <label>2. O que muda no roadmap por causa dela? ${req()} ${tip('Ajuste uma condição para avançar, a ordem do primeiro movimento, o ritmo, a resposta a um cenário ou uma promessa.')}</label>
     ${refStrip([['Condições do Piloto (Lab 1)', l1.passagens?.piloto], ['Roadmap revisado (Lab 1)', l1.roadmapRevisado]])}
     <textarea id="b4_d3_muda" style="min-height:90px;" placeholder="Uma condição para avançar, o primeiro movimento, o ritmo, a resposta a um cenário ou uma promessa?">${esc(d.mudaRoadmap)}</textarea>
-    <label>3. Se mudou quem decide ou quem revisa, o que atualizar no Plano Inicial de Governança (Bloco 3)?</label>
+    <label>3. Se mudou quem decide ou quem revisa, o que atualizar no Plano Inicial de Governança (Bloco 3)? ${tip('Caso o debate tenha alterado dono, alçada, gate ou responsável pela revisão, registre aqui a atualização.')}</label>
     ${refStrip([['Governança atual (Bloco 3)', b3Match.dono || b3Match.alcada ? `Dono: ${b3Match.dono||'—'} · Alçada: ${b3Match.alcada||'—'}` : '']])}
     <textarea id="b4_d3_gov" placeholder="Opcional — preencha se houve mudança de dono, alçada ou revisão">${esc(d.atualizaGov)}</textarea>
-    <label>4. Em uma linha no rodapé: o que mudou e por quê</label>
+    <label>4. Em uma linha no rodapé: o que mudou e por quê ${req()} ${tip('Síntese em uma frase da mudança feita no roadmap após enfrentar as áreas resistentes.')}</label>
     <input type="text" id="b4_d3_rodape" value="${esc(d.rodape)}" placeholder="Síntese em uma frase da mudança feita após o Debate Crítico 3">
     <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="flushAutoSave(true)">Salvar Debate Crítico 3 &amp; Ajuste</button></div>
   </div>`;
@@ -2105,17 +2544,17 @@ function renderB5Plano(){
       ['Critério de valor (Bloco 2)', STATE.matriz.criterios?.b3],
       ['Outras iniciativas (para explicitar o que ficou de fora)', outrasInics]
     ])}
-    <label>A iniciativa, por que tem prioridade agora, as premissas e o que ficou de fora</label>
+    <label>A iniciativa, por que tem prioridade agora, as premissas e o que ficou de fora ${req()} ${tip('Explicite a razão de negócio, a robustez nos cenários, as premissas críticas e o que ficou de fora (mesmo iniciativas boas que entram numa segunda onda).')}</label>
     <textarea id="b5_pl_investir" style="min-height:95px;">${esc(pl.ondeInvestir)}</textarea>
 
     <h3>2. A conta — Do ganho ao valor (a conta que o conselho quer ver)</h3>
     <div class="grid-2">
-      <div><label>1. Tarefa — Ganho de tempo ${tip('Horas economizadas por pessoa ou equipe — não pare a conta aqui; converta em processo e linha financeira.')}</label><textarea id="b5_pl_c_tar" placeholder="Horas economizadas por pessoa / equipe">${esc(conta.tarefa)}</textarea></div>
-      <div><label>2. Processo — Valor capturado</label><textarea id="b5_pl_c_proc" placeholder="Prazo, retrabalho, capacidade, qualidade">${esc(conta.processo)}</textarea></div>
-      <div><label>3. Financeiro — Onde aparece (DRE) ${tip('Mostre em qual linha da DRE o ganho aparece: receita, margem, custo ou capital de giro.')}</label><textarea id="b5_pl_c_fin" placeholder="Receita, custo ou capital: em qual linha da DRE aparece?">${esc(conta.financeiro)}</textarea></div>
-      <div><label>4. Custo total — O que se desconta ${tip('Inclua licenças, tokens, integração, tempo de revisão humana, manutenção e treinamento.')}</label><textarea id="b5_pl_c_cus" placeholder="Licenças, tokens, integração, revisão, manutenção, treinamento">${esc(conta.custoTotal)}</textarea></div>
+      <div><label>1. Tarefa — Ganho de tempo ${req()} ${tip('Horas economizadas por pessoa ou equipe — não pare a conta aqui; converta em processo e linha financeira.')}</label><textarea id="b5_pl_c_tar" placeholder="Horas economizadas por pessoa / equipe">${esc(conta.tarefa)}</textarea></div>
+      <div><label>2. Processo — Valor capturado ${req()} ${tip('Como as horas economizadas se convertem em melhoria operacional: redução de prazo, retrabalho, aumento de capacidade ou qualidade.')}</label><textarea id="b5_pl_c_proc" placeholder="Prazo, retrabalho, capacidade, qualidade">${esc(conta.processo)}</textarea></div>
+      <div><label>3. Financeiro — Onde aparece (DRE) ${req()} ${tip('Mostre em qual linha da DRE o ganho aparece: receita, margem, custo ou capital de giro.')}</label><textarea id="b5_pl_c_fin" placeholder="Receita, custo ou capital: em qual linha da DRE aparece?">${esc(conta.financeiro)}</textarea></div>
+      <div><label>4. Custo total — O que se desconta ${req()} ${tip('Inclua licenças, tokens, integração, tempo de revisão humana, manutenção e treinamento.')}</label><textarea id="b5_pl_c_cus" placeholder="Licenças, tokens, integração, revisão, manutenção, treinamento">${esc(conta.custoTotal)}</textarea></div>
     </div>
-    <label>Quando o caixa vira?</label>
+    <label>Quando o caixa vira? ${req()} ${tip('Indique em quanto tempo o ganho líquido acumulado supera o investimento inicial e custos recorrentes (a curva costuma cair antes de subir).')}</label>
     <input type="text" id="b5_pl_c_caixa" value="${esc(conta.caixaVira)}" placeholder="Ex: Acumulado positivo no fim do ano 2 / em X meses após operação assistida">
 
     <h3>3. A evidência que decide</h3>
@@ -2124,22 +2563,22 @@ function renderB5Plano(){
       ['Condições da Operação Assistida (Bloco 4)', l1B4.passagens?.assistida]
     ])}
     <div class="grid-2">
-      <div><label>O que faria TESTAR</label><textarea id="b5_pl_ev_tes" placeholder="Escopo inicial que se pede agora">${esc(ev.testar)}</textarea></div>
-      <div><label>O que faria AMPLIAR</label><textarea id="b5_pl_ev_amp" placeholder="Condições de passagem do roadmap (Bloco 4)">${esc(ev.ampliar)}</textarea></div>
-      <div><label>O que faria REVISAR</label><textarea id="b5_pl_ev_rev" placeholder="Sinais que pedem ajuste antes de avançar">${esc(ev.revisar)}</textarea></div>
-      <div><label>O que faria ENCERRAR</label><textarea id="b5_pl_ev_enc" placeholder="Gatilho claro para parar o investimento">${esc(ev.encerrar)}</textarea></div>
+      <div><label>O que faria TESTAR ${req()} ${tip('Escopo controlado inicial que você pede autorização para rodar agora, com custo limitado.')}</label><textarea id="b5_pl_ev_tes" placeholder="Escopo inicial que se pede agora">${esc(ev.testar)}</textarea></div>
+      <div><label>O que faria AMPLIAR ${req()} ${tip('Deve ser exatamente a mesma condição de passagem definida no roadmap do Bloco 4 (métrica objetiva de erro, adoção ou resultado).')}</label><textarea id="b5_pl_ev_amp" placeholder="Condições de passagem do roadmap (Bloco 4)">${esc(ev.ampliar)}</textarea></div>
+      <div><label>O que faria REVISAR ${req()} ${tip('Faixa intermediária de desempenho que dispara ajuste de modelo, base de dados ou exceções antes de escalar.')}</label><textarea id="b5_pl_ev_rev" placeholder="Sinais que pedem ajuste antes de avançar">${esc(ev.revisar)}</textarea></div>
+      <div><label>O que faria ENCERRAR ${req()} ${tip('Gatilho objetivo de parada (ex.: indicador não melhora após ajuste ou custo recorrente supera o ganho medido) para o conselho saber quando parar.')}</label><textarea id="b5_pl_ev_enc" placeholder="Gatilho claro para parar o investimento">${esc(ev.encerrar)}</textarea></div>
     </div>
   </div>
 
   <div class="card">
     <h3 style="margin-top:0;">4, 5 e 6. Estruturar, Comunicar e Começar (costura dos Blocos 3 e 4)</h3>
-    <label>4. O que estruturar (dono, alçadas, revisão, o que não se delega, processo a redesenhar)</label>
+    <label>4. O que estruturar (dono, alçadas, revisão, o que não se delega, processo a redesenhar) ${req()} ${tip('Costure os elementos do Plano Inicial de Governança (Bloco 3) e do redesenho de fluxo/papéis (Bloco 4), sem reescrever do zero.')}</label>
     ${refStrip([['Reescrita Pós-Debate 2 (Bloco 3)', STATE.b3?.debate2?.rodape], ['Atualização Pós-Debate 3 (Bloco 4)', STATE.b4?.debate3?.atualizaGov]])}
     <textarea id="b5_pl_estrut" style="min-height:85px;">${esc(defEstrut)}</textarea>
-    <label>5. Como comunicar (públicos, ordem e quem leva a mensagem)</label>
+    <label>5. Como comunicar (públicos, ordem e quem leva a mensagem) ${req()} ${tip('Sintetize a sequência de conversas do Plano de Comunicação (Bloco 4), garantindo que quem mais perde ouve primeiro.')}</label>
     ${refStrip([['Ajuste Pós-Debate 3 (Bloco 4)', STATE.b4?.debate3?.rodape]])}
     <textarea id="b5_pl_com" style="min-height:85px;">${esc(defCom)}</textarea>
-    <label>6. Por onde começar (passagens do roadmap e primeiro movimento)</label>
+    <label>6. Por onde começar (passagens do roadmap e primeiro movimento) ${req()} ${tip('Resuma as passagens (piloto → assistida → plena), a reserva operacional e o primeiro movimento concreto.')}</label>
     ${refStrip([['1º Movimento (Bloco 4)', l1B4.primeiroMovimento?.acao]])}
     <textarea id="b5_pl_comecar" style="min-height:85px;">${esc(defComc)}</textarea>
   </div>
@@ -2196,22 +2635,22 @@ function renderB5Pitch(){
   </div>
   <div class="card">
     <h3 style="margin-top:0;">Estrutura do Pitch (4 partes)</h3>
-    <label>1. A aposta — Onde investir, por que agora e o que ficou de fora</label>
+    <label>1. A aposta — Onde investir, por que agora e o que ficou de fora ${req()} ${tip('Em tópicos: qual é a maior perda evitável ou ganho estratégico, por que agora e quais outras iniciativas ficam para depois.')}</label>
     ${refStrip([['Do seu Plano AI-first', pl.ondeInvestir]])}
     <textarea id="b5_pt_aposta">${esc(pt.aposta)}</textarea>
-    <label>2. A conta — Do ganho ao valor, com número, custo total e quando o caixa vira</label>
+    <label>2. A conta — Do ganho ao valor, com número, custo total e quando o caixa vira ${req()} ${tip('Traga um número cobrável pelo conselho: impacto na DRE, custo total (ano 1 + recorrente) e ponto de virada do caixa.')}</label>
     ${refStrip([['Da sua Conta (Plano AI-first)', contaRef]])}
     <textarea id="b5_pt_conta">${esc(pt.conta)}</textarea>
-    <label>3. Como vamos governar e conduzir — Dono, alçadas, o que não delegamos e a conversa de mudança</label>
+    <label>3. Como vamos governar e conduzir — Dono, alçadas, o que não delegamos e a conversa de mudança ${req()} ${tip('Mostre quem responde (dono), qual o limite de autonomia, o que fica fora da IA e como a equipe será envolvida antes do piloto.')}</label>
     ${refStrip([['Estruturar (Plano AI-first)', pl.oQueEstruturar], ['Comunicar (Plano AI-first)', pl.comoComunicar]])}
     <textarea id="b5_pt_gov">${esc(pt.governarConduzir)}</textarea>
-    <label>4. O pedido — Decisão do conselho, responsável e 1º resultado verificável ${tip('Regra de ouro: termine sempre com um pedido claro de decisão/orçamento. Pitch sem pedido vira apresentação.')}</label>
+    <label>4. O pedido — Decisão do conselho, responsável e 1º resultado verificável ${req()} ${tip('Regra de ouro: termine sempre com um pedido claro de decisão/orçamento. Pitch sem pedido vira apresentação.')}</label>
     ${refStrip([['Marco verificável (Bloco 4)', l1B4.primeiroMovimento?.marco60d], ['Evidência para ampliar (Plano)', pl.evidencia?.ampliar]])}
     <textarea id="b5_pt_pedido">${esc(pt.pedido)}</textarea>
   </div>
   <div class="card">
     <h3 style="margin-top:0;">Defesa na Mesa — Perguntas dos "Conselheiros"</h3>
-    <label>Perguntas mais difíceis anotadas pela sua Mesa (sobre premissa, conta ou execução)</label>
+    <label>Perguntas mais difíceis anotadas pela sua Mesa (sobre premissa, conta ou execução) ${req()} ${tip('Anote as objeções de conselheiro feitas pela sua Mesa (sobre premissas, linha de base financeira ou risco de fornecedor/execução).')}</label>
     <p class="help">Registre as perguntas mais difíceis trazidas pela Mesa para fortalecer a defesa e a execução do seu plano.</p>
     <textarea id="b5_pt_perg" style="min-height:95px;" placeholder="Registre aqui as perguntas entregues pela Mesa ao fim da sua defesa...">${esc(pt.perguntasMesa)}</textarea>
     <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="flushAutoSave(true)">Salvar Pitch &amp; Perguntas da Mesa</button></div>
@@ -2270,8 +2709,8 @@ function renderLL(k){
     <details><summary>Consultar meus registros anteriores do Learning Log</summary>
       <table><tr><th>Campo</th><th>Reflexão</th><th>Status</th></tr>${all}</table>
     </details>
-    <label>${esc(sp.q1)}</label><textarea id="ll_q1">${esc(reg.q1)}</textarea>
-    <label>${esc(sp.q2)}</label><textarea id="ll_q2">${esc(reg.q2)}</textarea>
+    <label>${esc(sp.q1)} ${req()} ${sp.tip1 ? tip(sp.tip1) : ''}</label><textarea id="ll_q1">${esc(reg.q1)}</textarea>
+    <label>${esc(sp.q2)} ${req()} ${sp.tip2 ? tip(sp.tip2) : ''}</label><textarea id="ll_q2">${esc(reg.q2)}</textarea>
     <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="flushAutoSave(true)">Salvar ${esc(sp.campo)}</button></div>
   </div>`;
 }
