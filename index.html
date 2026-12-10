@@ -187,6 +187,8 @@
   
   /* Asterisco obrigatório (*) e Ícone de informação (i) */
   .req-star { color:#DC2626; font-weight:700; margin-left:3px; font-size:0.95em; }
+  .req-legend { display:inline-flex; align-items:center; gap:6px; font-family:var(--mono); font-size:0.75rem; color:#52525B; background:#FAFAFA; border:1px solid var(--line-strong); border-left:3px solid #DC2626; padding:6px 11px; border-radius:3px; margin:8px 0 6px; }
+  .req-legend .req-star { margin-left:0; font-size:0.95rem; line-height:1; }
   .info-tip { display:inline-flex; align-items:center; justify-content:center; width:17px; height:17px; margin-left:6px; font-family:Georgia,serif; font-style:italic; font-size:0.74rem; font-weight:700; color:var(--plum); background:#EFEBF7; border:1px solid #C8BEDD; border-radius:99px; cursor:help; vertical-align:middle; transition:all .15s; user-select:none; line-height:1; }
   .info-tip:hover, .info-tip:focus { background:var(--plum); color:#fff; border-color:var(--plum); outline:none; }
   #tipPop { position:fixed; z-index:1200; max-width:340px; background:var(--plum); color:#fff; font-family:var(--sans); font-size:0.78rem; line-height:1.42; padding:9px 12px; border-radius:4px; border-left:3px solid var(--mint); box-shadow:0 8px 24px rgba(24,24,27,0.22); pointer-events:none; display:none; }
@@ -326,6 +328,7 @@
       <button class="auth-tab active" id="tabBtnCad" onclick="toggleAuthMode('cadastro')">Primeiro acesso (Cadastrar)</button>
       <button class="auth-tab" id="tabBtnLog" onclick="toggleAuthMode('login')">Já tenho cadastro (Entrar)</button>
     </div>
+    <div class="req-legend no-print" style="display:flex;margin-bottom:12px;"><span class="req-star">*</span> <span>Itens marcados com <b>*</b> são obrigatórios.</span></div>
 
     <div id="authErrBox" class="alert alert-warn hidden"></div>
     <div id="formCadastro">
@@ -1596,22 +1599,41 @@ function openTool(id){
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
+function injetarIndicativoObrigatorios(){
+  const tc = document.getElementById('toolContent');
+  if(!tc) return;
+  tc.querySelectorAll('.req-legend-auto').forEach(el => el.remove());
+  if(!tc.querySelector('.req-star')) return;
+  const firstCard = tc.querySelector('.card');
+  if(!firstCard) return;
+  const legend = document.createElement('div');
+  legend.className = 'req-legend req-legend-auto no-print';
+  legend.innerHTML = '<span class="req-star">*</span> <span>Itens marcados com <b>*</b> são obrigatórios.</span>';
+  const anchor = firstCard.querySelector('h2') || firstCard.firstElementChild;
+  if(anchor && anchor.nextSibling){
+    firstCard.insertBefore(legend, anchor.nextSibling);
+  } else {
+    firstCard.appendChild(legend);
+  }
+}
+
 function renderTool(id){
-  if(id==='desafios') return renderDesafios();
-  if(id==='matriz') return renderMatriz();
-  if(id==='decisoes') return renderDecisoes();
-  if(id==='debate') return renderDebate();
-  if(id==='pos_debate') return renderPosDebate();
-  if(id==='b3_lab1') return renderB3Lab1();
-  if(id==='b3_lab2') return renderB3Lab2();
-  if(id==='b3_debate2') return renderB3Debate2();
-  if(id==='b4_lab1') return renderB4Lab1();
-  if(id==='b4_lab2') return renderB4Lab2();
-  if(id==='b4_debate3') return renderB4Debate3();
-  if(id==='b5_plano') return renderB5Plano();
-  if(id==='b5_pitch') return renderB5Pitch();
-  if(id==='relatorio_final') return renderRelatorioFinal();
-  if(id.startsWith('ll_')) return renderLL(id.replace('ll_',''));
+  if(id==='desafios') renderDesafios();
+  else if(id==='matriz') renderMatriz();
+  else if(id==='decisoes') renderDecisoes();
+  else if(id==='debate') renderDebate();
+  else if(id==='pos_debate') renderPosDebate();
+  else if(id==='b3_lab1') renderB3Lab1();
+  else if(id==='b3_lab2') renderB3Lab2();
+  else if(id==='b3_debate2') renderB3Debate2();
+  else if(id==='b4_lab1') renderB4Lab1();
+  else if(id==='b4_lab2') renderB4Lab2();
+  else if(id==='b4_debate3') renderB4Debate3();
+  else if(id==='b5_plano') renderB5Plano();
+  else if(id==='b5_pitch') renderB5Pitch();
+  else if(id==='relatorio_final') renderRelatorioFinal();
+  else if(id.startsWith('ll_')) renderLL(id.replace('ll_',''));
+  injetarIndicativoObrigatorios();
 }
 
 /* ==================== HELPERS DE CONTEXTO (MANHÃ -> TARDE) ==================== */
@@ -1655,7 +1677,7 @@ function htmlResumoConsultaB4(){
 
 /* ==================== BLOCOS 1 E 2 (MANHÃ — MANTIDOS INTACTOS) ==================== */
 function renderDesafios(){
-  let html = `<div class="card"><div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 1 · FORMULÁRIO</div><h2>Registro dos Desafios Organizacionais Reais</h2><p class="help">Identifique <b>dois desafios reais</b> da sua organização. Não inclua dados confidenciais. Passe o mouse (ou toque) no <b>*</b> para ver orientações de cada campo. Suas respostas são salvas automaticamente.</p><div class="alert"><b>Participante:</b> ${esc(STATE.user.nome)} · ${esc(STATE.user.empresa)} (${esc(STATE.user.cargo)}) · ${esc(STATE.user.mesa)}</div></div>`;
+  let html = `<div class="card"><div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 1 · FORMULÁRIO</div><h2>Registro dos Desafios Organizacionais Reais</h2><p class="help">Identifique <b>dois desafios reais</b> da sua organização. Não inclua dados confidenciais. Passe o mouse (ou toque) no ícone <b>i</b> para ver orientações de cada campo. Suas respostas são salvas automaticamente.</p><div class="alert"><b>Participante:</b> ${esc(STATE.user.nome)} · ${esc(STATE.user.empresa)} (${esc(STATE.user.cargo)}) · ${esc(STATE.user.mesa)}</div></div>`;
   [1,2].forEach(n=>{
     const d=STATE.desafios[n]||{};
     html += `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;"><h3 style="margin:0;">Caso Real ${n}</h3><span id="des_badge_${n}" class="st-tag ${d.idCaso?'st-ok':'st-warn'}">${d.idCaso?'SALVO EM '+esc(d.ultimaAtualizacao):'PENDENTE'}</span></div>
