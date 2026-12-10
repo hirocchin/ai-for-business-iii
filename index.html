@@ -184,6 +184,44 @@
   #toast { position:fixed; bottom:20px; right:20px; background:var(--plum); color:#fff; font-family:var(--mono); font-size:0.8rem; padding:12px 18px; border-left:3px solid var(--mint); z-index:999; display:none; }
   #loader { position:fixed; inset:0; background:rgba(255,255,255,0.75); display:none; align-items:center; justify-content:center; z-index:998; font-family:var(--mono); font-size:0.88rem; color:var(--plum); }
 
+  
+  /* Tooltips interativos no * */
+  .req-tip { display:inline-flex; align-items:center; justify-content:center; min-width:17px; height:17px; padding:0 4px; margin-left:5px; font-family:var(--mono); font-size:0.75rem; font-weight:700; color:var(--plum); background:#EFEBF7; border:1px solid #C8BEDD; border-radius:99px; cursor:help; vertical-align:middle; transition:all .15s; user-select:none; }
+  .req-tip:hover, .req-tip:focus { background:var(--plum); color:#fff; border-color:var(--plum); outline:none; }
+  #tipPop { position:fixed; z-index:1200; max-width:300px; background:var(--plum); color:#fff; font-family:var(--sans); font-size:0.78rem; line-height:1.42; padding:9px 12px; border-radius:4px; border-left:3px solid var(--mint); box-shadow:0 8px 24px rgba(24,24,27,0.22); pointer-events:none; display:none; }
+
+  /* Indicador de salvamento automático */
+  .ws-right { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .autosave-pill { display:inline-flex; align-items:center; gap:6px; font-family:var(--mono); font-size:0.72rem; padding:5px 10px; border-radius:3px; border:1px solid var(--line-strong); background:#fff; color:var(--muted); }
+  .autosave-pill.as-saved { background:var(--ok-bg); color:var(--ok-ink); border-color:#A7F3D0; }
+  .autosave-pill.as-syncing { background:#F4F3F7; color:var(--plum); border-color:#DCD6E8; }
+  .autosave-pill.as-local { background:var(--warn-bg); color:var(--warn-ink); border-color:#FDE68A; }
+  .autosave-pill.as-err { background:#FEF2F2; color:#991B1B; border-color:#FECACA; }
+
+  /* Matriz 3x3 com Eixos X e Y explícitos */
+  .mx-wrap { margin-top:14px; border:1px solid var(--line); background:#fff; padding:16px; }
+  .mx-title { font-family:var(--mono); font-size:0.74rem; font-weight:600; color:var(--plum); margin-bottom:12px; letter-spacing:0.04em; }
+  .mx-chart { display:grid; grid-template-columns:30px 1fr; gap:10px; align-items:stretch; }
+  .mx-y-axis { display:flex; align-items:center; justify-content:center; border-right:2px solid var(--plum); padding-right:6px; position:relative; }
+  .mx-y-axis::before { content:'▲'; position:absolute; top:-6px; right:-7px; font-size:10px; color:var(--plum); }
+  .mx-y-axis span { writing-mode:vertical-rl; transform:rotate(180deg); font-family:var(--mono); font-size:0.69rem; font-weight:700; letter-spacing:0.08em; color:var(--plum); text-transform:uppercase; white-space:nowrap; }
+  .mx-grid { display:grid; grid-template-columns:64px 1fr 1fr 1fr; gap:6px; }
+  @media(max-width:600px){ .mx-grid{ grid-template-columns:48px 1fr 1fr 1fr; gap:4px; } }
+  .mx-ylbl { display:flex; align-items:center; justify-content:flex-end; padding-right:8px; font-family:var(--mono); font-size:0.73rem; font-weight:700; color:var(--plum); }
+  .mx-xlbl { text-align:center; padding-top:4px; font-family:var(--mono); font-size:0.73rem; font-weight:700; color:var(--plum); }
+  .mx-cell { border:1px solid var(--line-strong); border-radius:3px; padding:8px; min-height:82px; font-size:0.77rem; background:#fff; display:flex; flex-direction:column; gap:4px; }
+  .mx-cell-lbl { font-family:var(--mono); font-size:0.65rem; text-transform:uppercase; color:var(--muted); letter-spacing:0.03em; }
+  .mx-qw { background:#ECFDF5; border-color:#A7F3D0; }
+  .mx-qw .mx-cell-lbl { color:#065F46; font-weight:600; }
+  .mx-est { background:#F4F3F7; border-color:#D6CEE6; }
+  .mx-est .mx-cell-lbl { color:var(--plum); font-weight:600; }
+  .mx-sel { background:#F8FAFC; border-color:#CBD5E1; }
+  .mx-desp { background:#F4F4F5; border-color:#D4D4D8; }
+  .mx-x-axis { margin-top:8px; margin-left:70px; border-top:2px solid var(--plum); padding-top:6px; text-align:center; position:relative; }
+  @media(max-width:600px){ .mx-x-axis{ margin-left:52px; } }
+  .mx-x-axis::after { content:'▶'; position:absolute; top:-8px; right:-5px; font-size:10px; color:var(--plum); }
+  .mx-x-axis span { font-family:var(--mono); font-size:0.69rem; font-weight:700; letter-spacing:0.08em; color:var(--plum); text-transform:uppercase; }
+
   @media print {
     * { -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
     .no-print, .topbar, .site-footer, .hero, .ws-bar, .btn, .btn-mint, .report-banner { display:none !important; }
@@ -199,6 +237,7 @@
 
 <div id="loader">Sincronizando com a base da turma...</div>
 <div id="toast"></div>
+<div id="tipPop" role="tooltip"></div>
 
 <!-- MODAL DO ADMINISTRADOR -->
 <div id="adminModal" class="modal-backdrop hidden no-print" onclick="if(event.target===this) fecharModal()">
@@ -260,21 +299,22 @@
 
     <div id="formCadastro">
       <p class="help">Cadastro único por nome e e-mail. Suas respostas ficam isoladas na sua conta e pré-preenchem automaticamente os blocos seguintes.</p>
-      <label>Nome completo *</label><input type="text" id="cad_nome" placeholder="Ex: Maria Clara Mendes">
-      <label>E-mail (será seu login) *</label><input type="email" id="cad_email" placeholder="nome@empresa.com">
+      <label>Nome completo <span class="req-tip" tabindex="0" data-tip="Use seu nome completo. Ele identifica seus artefatos, sua Mesa de Decisão e seu PDF final.">*</span></label><input type="text" id="cad_nome" placeholder="Ex: Maria Clara Mendes">
+      <label>E-mail (será seu login) <span class="req-tip" tabindex="0" data-tip="Informe o mesmo e-mail cadastrado na turma/Adalove para manter seu histórico isolado.">*</span></label><input type="email" id="cad_email" placeholder="nome@empresa.com">
       <div class="grid-2">
-        <div><label>Empresa / Organização *</label><input type="text" id="cad_empresa"></div>
-        <div><label>Cargo *</label><input type="text" id="cad_cargo"></div>
+        <div><label>Empresa / Organização <span class="req-tip" tabindex="0" data-tip="Nome da organização sobre a qual você analisará os desafios reais da imersão.">*</span></label><input type="text" id="cad_empresa"></div>
+        <div><label>Cargo <span class="req-tip" tabindex="0" data-tip="Sua função executiva atual (ex.: Diretor de Operações, CFO, Head de Produto).">*</span></label><input type="text" id="cad_cargo"></div>
       </div>
       <div class="grid-2">
-        <div><label>Setor de atuação *</label><input type="text" id="cad_setor" placeholder="Ex: Financeiro, Indústria, Varejo"></div>
-        <div><label>Mesa de Decisão *</label><select id="cad_mesa"><option value="">Selecione...</option><option>Mesa 1</option><option>Mesa 2</option><option>Mesa 3</option><option>Mesa 4</option><option>Mesa 5</option></select></div>
+        <div><label>Setor de atuação <span class="req-tip" tabindex="0" data-tip="Indústria, Varejo, Saúde, Financeiro, Educação, Tecnologia, Serviços etc.">*</span></label><input type="text" id="cad_setor" placeholder="Ex: Financeiro, Indústria, Varejo"></div>
+        <div><label>Mesa de Decisão <span class="req-tip" tabindex="0" data-tip="Número da mesa física em sala para os Debates Críticos.">*</span></label><select id="cad_mesa"><option value="">Selecione...</option><option>Mesa 1</option><option>Mesa 2</option><option>Mesa 3</option><option>Mesa 4</option><option>Mesa 5</option></select></div>
       </div>
-      <label>Crie um PIN numérico (4 dígitos) *</label><input type="password" id="cad_pin" inputmode="numeric" maxlength="8" placeholder="Ex: 1234">
+      <label>Crie um PIN numérico (4 dígitos) <span class="req-tip" tabindex="0" data-tip="Senha simples de 4 números para acessar sua conta em qualquer aba ou dispositivo.">*</span></label><input type="password" id="cad_pin" inputmode="numeric" maxlength="8" placeholder="Ex: 1234">
       <div style="margin-top:18px;"><button class="btn" style="width:100%" onclick="fazerCadastro()">Criar cadastro e acessar Materiais →</button></div>
     </div>
 
     <div id="formLogin" class="hidden">
+      <div id="adaloveHint" class="alert alert-ok hidden"></div>
       <p class="help">Informe seu e-mail e PIN para recuperar todos os seus blocos salvos.</p>
       <label>E-mail *</label><input type="email" id="log_email" placeholder="nome@empresa.com">
       <label>PIN *</label><input type="password" id="log_pin" inputmode="numeric" maxlength="16" onkeydown="if(event.key==='Enter') fazerLogin()">
@@ -303,7 +343,11 @@
 <main class="wrap hidden" id="viewTool">
   <div class="ws-bar no-print">
     <button class="btn btn-outline" onclick="voltarMateriais()">← Voltar para Materiais</button>
-    <button class="btn btn-outline" id="btnPrintTop" onclick="imprimirSimples()">Imprimir / Salvar PDF</button>
+    <div class="ws-right">
+      <span id="autoSavePill" class="autosave-pill hidden"></span>
+      <button class="btn btn-outline btn-sm hidden" id="btnSaveNowTop" onclick="flushAutoSave(true)">Salvar agora</button>
+      <button class="btn btn-outline btn-sm" id="btnPrintTop" onclick="imprimirSimples()">Imprimir / PDF</button>
+    </div>
   </div>
   <div id="toolContent"></div>
 </main>
@@ -454,13 +498,470 @@ function val(id){ return (document.getElementById(id)?.value||'').trim(); }
 function isLib(k, cfg){ const v=((cfg||STATE?.config)?.[k]||'NAO'); return v==='SIM'||v==='LIBERADO'; }
 function findItemMeta(toolId){ for(const b of BLOCKS_DEF) for(const it of b.items) if(it.id===toolId) return { bloco:b.eyebrow+' — '+b.title, ...it }; return { bloco:'', name:toolId }; }
 function optList(arr, cur){ return '<option value="">Selecione...</option>' + arr.map(x=>`<option ${cur===x?'selected':''}>${esc(x)}</option>`).join(''); }
+function tip(msg){ return `<span class="req-tip" tabindex="0" data-tip="${esc(msg)}" aria-label="${esc(msg)}">*</span>`; }
+
+/* ==================== TOOLTIPS FLUTUANTES (HOVER / FOCUS / TAP NO *) ==================== */
+let TIP_ACTIVE_EL = null;
+function showTipPop(el){
+  const msg = el?.getAttribute('data-tip');
+  const pop = document.getElementById('tipPop');
+  if(!msg || !pop) return;
+  TIP_ACTIVE_EL = el;
+  pop.textContent = msg;
+  pop.style.display = 'block';
+  const r = el.getBoundingClientRect();
+  const pw = pop.offsetWidth, ph = pop.offsetHeight;
+  let left = r.left + (r.width / 2) - (pw / 2);
+  left = Math.max(10, Math.min(left, window.innerWidth - pw - 10));
+  let top = r.top - ph - 8;
+  if(top < 10) top = r.bottom + 8;
+  pop.style.left = left + 'px';
+  pop.style.top = top + 'px';
+}
+function hideTipPop(){
+  const pop = document.getElementById('tipPop');
+  if(pop) pop.style.display = 'none';
+  TIP_ACTIVE_EL = null;
+}
+function initTipListeners(){
+  document.addEventListener('mouseover', e => { const t = e.target.closest('.req-tip'); if(t) showTipPop(t); });
+  document.addEventListener('mouseout', e => { const t = e.target.closest('.req-tip'); if(t) hideTipPop(); });
+  document.addEventListener('focusin', e => { const t = e.target.closest('.req-tip'); if(t) showTipPop(t); });
+  document.addEventListener('focusout', e => { const t = e.target.closest('.req-tip'); if(t) hideTipPop(); });
+  document.addEventListener('click', e => {
+    const t = e.target.closest('.req-tip');
+    if(t){ e.preventDefault(); e.stopPropagation(); if(TIP_ACTIVE_EL === t) hideTipPop(); else showTipPop(t); }
+    else if(TIP_ACTIVE_EL) hideTipPop();
+  });
+  window.addEventListener('scroll', hideTipPop, true);
+}
+
+/* ==================== ENGINE DE SALVAMENTO AUTOMÁTICO HÍBRIDO (LOCAL + NUVEM) ==================== */
+let AS_TIMER = null, AS_DIRTY = false, AS_INFLIGHT = false, AS_RESAVE = false;
+const AUTOSAVE_DEBOUNCE_MS = 4500;
+
+function isAutoSaveTool(toolId){
+  if(!toolId || toolId === 'relatorio_final') return false;
+  if(toolId === 'decisoes' && STATE?.decisoes?.travado) return false;
+  if(toolId === 'debate') return false; // rubrica depende do colega selecionado
+  return true;
+}
+
+function draftStorageKey(toolId){
+  return 'ai4b_v4_draft_' + (AUTH.email || 'anon') + '_' + toolId;
+}
+
+function nowHHMMLocal(){
+  const d = new Date();
+  return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+}
+
+function setAutoSaveUI(kind, msg){
+  const el = document.getElementById('autoSavePill');
+  if(!el) return;
+  if(!kind){ el.className = 'autosave-pill hidden'; el.textContent = ''; return; }
+  el.className = 'autosave-pill as-' + kind;
+  el.textContent = msg;
+}
+
+function snapshotToolDOM(){
+  const root = document.getElementById('toolContent');
+  if(!root) return null;
+  const byId = {}, chks = [];
+  root.querySelectorAll('input, select, textarea').forEach(el => {
+    if(el.disabled) return;
+    if(el.id){
+      byId[el.id] = (el.type === 'checkbox') ? el.checked : el.value;
+    } else if(el.type === 'checkbox'){
+      chks.push([el.className, el.value, el.checked]);
+    }
+  });
+  return { ts: Date.now(), byId, chks };
+}
+
+function saveLocalDraft(toolId){
+  if(!isAutoSaveTool(toolId) || !AUTH.email) return;
+  try {
+    const snap = snapshotToolDOM();
+    if(snap) localStorage.setItem(draftStorageKey(toolId), JSON.stringify(snap));
+  } catch(e){}
+}
+
+function clearLocalDraft(toolId){
+  if(!AUTH.email || !toolId) return;
+  try { localStorage.removeItem(draftStorageKey(toolId)); } catch(e){}
+}
+
+function restoreLocalDraftIfAny(toolId){
+  if(!isAutoSaveTool(toolId) || !AUTH.email) return false;
+  let raw = null;
+  try { raw = localStorage.getItem(draftStorageKey(toolId)); } catch(e){}
+  if(!raw) return false;
+  let snap = null;
+  try { snap = JSON.parse(raw); } catch(e){ return false; }
+  if(!snap || !snap.byId) return false;
+
+  const root = document.getElementById('toolContent');
+  if(!root) return false;
+  Object.keys(snap.byId).forEach(id => {
+    const el = document.getElementById(id);
+    if(!el || el.disabled) return;
+    if(el.type === 'checkbox') el.checked = !!snap.byId[id];
+    else el.value = snap.byId[id];
+  });
+  if(Array.isArray(snap.chks)){
+    snap.chks.forEach(([cls, v, checked]) => {
+      root.querySelectorAll('input[type="checkbox"]').forEach(el => {
+        if(!el.id && el.className === cls && el.value === v) el.checked = !!checked;
+      });
+    });
+  }
+  // Sincroniza elementos dependentes da tela restaurada
+  if(toolId === 'desafios'){
+    [1,2].forEach(n => {
+      const est = val(`des_${n}_est`);
+      const outEl = document.getElementById(`des_${n}_outro`);
+      if(outEl) outEl.classList.toggle('hidden', !est.startsWith('H.'));
+    });
+  } else if(toolId === 'matriz'){
+    const hasOutra = [...document.querySelectorAll('.dim-chk')].some(x => x.value === 'Outra' && x.checked);
+    const outM = document.getElementById('m_b2_outra');
+    if(outM) outM.classList.toggle('hidden', !hasOutra);
+    renderResumoMatriz();
+  } else if(toolId === 'b3_lab1'){
+    [0,1,2].forEach(i => syncB3CardTitle(i));
+  } else if(toolId === 'b4_lab1'){
+    syncB4Titulo();
+  }
+  return true;
+}
+
+function collectToolPayload(toolId){
+  if(toolId === 'desafios'){
+    const out = {};
+    [1,2].forEach(n => {
+      out[n] = {
+        nome: val(`des_${n}_nome`), problema: val(`des_${n}_prob`), relevancia: val(`des_${n}_rel`),
+        estagio: val(`des_${n}_est`), outroEstagio: val(`des_${n}_outro`),
+        resultado: val(`des_${n}_res`), obstaculos: val(`des_${n}_obs`), decisaoPendente: val(`des_${n}_dec`)
+      };
+    });
+    return out;
+  }
+  if(toolId === 'matriz') return lerMatrizDOM();
+  if(toolId === 'decisoes'){
+    if(STATE.decisoes.travado) return null;
+    const p = {
+      casos: { 1:{}, 2:{} },
+      criterioValor: STATE.matriz.criterios?.b3 || '',
+      restricoes: STATE.matriz.criterios?.b4 || '',
+      prioridadeMatriz: STATE.matriz.priorizacao?.d1 || '',
+      c1: val('d_c1'), c2: val('d_c2'), c3: val('d_c3'),
+      autorizadoMesa: !!document.getElementById('d_authMesa')?.checked
+    };
+    [1,2].forEach(n => {
+      p.casos[n] = {
+        nomeDesafio: STATE.matriz.avaliacoes[n]?.c1 || STATE.desafios[n]?.nome || '',
+        natureza: STATE.matriz.avaliacoes[n]?.c4 || '',
+        estagio: STATE.desafios[n]?.estagio || '',
+        b2: val(`dec_${n}_b2`), b3: val(`dec_${n}_b3`), b4: val(`dec_${n}_b4`),
+        b5: val(`dec_${n}_b5`), b6: val(`dec_${n}_b6`), b7: val(`dec_${n}_b7`)
+      };
+    });
+    return p;
+  }
+  if(toolId === 'pos_debate'){
+    return {
+      r1: val('r_r1'), r2: val('r_r2'), r3: val('r_r3'), r4: val('r_r4'),
+      decOrigC1: STATE.decisoes.casos[1]?.b2 || '', decAtualC1: val('r_decC1'), statusConfC1: 'Confirmada',
+      decOrigC2: STATE.decisoes.casos[2]?.b2 || '', decAtualC2: val('r_decC2'), statusConfC2: 'Confirmada',
+      prioOrig: STATE.decisoes.portfolio?.c1 || '', prioAtual: val('r_prioAtual'),
+      renunciaAtual: val('r_renunciaAtual'), justFinalAtual: val('r_justFinalAtual')
+    };
+  }
+  if(toolId === 'b3_lab1'){
+    return {
+      iniciativas: [0,1,2].map(i => ({
+        nome: val(`b3_1_nome_${i}`), dono: val(`b3_1_dono_${i}`), alcada: val(`b3_1_alc_${i}`),
+        impactos: [...document.querySelectorAll(`.b3-imp-${i}:checked`)].map(x => x.value),
+        gate: val(`b3_1_gate_${i}`)
+      }))
+    };
+  }
+  if(toolId === 'b3_lab2'){
+    const inics = getIniciativasBaseB3();
+    return {
+      autonomia: [0,1,2].map(i => ({
+        iniciativa: inics[i]?.nome || `Iniciativa ${i+1}`,
+        nivel: val(`b3_2_aut_${i}`), revisao: val(`b3_2_rev_${i}`), guardrail: val(`b3_2_grd_${i}`)
+      })),
+      zonaCinzenta: val('b3_2_zona'),
+      intervencao: { vetar: val('b3_2_vetar'), reverter: val('b3_2_reverter'), suspender: val('b3_2_suspender') },
+      registro: { informacao: val('b3_2_reg_inf'), alcada: val('b3_2_reg_alc'), revisao: val('b3_2_reg_rev'), justificativa: val('b3_2_reg_jus') },
+      monitoramento: val('b3_2_monit'),
+      politica5: val('b3_2_pol'),
+      naoDelega: { pessoas: val('b3_2_nd_pes'), irreversivel: val('b3_2_nd_irr'), assinatura: val('b3_2_nd_ass'), naoSabeDecidir: val('b3_2_nd_nsd') }
+    };
+  }
+  if(toolId === 'b3_debate2'){
+    return {
+      q1Alcada: val('b3_d2_q1'), q2Registro: val('b3_d2_q2'), q3PoliticaVies: val('b3_d2_q3'),
+      furoGrave: val('b3_d2_furo'), parteReescrita: val('b3_d2_reesc'), rodape: val('b3_d2_rodape')
+    };
+  }
+  if(toolId === 'b4_lab1'){
+    return {
+      iniciativa: val('b4_1_inic'), dono: val('b4_1_dono'),
+      passagens: { piloto: val('b4_1_piloto'), assistida: val('b4_1_assist'), plena: val('b4_1_plena') },
+      redesenhar: { fluxo: val('b4_1_red_fluxo'), papeis: val('b4_1_red_papeis'), excecoes: val('b4_1_red_exc'), indicadores: val('b4_1_red_ind') },
+      cenarios: [0,1,2].map(i => ({
+        familia: val(`b4_1_cfam_${i}`), nomeDesc: val(`b4_1_cnome_${i}`),
+        sinal: val(`b4_1_csinal_${i}`), mudaRoadmap: val(`b4_1_cmuda_${i}`), operacaoContinua: val(`b4_1_cop_${i}`)
+      })),
+      roadmapRevisado: val('b4_1_rev'),
+      primeiroMovimento: { acao: val('b4_1_pm_acao'), interlocutor: val('b4_1_pm_int'), marco60d: val('b4_1_pm_marco') }
+    };
+  }
+  if(toolId === 'b4_lab2'){
+    return {
+      publicos: [0,1,2].map(i => ({
+        publico: val(`b4_2_pub_${i}`), quemLeva: val(`b4_2_quem_${i}`), ordem: val(`b4_2_ord_${i}`),
+        perde: val(`b4_2_perde_${i}`), ganha: val(`b4_2_ganha_${i}`), argumento: val(`b4_2_arg_${i}`)
+      })),
+      compromissos: { podePrometer: val('b4_2_pode'), naoPodePrometer: val('b4_2_naopode') }
+    };
+  }
+  if(toolId === 'b4_debate3'){
+    return {
+      objecaoSemResposta: val('b4_d3_obj'), mudaRoadmap: val('b4_d3_muda'),
+      atualizaGov: val('b4_d3_gov'), rodape: val('b4_d3_rodape')
+    };
+  }
+  if(toolId === 'b5_plano'){
+    return {
+      ondeInvestir: val('b5_pl_investir'),
+      conta: { tarefa: val('b5_pl_c_tar'), processo: val('b5_pl_c_proc'), financeiro: val('b5_pl_c_fin'), custoTotal: val('b5_pl_c_cus'), caixaVira: val('b5_pl_c_caixa') },
+      evidencia: { testar: val('b5_pl_ev_tes'), ampliar: val('b5_pl_ev_amp'), revisar: val('b5_pl_ev_rev'), encerrar: val('b5_pl_ev_enc') },
+      oQueEstruturar: val('b5_pl_estrut'), comoComunicar: val('b5_pl_com'), porOndeComecar: val('b5_pl_comecar'),
+      coerencia: [0,1,2,3].map(i => ({ pergunta: COERENCIA_PERGUNTAS[i], resp: val(`b5_pl_cr_${i}`), ajuste: val(`b5_pl_ca_${i}`) }))
+    };
+  }
+  if(toolId === 'b5_pitch'){
+    return {
+      aposta: val('b5_pt_aposta'), conta: val('b5_pt_conta'),
+      governarConduzir: val('b5_pt_gov'), pedido: val('b5_pt_pedido'),
+      perguntasMesa: val('b5_pt_perg')
+    };
+  }
+  if(toolId.startsWith('ll_')){
+    return { key: toolId.replace('ll_', ''), q1: val('ll_q1'), q2: val('ll_q2') };
+  }
+  return null;
+}
+
+function applyPayloadToState(toolId, payload, res){
+  if(!STATE || !payload) return;
+  const ts = res?.ts || nowHHMMLocal();
+  if(toolId === 'desafios'){
+    [1,2].forEach(n => {
+      const d = payload[n];
+      if(d && (d.nome || d.problema || d.relevancia || d.estagio || d.resultado || d.obstaculos || d.decisaoPendente)){
+        STATE.desafios[n] = { ...(STATE.desafios[n] || {}), idCaso: STATE.user.id + '-C' + n, numCaso: n, ...d, ultimaAtualizacao: ts };
+        const badge = document.getElementById(`des_badge_${n}`);
+        if(badge){ badge.className = 'st-tag st-ok'; badge.textContent = 'SALVO ÀS ' + (res?.hhmm || nowHHMMLocal()); }
+      }
+    });
+  } else if(toolId === 'matriz'){
+    STATE.matriz.criterios = { ...(STATE.matriz.criterios || {}), ...payload.criterios, timestamp: ts };
+    [1,2].forEach(n => { if(payload.avaliacoes?.[n]) STATE.matriz.avaliacoes[n] = { ...(STATE.matriz.avaliacoes[n] || {}), ...payload.avaliacoes[n], timestamp: ts }; });
+    if(payload.priorizacao?.d1) STATE.matriz.priorizacao = { ...(STATE.matriz.priorizacao || {}), ...payload.priorizacao, timestamp: ts };
+  } else if(toolId === 'decisoes'){
+    [1,2].forEach(n => { if(payload.casos?.[n]) STATE.decisoes.casos[n] = { ...(STATE.decisoes.casos[n] || {}), ...payload.casos[n], timestamp: ts }; });
+    STATE.decisoes.portfolio = { ...(STATE.decisoes.portfolio || {}), c1: payload.c1, c2: payload.c2, c3: payload.c3, autorizadoMesa: payload.autorizadoMesa, timestamp: ts };
+  } else if(toolId === 'pos_debate'){
+    STATE.decisoes.posDebate = { ...(STATE.decisoes.posDebate || {}), ...payload, timestamp: ts };
+  } else if(toolId === 'b3_lab1'){
+    STATE.b3 = STATE.b3 || {}; STATE.b3.lab1 = payload; STATE.b3.statusLab1 = 'Salvo'; STATE.b3.atualizado = ts;
+  } else if(toolId === 'b3_lab2'){
+    STATE.b3 = STATE.b3 || {}; STATE.b3.lab2 = payload; STATE.b3.statusLab2 = 'Salvo'; STATE.b3.atualizado = ts;
+  } else if(toolId === 'b3_debate2'){
+    STATE.b3 = STATE.b3 || {}; STATE.b3.debate2 = payload; STATE.b3.statusDebate2 = 'Salvo'; STATE.b3.atualizado = ts;
+  } else if(toolId === 'b4_lab1'){
+    STATE.b4 = STATE.b4 || {}; STATE.b4.lab1 = payload; STATE.b4.statusLab1 = 'Salvo'; STATE.b4.atualizado = ts;
+  } else if(toolId === 'b4_lab2'){
+    STATE.b4 = STATE.b4 || {}; STATE.b4.lab2 = payload; STATE.b4.statusLab2 = 'Salvo'; STATE.b4.atualizado = ts;
+  } else if(toolId === 'b4_debate3'){
+    STATE.b4 = STATE.b4 || {}; STATE.b4.debate3 = payload; STATE.b4.statusDebate3 = 'Salvo'; STATE.b4.atualizado = ts;
+  } else if(toolId === 'b5_plano'){
+    STATE.b5 = STATE.b5 || {}; STATE.b5.plano = payload; STATE.b5.statusPlano = 'Salvo'; STATE.b5.atualizado = ts;
+  } else if(toolId === 'b5_pitch'){
+    STATE.b5 = STATE.b5 || {}; STATE.b5.pitch = payload; STATE.b5.statusPitch = 'Salvo'; STATE.b5.atualizado = ts;
+  } else if(toolId.startsWith('ll_')){
+    const sp = LL_SPEC[payload.key];
+    if(sp){
+      STATE.ll.registros[sp.campo] = {
+        ...(STATE.ll.registros[sp.campo] || {}),
+        q1: payload.q1, q2: payload.q2,
+        versao: res?.versao || (STATE.ll.registros[sp.campo]?.versao || 1),
+        status: res?.status || 'Salvo', atualizado: ts
+      };
+    }
+  }
+}
+
+function dispatchSaveToBackend(toolId, payload, isAuto, onOk, onErr){
+  const runner = google.script.run.withSuccessHandler(onOk).withFailureHandler(onErr);
+  if(toolId === 'desafios') return runner.salvarDesafiosLote(AUTH.email, AUTH.pin, AUTH.token, payload, isAuto);
+  if(toolId === 'matriz') return runner.salvarMatriz(AUTH.email, AUTH.pin, AUTH.token, payload, isAuto);
+  if(toolId === 'decisoes') return runner.salvarDecisoesPreDebate(AUTH.email, AUTH.pin, AUTH.token, payload, false);
+  if(toolId === 'pos_debate') return runner.salvarRevisaoPosDebate(AUTH.email, AUTH.pin, AUTH.token, payload, isAuto);
+  if(toolId === 'b3_lab1') return runner.salvarB3Lab1(AUTH.email, AUTH.pin, AUTH.token, payload, isAuto);
+  if(toolId === 'b3_lab2') return runner.salvarB3Lab2(AUTH.email, AUTH.pin, AUTH.token, payload, isAuto);
+  if(toolId === 'b3_debate2') return runner.salvarB3Debate2(AUTH.email, AUTH.pin, AUTH.token, payload, isAuto);
+  if(toolId === 'b4_lab1') return runner.salvarB4Lab1(AUTH.email, AUTH.pin, AUTH.token, payload, isAuto);
+  if(toolId === 'b4_lab2') return runner.salvarB4Lab2(AUTH.email, AUTH.pin, AUTH.token, payload, isAuto);
+  if(toolId === 'b4_debate3') return runner.salvarB4Debate3(AUTH.email, AUTH.pin, AUTH.token, payload, isAuto);
+  if(toolId === 'b5_plano') return runner.salvarB5Plano(AUTH.email, AUTH.pin, AUTH.token, payload, isAuto);
+  if(toolId === 'b5_pitch') return runner.salvarB5Pitch(AUTH.email, AUTH.pin, AUTH.token, payload, isAuto);
+  if(toolId.startsWith('ll_')){
+    const sp = LL_SPEC[payload.key];
+    return runner.salvarLearningLog(AUTH.email, AUTH.pin, AUTH.token, sp, payload.q1, payload.q2, '', isAuto);
+  }
+}
+
+function scheduleAutoSave(delayMs){
+  if(!isAutoSaveTool(CURRENT_TOOL)) return;
+  if(AS_TIMER) clearTimeout(AS_TIMER);
+  AS_TIMER = setTimeout(() => flushAutoSave(false), delayMs || AUTOSAVE_DEBOUNCE_MS);
+}
+
+function flushAutoSave(isManual){
+  const toolId = CURRENT_TOOL;
+  if(!isAutoSaveTool(toolId) || !AUTH.email) return;
+  if(AS_TIMER){ clearTimeout(AS_TIMER); AS_TIMER = null; }
+  if(!isManual && !AS_DIRTY) return;
+  if(AS_INFLIGHT){ AS_RESAVE = true; return; }
+
+  const payload = collectToolPayload(toolId);
+  if(!payload) return;
+
+  AS_INFLIGHT = true;
+  AS_RESAVE = false;
+  AS_DIRTY = false;
+  setAutoSaveUI('syncing', '↻ Salvando na nuvem...');
+
+  dispatchSaveToBackend(toolId, payload, !isManual, (res) => {
+    AS_INFLIGHT = false;
+    applyPayloadToState(toolId, payload, res);
+    if(!AS_RESAVE){
+      clearLocalDraft(toolId);
+      if(CURRENT_TOOL === toolId) setAutoSaveUI('saved', '✓ Salvo automaticamente às ' + nowHHMMLocal());
+      if(isManual) toast('Alterações salvas com sucesso!');
+      if(!CURRENT_TOOL) renderMateriaisGrid();
+    } else {
+      AS_DIRTY = true;
+      scheduleAutoSave(1500);
+    }
+  }, (err) => {
+    AS_INFLIGHT = false;
+    AS_DIRTY = true;
+    saveLocalDraft(toolId);
+    if(CURRENT_TOOL === toolId) setAutoSaveUI('err', '⚠ Sem conexão · rascunho seguro neste aparelho');
+    if(isManual) alert('Não foi possível sincronizar agora (seu rascunho continua salvo neste aparelho): ' + (err?.message || err));
+  });
+}
+
+function initAutoSaveListeners(){
+  const tc = document.getElementById('toolContent');
+  if(!tc) return;
+  const onEdit = (e) => {
+    if(!isAutoSaveTool(CURRENT_TOOL)) return;
+    if(!e.target || !e.target.matches('input, textarea, select')) return;
+    if(e.target.hasAttribute('data-no-autosave')) return;
+    saveLocalDraft(CURRENT_TOOL);
+    if(CURRENT_TOOL === 'matriz') renderResumoMatriz();
+    AS_DIRTY = true;
+    if(AS_INFLIGHT) AS_RESAVE = true;
+    setAutoSaveUI('local', '● Rascunho salvo no aparelho · sincronizando...');
+    scheduleAutoSave(AUTOSAVE_DEBOUNCE_MS);
+  };
+  tc.addEventListener('input', onEdit);
+  tc.addEventListener('change', onEdit);
+}
+
+/* ==================== LEITURA DE LINK INDIVIDUAL (ADALOVE) ==================== */
+function processarParametrosAcesso(emailParam, pinParam){
+  const em = String(emailParam || '').trim().toLowerCase();
+  const pn = String(pinParam || '').trim();
+  if(!em) return false;
+
+  // Limpa parâmetros sensíveis da barra de endereço (se permitido)
+  try {
+    if(window.history && window.history.replaceState && window.location.search){
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+  } catch(e){}
+
+  toggleAuthMode('login');
+  const emInput = document.getElementById('log_email');
+  const pnInput = document.getElementById('log_pin');
+  if(emInput) emInput.value = em;
+
+  if(pn){
+    if(pnInput) pnInput.value = pn;
+    localStorage.removeItem('ai4b_v3_admin');
+    localStorage.removeItem('ai4b_v3_auth');
+    AUTH = { email: em, pin: pn, token: '' };
+    fazerLogin();
+    return true;
+  }
+
+  // Apenas e-mail vindo do Adalove: verifica se já está logado com o mesmo e-mail
+  const su = localStorage.getItem('ai4b_v3_auth');
+  if(su){
+    try {
+      const saved = JSON.parse(su);
+      if(saved.email === em && saved.pin){ AUTH = saved; recarregarEstado(true); return true; }
+    } catch(e){}
+  }
+  const hint = document.getElementById('adaloveHint');
+  if(hint){
+    hint.textContent = 'E-mail preenchido pelo seu link individual. Digite seu PIN de 4 dígitos para entrar.';
+    hint.classList.remove('hidden');
+  }
+  if(pnInput) setTimeout(() => pnInput.focus(), 100);
+  return true;
+}
 
 window.onload = function(){
+  initTipListeners();
+  initAutoSaveListeners();
+
+  // 1. Verifica parâmetros de URL (GitHub Pages: ?email=...&pin=...)
+  const params = new URLSearchParams(window.location.search || '');
+  if(params.get('email')){
+    if(processarParametrosAcesso(params.get('email'), params.get('pin'))) return;
+  }
+
+  // 2. Fallback para Apps Script Web App nativo (google.script.url)
+  if(window.google && google.script && google.script.url && google.script.url.getLocation){
+    google.script.url.getLocation(loc => {
+      const em = loc?.parameter?.email, pn = loc?.parameter?.pin;
+      if(em && processarParametrosAcesso(em, pn)) return;
+      restaurarSessaoSalva();
+    });
+    return;
+  }
+
+  restaurarSessaoSalva();
+};
+
+function restaurarSessaoSalva(){
   const sa = localStorage.getItem('ai4b_v3_admin');
   if(sa){ try{ ADMIN_AUTH=JSON.parse(sa); if(ADMIN_AUTH.email && ADMIN_AUTH.pin){ entrarAdmin(true); return; } }catch(e){} }
   const su = localStorage.getItem('ai4b_v3_auth');
   if(su){ try{ AUTH=JSON.parse(su); if(AUTH.email && AUTH.pin){ recarregarEstado(true); return; } }catch(e){} }
-};
+}
 
 function toggleAuthMode(m){
   document.getElementById('tabBtnCad').classList.toggle('active', m==='cadastro');
@@ -473,6 +974,8 @@ function irHomeLogada(){ if(IS_ADMIN) adminVoltarOverview(); else voltarMateriai
 
 function resetParaLogin(){
   if(POLL_TIMER){ clearInterval(POLL_TIMER); POLL_TIMER=null; }
+  if(AS_TIMER){ clearTimeout(AS_TIMER); AS_TIMER=null; }
+  AS_DIRTY=false; AS_INFLIGHT=false; AS_RESAVE=false;
   STATE=null; CURRENT_TOOL=null; RELATORIO_IA=null; IS_ADMIN=false; ADMIN_DATA=null; ADMIN_BLOCK=null; MONITOR_DATA=null;
   AUTH={email:'',pin:'',token:''}; ADMIN_AUTH={email:'',pin:''};
   localStorage.removeItem('ai4b_v3_auth'); localStorage.removeItem('ai4b_v3_admin');
@@ -573,7 +1076,7 @@ function entrarParticipante(st){
   document.getElementById('navUserPill').textContent=`${st.user.nome} · ${st.user.mesa}`;
   document.getElementById('heroTitle').textContent='Materiais da imersão';
   document.getElementById('heroDesc').textContent='Os materiais de cada bloco aparecem aqui no momento em que o docente os liberar. Mantenha esta página aberta, ela se atualiza sozinha.';
-  if(CURRENT_TOOL) renderTool(CURRENT_TOOL); else voltarMateriais();
+  if(CURRENT_TOOL) openTool(CURRENT_TOOL); else voltarMateriais();
   if(POLL_TIMER) clearInterval(POLL_TIMER);
   POLL_TIMER = setInterval(()=>{
     if(IS_ADMIN || !AUTH.email) return;
@@ -592,7 +1095,11 @@ function entrarParticipante(st){
 }
 
 function voltarMateriais(){
+  if(AS_DIRTY && isAutoSaveTool(CURRENT_TOOL)) flushAutoSave(false);
+  if(AS_TIMER){ clearTimeout(AS_TIMER); AS_TIMER = null; }
   CURRENT_TOOL=null;
+  setAutoSaveUI(null, '');
+  document.getElementById('btnSaveNowTop').classList.add('hidden');
   document.getElementById('viewTool').classList.add('hidden');
   document.getElementById('heroBanner').classList.remove('hidden');
   document.getElementById('viewMateriais').classList.remove('hidden');
@@ -633,12 +1140,30 @@ function renderMateriaisGrid(){
 }
 
 function openTool(id){
+  if(AS_DIRTY && isAutoSaveTool(CURRENT_TOOL)) flushAutoSave(false);
+  if(AS_TIMER){ clearTimeout(AS_TIMER); AS_TIMER = null; }
+  AS_DIRTY = false; AS_RESAVE = false;
   CURRENT_TOOL=id;
   document.getElementById('heroBanner').classList.add('hidden');
   document.getElementById('viewMateriais').classList.add('hidden');
   document.getElementById('viewTool').classList.remove('hidden');
   document.getElementById('btnPrintTop').classList.toggle('hidden', id === 'relatorio_final');
-  renderTool(id); window.scrollTo({top:0,behavior:'smooth'});
+  renderTool(id);
+  const autoOn = isAutoSaveTool(id);
+  document.getElementById('btnSaveNowTop').classList.toggle('hidden', !autoOn);
+  if(autoOn){
+    const recuperado = restoreLocalDraftIfAny(id);
+    if(recuperado){
+      AS_DIRTY = true;
+      setAutoSaveUI('local', '● Rascunho local recuperado · sincronizando...');
+      scheduleAutoSave(1200);
+    } else {
+      setAutoSaveUI('saved', '✓ Salvamento automático ativo');
+    }
+  } else {
+    setAutoSaveUI(null, '');
+  }
+  window.scrollTo({top:0,behavior:'smooth'});
 }
 
 function renderTool(id){
@@ -700,26 +1225,25 @@ function htmlResumoConsultaB4(){
 
 /* ==================== BLOCOS 1 E 2 (MANHÃ — MANTIDOS INTACTOS) ==================== */
 function renderDesafios(){
-  let html = `<div class="card"><div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 1 · FORMULÁRIO</div><h2>Registro dos Desafios Organizacionais Reais</h2><p class="help">Identifique <b>dois desafios reais</b>. Não inclua dados confidenciais.</p><div class="alert"><b>Participante:</b> ${esc(STATE.user.nome)} · ${esc(STATE.user.empresa)} (${esc(STATE.user.cargo)}) · ${esc(STATE.user.mesa)}</div></div>`;
+  let html = `<div class="card"><div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 1 · FORMULÁRIO</div><h2>Registro dos Desafios Organizacionais Reais</h2><p class="help">Identifique <b>dois desafios reais</b> da sua organização. Não inclua dados confidenciais. Passe o mouse (ou toque) no <b>*</b> para ver orientações de cada campo. Suas respostas são salvas automaticamente.</p><div class="alert"><b>Participante:</b> ${esc(STATE.user.nome)} · ${esc(STATE.user.empresa)} (${esc(STATE.user.cargo)}) · ${esc(STATE.user.mesa)}</div></div>`;
   [1,2].forEach(n=>{
     const d=STATE.desafios[n]||{};
-    html += `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;"><h3 style="margin:0;">Caso Real ${n}</h3>${d.idCaso?`<span class="st-tag st-ok">SALVO EM ${esc(d.ultimaAtualizacao)}</span>`:`<span class="st-tag st-warn">PENDENTE</span>`}</div>
-      <label>1. Nome do desafio ou da iniciativa *</label><input type="text" id="des_${n}_nome" value="${esc(d.nome)}">
-      <label>2. Problema de negócio *</label><textarea id="des_${n}_prob">${esc(d.problema)}</textarea>
-      <label>3. Relevância para a organização *</label><textarea id="des_${n}_rel">${esc(d.relevancia)}</textarea>
-      <label>4. Estágio atual da iniciativa *</label><select id="des_${n}_est" onchange="document.getElementById('des_${n}_outro').classList.toggle('hidden',!this.value.startsWith('H.'))">${optList(ESTAGIOS, d.estagio)}</select>
+    html += `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;"><h3 style="margin:0;">Caso Real ${n}</h3><span id="des_badge_${n}" class="st-tag ${d.idCaso?'st-ok':'st-warn'}">${d.idCaso?'SALVO EM '+esc(d.ultimaAtualizacao):'PENDENTE'}</span></div>
+      <label>1. Nome do desafio ou da iniciativa ${tip('Atribua um nome curto e claro (ex.: Otimização do fechamento financeiro; Previsão de demanda; Assistente de atendimento).')}</label><input type="text" id="des_${n}_nome" value="${esc(d.nome)}">
+      <label>2. Problema de negócio ${tip('Descreva o problema ou oportunidade empresarial real — não comece pela ferramenta de IA.')}</label><textarea id="des_${n}_prob">${esc(d.problema)}</textarea>
+      <label>3. Relevância para a organização ${tip('Explique consequências atuais ou benefícios potenciais (econômicos, operacionais, estratégicos, qualidade ou reputação) e sua magnitude.')}</label><textarea id="des_${n}_rel">${esc(d.relevancia)}</textarea>
+      <label>4. Estágio atual da iniciativa ${tip('Selecione o nível real de maturidade hoje — da oportunidade ainda não explorada até iniciativa em escala ou suspensa.')}</label><select id="des_${n}_est" onchange="document.getElementById('des_${n}_outro').classList.toggle('hidden',!this.value.startsWith('H.'))">${optList(ESTAGIOS, d.estagio)}</select>
       <input type="text" id="des_${n}_outro" value="${esc(d.outroEstagio)}" placeholder="Especifique o outro estágio..." class="${d.estagio?.startsWith('H.')?'':'hidden'}" style="margin-top:6px;">
-      <label>5. Resultado esperado *</label><textarea id="des_${n}_res">${esc(d.resultado)}</textarea>
-      <label>6. Principais obstáculos *</label><textarea id="des_${n}_obs">${esc(d.obstaculos)}</textarea>
-      <label>7. Decisão executiva pendente *</label><textarea id="des_${n}_dec">${esc(d.decisaoPendente)}</textarea>
-      <div style="margin-top:14px;"><button class="btn btn-ok no-print" onclick="salvarDesafioUI(${n})">Salvar Caso Real ${n}</button></div></div>`;
+      <label>5. Resultado esperado ${tip('Qual resultado empresarial espera alcançar? Sempre que possível, indique um indicador verificável (sem necessidade de cálculo financeiro preciso).')}</label><textarea id="des_${n}_res">${esc(d.resultado)}</textarea>
+      <label>6. Principais obstáculos ${tip('O que impede ou dificulta avançar? Considere dados, tecnologia, priorização, competências, processos, governança, segurança, resistência e cultura.')}</label><textarea id="des_${n}_obs">${esc(d.obstaculos)}</textarea>
+      <label>7. Decisão executiva pendente ${tip('Qual decisão você ou a liderança precisa tomar agora para avançar (ou qual é a principal dúvida a esclarecer)?')}</label><textarea id="des_${n}_dec">${esc(d.decisaoPendente)}</textarea>
+    </div>`;
   });
+  html += `<div class="card no-print" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+    <span class="help" style="margin:0;">Salvamento automático ativo — clicar abaixo salva os <b>dois casos juntos</b> imediatamente.</span>
+    <button class="btn btn-ok" onclick="flushAutoSave(true)">Salvar Casos Reais 1 e 2</button>
+  </div>`;
   document.getElementById('toolContent').innerHTML = html;
-}
-function salvarDesafioUI(n){
-  const d={nome:val(`des_${n}_nome`),problema:val(`des_${n}_prob`),relevancia:val(`des_${n}_rel`),estagio:val(`des_${n}_est`),outroEstagio:val(`des_${n}_outro`),resultado:val(`des_${n}_res`),obstaculos:val(`des_${n}_obs`),decisaoPendente:val(`des_${n}_dec`)};
-  setLoad(true);
-  google.script.run.withSuccessHandler(()=>{ toast(`Caso Real ${n} salvo!`); recarregarEstado(false); }).withFailureHandler(e=>{ setLoad(false); alert(e.message); }).salvarDesafio(AUTH.email,AUTH.pin,AUTH.token,n,d);
 }
 
 function renderMatriz(){
@@ -732,47 +1256,80 @@ function renderMatriz(){
   const p=STATE.matriz.priorizacao||{};
   document.getElementById('toolContent').innerHTML = `<div class="card"><div class="block-eyebrow"><span class="sq sq-mint"></span> BLOCO 2 · ARTEFATO 1</div><h2>Matriz de Portfólio de IA</h2><p class="help">Defina seu critério de valor e avalie qualitativamente os dois casos recuperados do Bloco 1.</p></div>
   <div class="card"><h3>Seção B — Critério Próprio de Valor</h3>
-    <label>B1. Principal prioridade empresarial</label><textarea id="m_b1">${esc(c.b1)}</textarea>
-    <label>B2. Dimensões de valor prioritárias (até 3)</label>
+    <label>B1. Principal prioridade empresarial ${tip('Qual é a principal prioridade estratégica que deve orientar suas decisões de investimento em IA?')}</label><textarea id="m_b1">${esc(c.b1)}</textarea>
+    <label>B2. Dimensões de valor prioritárias (até 3) ${tip('Escolha no máximo 3 dimensões que realmente diferenciam o que gera valor na sua empresa.')}</label>
     <div class="checks">${DIMENSOES_VALOR.map(dim=>`<label><input type="checkbox" class="dim-chk" value="${esc(dim)}" ${sel.some(x=>x===dim||(dim==='Outra'&&x.startsWith('Outra:')))?'checked':''} onchange="checkMaxDim(this)"> ${esc(dim)}</label>`).join('')}</div>
     <input type="text" id="m_b2_outra" value="${esc(outraTxt)}" placeholder="Especifique a outra dimensão..." class="${outraTxt||sel.includes('Outra')?'':'hidden'}" style="margin-top:8px;">
-    <label>B3. Critério próprio de geração de valor</label><textarea id="m_b3">${esc(c.b3)}</textarea>
-    <label>B4. Restrições inegociáveis</label><textarea id="m_b4">${esc(c.b4)}</textarea></div>
+    <label>B3. Critério próprio de geração de valor ${tip('O que uma iniciativa precisa entregar para justificar recursos e se distinguir de mera experimentação tecnológica?')}</label><textarea id="m_b3">${esc(c.b3)}</textarea>
+    <label>B4. Restrições inegociáveis ${tip('Limites legais, regulatórios, LGPD, segurança, confidencialidade, confiabilidade ou orçamento que não podem ser violados.')}</label><textarea id="m_b4">${esc(c.b4)}</textarea></div>
   <div class="card"><h3>Seção C — Avaliação dos Dois Casos Reais</h3><div class="grid-2">${[1,2].map(n=>{
     const des=STATE.desafios[n]||{}, av=STATE.matriz.avaliacoes[n]||{};
     return `<div class="subbox"><h3 style="margin-top:0;">Caso Real ${n}</h3>
       <label>C1. Nome do desafio</label><input type="text" id="mc_${n}_1" value="${esc(av.c1||des.nome)}">
       <label>C2. Problema de negócio</label><textarea id="mc_${n}_2">${esc(av.c2||des.problema)}</textarea>
       <label>C3. Resultado esperado</label><textarea id="mc_${n}_3">${esc(av.c3||des.resultado)}</textarea>
-      <label>C4. Natureza da iniciativa</label><select id="mc_${n}_4">${optList(NATUREZAS,av.c4)}</select>
-      <label>C5. Alinhamento com critério próprio</label><select id="mc_${n}_5">${optList(q1,av.c5)}</select>
-      <label>C6. Potencial de geração de valor</label><select id="mc_${n}_6">${optList(q1,av.c6)}</select>
-      <label>C7. Viabilidade técnica</label><select id="mc_${n}_7">${optList(q3,av.c7)}</select>
-      <label>C8. Prontidão organizacional</label><select id="mc_${n}_8">${optList(q2,av.c8)}</select>
-      <label>C9. Esforço de implantação</label><select id="mc_${n}_9">${optList(q1,av.c9)}</select>
-      <label>C10. Exposição a riscos</label><select id="mc_${n}_10">${optList(q2,av.c10)}</select>
+      <label>C4. Natureza da iniciativa ${tip('Não presuma que IA é sempre a melhor solução — considere também alternativas sem IA ou capacidades estruturantes.')}</label><select id="mc_${n}_4">${optList(NATUREZAS,av.c4)}</select>
+      <label>C5. Alinhamento com critério próprio ${tip('O quanto este caso conversa diretamente com o critério definido em B3?')}</label><select id="mc_${n}_5">${optList(q1,av.c5)}</select>
+      <label>C6. Potencial de geração de valor ${tip('Eixo Y da Matriz 3x3: magnitude do benefício empresarial, independente da facilidade de implantar.')}</label><select id="mc_${n}_6">${optList(q1,av.c6)}</select>
+      <label>C7. Viabilidade técnica ${tip('Disponibilidade de dados, tecnologia, infraestrutura, integrações e competências técnicas.')}</label><select id="mc_${n}_7">${optList(q3,av.c7)}</select>
+      <label>C8. Prontidão organizacional ${tip('Maturidade de processos, pessoas, liderança e capacidade real de adoção no dia a dia.')}</label><select id="mc_${n}_8">${optList(q2,av.c8)}</select>
+      <label>C9. Esforço de implantação ${tip('Recursos, mudanças de processo, tempo de equipe e custos recorrentes de sustentação.')}</label><select id="mc_${n}_9">${optList(q1,av.c9)}</select>
+      <label>C10. Exposição a riscos ${tip('Riscos empresariais, operacionais, regulatórios, jurídicos, éticos ou reputacionais.')}</label><select id="mc_${n}_10">${optList(q2,av.c10)}</select>
       <label>C11. Restrições e dependências relevantes</label><textarea id="mc_${n}_11">${esc(av.c11)}</textarea>
-      <label>C12. Confiança na avaliação</label><select id="mc_${n}_12">${optList(qC,av.c12)}</select>
+      <label>C12. Confiança na avaliação ${tip('Indique se sua avaliação acima está apoiada em evidências reais ou predominantemente em hipóteses.')}</label><select id="mc_${n}_12">${optList(qC,av.c12)}</select>
       <label>C13. Justificativa da avaliação</label><textarea id="mc_${n}_13">${esc(av.c13)}</textarea>
-      <label>C14. Viabilidade global de implantação</label><select id="mc_${n}_14">${optList(q3,av.c14)}</select></div>`;
+      <label>C14. Viabilidade global de implantação ${tip('Eixo X da Matriz 3x3: seu julgamento executivo global (não é média automática de C7–C10).')}</label><select id="mc_${n}_14">${optList(q3,av.c14)}</select></div>`;
   }).join('')}</div></div>
   <div class="card"><h3>Seção D — Comparação, Matriz Gráfica e Priorização</h3>
     <button class="btn btn-outline no-print" onclick="renderResumoMatriz()">↻ Atualizar Comparação e Matriz</button>
     <div id="matrizComparativoWrap" style="overflow-x:auto;margin-top:10px;"></div><div id="matrizGraficaWrap" style="margin-top:14px;"></div>
-    <label>D1. Priorização</label><select id="m_d1">${optList(prioOpts,p.d1)}</select>
+    <label>D1. Priorização ${tip('Considerando critério de valor, restrições e a Matriz 3x3, qual iniciativa merece prioridade agora?')}</label><select id="m_d1">${optList(prioOpts,p.d1)}</select>
     <label>D2. Justificativa da priorização</label><textarea id="m_d2">${esc(p.d2)}</textarea>
     <label>D3. Informações que poderiam alterar a priorização</label><textarea id="m_d3">${esc(p.d3)}</textarea>
-    <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="salvarMatrizUI()">Salvar Matriz de Portfólio</button></div></div>`;
+    <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="flushAutoSave(true)">Salvar Matriz de Portfólio</button></div></div>`;
   renderResumoMatriz();
 }
 function checkMaxDim(el){ if(document.querySelectorAll('.dim-chk:checked').length>3){ el.checked=false; alert('Escolha no máximo 3 dimensões.'); } document.getElementById('m_b2_outra').classList.toggle('hidden', ![...document.querySelectorAll('.dim-chk')].find(x=>x.value==='Outra').checked); }
 function lerMatrizDOM(){ const dims=[...document.querySelectorAll('.dim-chk:checked')].map(x=>x.value==='Outra'?'Outra: '+val('m_b2_outra'):x.value).join(' | '), av={}; [1,2].forEach(n=>{ av[n]={}; for(let k=1;k<=14;k++) av[n]['c'+k]=val(`mc_${n}_${k}`); }); return {criterios:{b1:val('m_b1'),b2:dims,b3:val('m_b3'),b4:val('m_b4')},avaliacoes:av,priorizacao:{d1:val('m_d1'),d2:val('m_d2'),d3:val('m_d3')}}; }
 function htmlMatrizGrafica(a1,a2){
-  const vL=['Alto','Médio','Baixo'], gL=['Baixa','Média','Alta'], lbl={'Alto-Alta':'Quick Wins','Alto-Baixa':'Estruturantes','Baixo-Alta':'Seletiva','Baixo-Baixa':'Despriorizar'}, col={}, fora=[];
-  [1,2].forEach(n=>{ const a=n===1?(a1||{}):(a2||{}); if(vL.includes(a.c6)&&gL.includes(a.c14)){ const k=a.c6+'-'+a.c14; (col[k]=col[k]||[]).push(`Caso ${n}: ${a.c1||'Sem nome'}`); } else if(a.c1) fora.push(`Caso ${n}: Valor=${a.c6||'—'} / Viab=${a.c14||'—'}`); });
-  let h=`<div style="font-family:var(--mono);font-size:.74rem;font-weight:600;">MATRIZ GRÁFICA (POTENCIAL DE VALOR × VIABILIDADE GLOBAL)</div><div class="matrix-grid"><div class="m-head">Valor ↓ / Viab. →</div><div class="m-head">Baixa</div><div class="m-head">Média</div><div class="m-head">Alta</div>`;
-  vL.forEach(v=>{ h+=`<div class="m-head">${v}</div>`; gL.forEach(g=>{ const k=v+'-'+g; h+=`<div class="m-cell"><div style="font-size:.7rem;color:var(--muted);">${lbl[k]||''}</div>${(col[k]||[]).map(x=>`<span class="m-pill">${esc(x)}</span>`).join('')}</div>`; }); });
-  h+='</div>'; if(fora.length) h+=`<div class="alert alert-warn"><b>Fora da matriz gráfica:</b> ${fora.map(esc).join(' • ')}</div>`; return h;
+  const vL=['Alto','Médio','Baixo'], gL=['Baixa','Média','Alta'];
+  const lbl={'Alto-Alta':'Quick Wins / Priorização imediata','Alto-Baixa':'Estratégicas / Estruturantes','Baixo-Alta':'Avaliação seletiva','Baixo-Baixa':'Candidatas à despriorização'};
+  const clsMap={'Alto-Alta':'mx-qw','Alto-Baixa':'mx-est','Baixo-Alta':'mx-sel','Baixo-Baixa':'mx-desp'};
+  const col={}, fora=[];
+  [1,2].forEach(n=>{
+    const a=n===1?(a1||{}):(a2||{});
+    if(vL.includes(a.c6)&&gL.includes(a.c14)){
+      const k=a.c6+'-'+a.c14;
+      (col[k]=col[k]||[]).push(`Caso ${n}: ${a.c1||'Sem nome'}`);
+    } else if(a.c1){
+      fora.push(`Caso ${n} (${a.c1}): Valor=${a.c6||'—'} / Viabilidade=${a.c14||'—'}`);
+    }
+  });
+  let cells='';
+  vL.forEach(v=>{
+    cells += `<div class="mx-ylbl">${v}</div>`;
+    gL.forEach(g=>{
+      const k=v+'-'+g;
+      cells += `<div class="mx-cell ${clsMap[k]||''}">
+        <div class="mx-cell-lbl">${lbl[k]||'Região intermediária'}</div>
+        ${(col[k]||[]).map(x=>`<span class="m-pill">${esc(x)}</span>`).join('')}
+      </div>`;
+    });
+  });
+  cells += `<div></div><div class="mx-xlbl">Baixa</div><div class="mx-xlbl">Média</div><div class="mx-xlbl">Alta</div>`;
+
+  let h = `<div class="mx-wrap">
+    <div class="mx-title">MATRIZ GRÁFICA 3×3 · EIXO Y: POTENCIAL DE VALOR × EIXO X: VIABILIDADE GLOBAL</div>
+    <div class="mx-chart">
+      <div class="mx-y-axis"><span>Potencial de Valor</span></div>
+      <div>
+        <div class="mx-grid">${cells}</div>
+        <div class="mx-x-axis"><span>Viabilidade Global de Implantação</span></div>
+      </div>
+    </div>
+    ${fora.length ? `<div class="alert alert-warn" style="margin-top:12px;"><b>Fora da matriz gráfica (informações insuficientes ou não aplicável):</b> ${fora.map(esc).join(' • ')}</div>` : ''}
+  </div>`;
+  return h;
 }
 function renderResumoMatriz(){
   const m=lerMatrizDOM(), a1=m.avaliacoes[1], a2=m.avaliacoes[2];
@@ -811,7 +1368,7 @@ function salvarDecisaoUI(tr){
   const p={casos:{1:{},2:{}},criterioValor:STATE.matriz.criterios?.b3||'',restricoes:STATE.matriz.criterios?.b4||'',prioridadeMatriz:STATE.matriz.priorizacao?.d1||'',c1:val('d_c1'),c2:val('d_c2'),c3:val('d_c3'),autorizadoMesa:document.getElementById('d_authMesa').checked};
   [1,2].forEach(n=>{ p.casos[n]={nomeDesafio:STATE.matriz.avaliacoes[n]?.c1||STATE.desafios[n]?.nome||'',natureza:STATE.matriz.avaliacoes[n]?.c4||'',estagio:STATE.desafios[n]?.estagio||'',b2:val(`dec_${n}_b2`),b3:val(`dec_${n}_b3`),b4:val(`dec_${n}_b4`),b5:val(`dec_${n}_b5`),b6:val(`dec_${n}_b6`),b7:val(`dec_${n}_b7`)}; });
   if(tr && !STATE.decisoes.travado && !confirm('Confirmar e preservar versão pré-debate?')) return;
-  setLoad(true); google.script.run.withSuccessHandler(r=>{ toast(r.msg||'Salvo!'); recarregarEstado(false); }).withFailureHandler(e=>{ setLoad(false); alert(e.message); }).salvarDecisoesPreDebate(AUTH.email,AUTH.pin,AUTH.token,p,tr);
+  setLoad(true); google.script.run.withSuccessHandler(r=>{ clearLocalDraft('decisoes'); AS_DIRTY=false; toast(r.msg||'Salvo!'); recarregarEstado(false); }).withFailureHandler(e=>{ setLoad(false); alert(e.message); }).salvarDecisoesPreDebate(AUTH.email,AUTH.pin,AUTH.token,p,tr);
 }
 
 function renderDebate(){
@@ -864,7 +1421,7 @@ function renderPosDebate(){
     <label>Prioridade Atualizada do Portfólio</label><select id="r_prioAtual">${optList(pOpts,pd.prioAtual||dp.c1)}</select>
     <label>Principal Renúncia Atualizada</label><textarea id="r_renunciaAtual">${esc(pd.renunciaAtual||dp.c2)}</textarea>
     <label>Justificativa Final Atualizada</label><textarea id="r_justFinalAtual">${esc(pd.justFinalAtual||dp.c3)}</textarea>
-    <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="salvarPosDebateUI()">Salvar Revisão Pós-Debate</button></div></div>`;
+    <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="flushAutoSave(true)">Salvar Revisão Pós-Debate</button></div></div>`;
 }
 function salvarPosDebateUI(){
   const d={r1:val('r_r1'),r2:val('r_r2'),r3:val('r_r3'),r4:val('r_r4'),decOrigC1:STATE.decisoes.casos[1]?.b2||'',decAtualC1:val('r_decC1'),statusConfC1:'Confirmada',decOrigC2:STATE.decisoes.casos[2]?.b2||'',decAtualC2:val('r_decC2'),statusConfC2:'Confirmada',prioOrig:STATE.decisoes.portfolio?.c1||'',prioAtual:val('r_prioAtual'),renunciaAtual:val('r_renunciaAtual'),justFinalAtual:val('r_justFinalAtual')};
@@ -969,6 +1526,7 @@ function reinserirCasosManhaNoB3(){
     const inp = document.getElementById(`b3_1_nome_${idx}`);
     if(inp){ inp.value = c.nome; syncB3CardTitle(idx); }
   });
+  saveLocalDraft('b3_lab1'); AS_DIRTY = true; setAutoSaveUI('local', '● Rascunho salvo no aparelho · sincronizando...'); scheduleAutoSave(2000);
   toast('Casos Reais da manhã reinseridos nas Iniciativas 1 e 2.');
 }
 
@@ -990,6 +1548,7 @@ function selecionarOrigemNoB4(valor){
     document.getElementById('b4_1_dono').value = matchB3.dono || '';
   }
   syncB4Titulo();
+  saveLocalDraft('b4_lab1'); AS_DIRTY = true; setAutoSaveUI('local', '● Rascunho salvo no aparelho · sincronizando...'); scheduleAutoSave(2000);
   toast('Dados da iniciativa carregados no Roadmap.');
 }
 
@@ -1040,21 +1599,21 @@ function renderB3Lab1(){
       </div>
       <div class="grid-2">
         <div><label>1. Nome da iniciativa</label><input type="text" id="b3_1_nome_${i}" value="${esc(it.nome)}" oninput="syncB3CardTitle(${i})" placeholder="Ex: Assistente de atendimento / Precificação dinâmica"></div>
-        <div><label>2. Dono nomeado (pessoa, não área)</label><input type="text" id="b3_1_dono_${i}" value="${esc(it.dono)}" placeholder="Quem responde pelo uso, pelos dados e pela manutenção"></div>
+        <div><label>2. Dono nomeado (pessoa, não área) ${tip('Uma área não responde; uma pessoa responde pelo uso, qualidade dos dados e manutenção.')}</label><input type="text" id="b3_1_dono_${i}" value="${esc(it.dono)}" placeholder="Quem responde pelo uso, pelos dados e pela manutenção"></div>
       </div>
-      <label>3. Alçada</label>
+      <label>3. Alçada ${tip('Limite de valor, volume ou risco que o dono aprova sozinho e a partir de onde a decisão sobe.')}</label>
       <textarea id="b3_1_alc_${i}" placeholder="Até que valor, volume ou risco o dono aprova sozinho, e quem aprova acima disso?">${esc(it.alcada)}</textarea>
-      <label>4. Impacto: o que está em jogo?</label>
+      <label>4. Impacto: o que está em jogo? ${tip('Se toca dados pessoais, clientes, pessoas ou dinheiro, um erro custa caro e exige gate e mais revisão.')}</label>
       <div class="checks-inline">
         ${IMPACTOS_B3.map(imp=>`<label><input type="checkbox" class="b3-imp-${i}" value="${esc(imp)}" ${imps.includes(imp)?'checked':''}> ${esc(imp)}</label>`).join('')}
       </div>
-      <label>Gate (se marcou algum impacto acima)</label>
+      <label>Gate (se marcou algum impacto acima) ${tip('Critério objetivo que precisa ser aprovado antes de a iniciativa ir ao ar — e quem aprova.')}</label>
       <textarea id="b3_1_gate_${i}" placeholder="O que precisa ser aprovado antes de ir ao ar, e por quem?">${esc(it.gate)}</textarea>
     </div>`;
   }).join('')}
   <div class="card no-print" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
     <span class="help" style="margin:0;">Salvamento livre: pode editar e salvar quantas vezes quiser.</span>
-    <button class="btn btn-ok" onclick="salvarB3Lab1UI()">Salvar Laboratório 1 (Donos, alçadas e gates)</button>
+    <button class="btn btn-ok" onclick="flushAutoSave(true)">Salvar Laboratório 1 (Donos, alçadas e gates)</button>
   </div>`;
 }
 function salvarB3Lab1UI(){
@@ -1104,10 +1663,10 @@ function renderB3Lab2(){
         </div>
         ${refStrip([['Alçada (Lab 1)', it.alcada], ['Gate (Lab 1)', it.gate]])}
         <div class="grid-2">
-          <div><label style="margin-top:4px;">O que a IA faz (Autonomia)</label><select id="b3_2_aut_${i}">${optList(AUTONOMIA_OPT, a.nivel)}</select></div>
-          <div><label style="margin-top:4px;">Nível de revisão (célula da matriz)</label><select id="b3_2_rev_${i}">${optList(REVISAO_OPT, a.revisao)}</select></div>
+          <div><label style="margin-top:4px;">O que a IA faz (Autonomia) ${tip('Recomenda = humano decide; Decide = vale salvo revisão; Executa = age no mundo (paga, envia, bloqueia).')}</label><select id="b3_2_aut_${i}">${optList(AUTONOMIA_OPT, a.nivel)}</select></div>
+          <div><label style="margin-top:4px;">Nível de revisão (célula da matriz) ${tip('Guarde revisão total para alto impacto; no restante use exceções, amostragem ou monitoramento para evitar gargalo.')}</label><select id="b3_2_rev_${i}">${optList(REVISAO_OPT, a.revisao)}</select></div>
         </div>
-        <label>Guardrail (limites técnicos e de processo contra erro grave)</label>
+        <label>Guardrail (limites técnicos e de processo) ${tip('Travas concretas como teto de valor, piso de margem, bloqueio de dados sensíveis ou escalonamento automático.')}</label>
         <input type="text" id="b3_2_grd_${i}" value="${esc(a.guardrail)}" placeholder="Ex: teto por pedido, piso de margem, não acessa dados de cartão, passa a humano se o cliente pedir...">
       </div>`;
     }).join('')}
@@ -1120,9 +1679,9 @@ function renderB3Lab2(){
     ${refStrip(inics.filter(x=>x.nome||x.dono).map((x,idx)=>[`${idx+1}. ${x.nome||'Iniciativa'}`, `Dono: ${x.dono||'—'} · Alçada: ${x.alcada||'—'}`]))}
     <p class="help">Poder sem condição escrita não é usado. Indique <b>quem</b> aciona e <b>quando</b>.</p>
     <div class="grid-3">
-      <div><label>Vetar (impedir antes de valer)</label><textarea id="b3_2_vetar" placeholder="Quem veta e em que condição?">${esc(inv.vetar)}</textarea></div>
-      <div><label>Reverter (desfazer o que a IA já fez)</label><textarea id="b3_2_reverter" placeholder="Quem reverte, com qual caminho de volta e quando?">${esc(inv.reverter)}</textarea></div>
-      <div><label>Suspender (tirar do ar para investigar)</label><textarea id="b3_2_suspender" placeholder="Quem suspende (dono, risco, jurídico) e em qual gatilho?">${esc(inv.suspender)}</textarea></div>
+      <div><label>Vetar (impedir antes de valer) ${tip('Preventivo: quem impede uma recomendação/ação fora do padrão ou da alçada antes de valer.')}</label><textarea id="b3_2_vetar" placeholder="Quem veta e em que condição?">${esc(inv.vetar)}</textarea></div>
+      <div><label>Reverter (desfazer o que a IA já fez) ${tip('Corretivo: exige registro e caminho de volta prontos quando um erro é confirmado.')}</label><textarea id="b3_2_reverter" placeholder="Quem reverte, com qual caminho de volta e quando?">${esc(inv.reverter)}</textarea></div>
+      <div><label>Suspender (tirar do ar para investigar) ${tip('Congela a iniciativa em caso de incidente, viés detectado ou dado comprometido — defina quem e em que gatilho.')}</label><textarea id="b3_2_suspender" placeholder="Quem suspende (dono, risco, jurídico) e em qual gatilho?">${esc(inv.suspender)}</textarea></div>
     </div>
   </div>
 
@@ -1155,7 +1714,7 @@ function renderB3Lab2(){
       <div><label>3. O que exige assinatura (perante cliente, regulador ou conselho)</label><textarea id="b3_2_nd_ass" placeholder="Itens + nome de quem decide">${esc(nd.assinatura)}</textarea></div>
       <div><label>4. O que a empresa ainda não sabe decidir</label><textarea id="b3_2_nd_nsd" placeholder="Tema ainda em disputa interna que fica fora da IA até decisão formal">${esc(nd.naoSabeDecidir)}</textarea></div>
     </div>
-    <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="salvarB3Lab2UI()">Salvar Laboratório 2 (Esqueleto completo)</button></div>
+    <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="flushAutoSave(true)">Salvar Laboratório 2 (Esqueleto completo)</button></div>
   </div>`;
 }
 function salvarB3Lab2UI(){
@@ -1217,7 +1776,7 @@ function renderB3Debate2(){
     <textarea id="b3_d2_reesc" style="min-height:95px;">${esc(d.parteReescrita)}</textarea>
     <label>3. Rodapé em uma linha: o que mudou e por quê</label>
     <input type="text" id="b3_d2_rodape" value="${esc(d.rodape)}" placeholder="Ex: Mudou a revisão da previsão: revisar tudo virava carimbo; passou para revisão por exceção.">
-    <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="salvarB3Debate2UI()">Salvar Debate Crítico 2 &amp; Reescrita</button></div>
+    <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="flushAutoSave(true)">Salvar Debate Crítico 2 &amp; Reescrita</button></div>
   </div>`;
 }
 function salvarB3Debate2UI(){
@@ -1245,7 +1804,7 @@ function renderB4Lab1(){
   const manhaList = getCasosManhaLista();
   const pickerB3 = (b3List.length || manhaList.length)
     ? `<div style="margin-bottom:10px;"><label style="margin-top:0;">Continuar com iniciativa do Bloco 3 ou caso da manhã (ou digite uma nova abaixo)</label>
-       <select onchange="selecionarOrigemNoB4(this.value)">
+       <select data-no-autosave="1" onchange="selecionarOrigemNoB4(this.value)">
          <option value="">Selecionar para reinserir dados...</option>
          ${b3List.length ? `<optgroup label="Do Esqueleto de Governança (Bloco 3)">${b3List.map((x, idx) => `<option value="b3:${idx}">${idx+1}. ${esc(x.nome || 'Sem nome')}${x.dono ? ' · Dono: ' + esc(x.dono) : ''}</option>`).join('')}</optgroup>` : ''}
          ${manhaList.length ? `<optgroup label="Dos Casos Reais da Manhã (Blocos 1 e 2)">${manhaList.map(c => `<option value="manha:${c.num}">Caso Real ${c.num} — ${esc(c.nome)}${c.valor ? ' (Valor: ' + esc(c.valor) + ')' : ''}</option>`).join('')}</optgroup>` : ''}
@@ -1279,9 +1838,9 @@ function renderB4Lab1(){
     </div>
     <div id="b4_1_gateref"></div>
     <div class="grid-3">
-      <div class="subbox"><label style="margin-top:0;">Etapa 1 — Piloto</label><textarea id="b4_1_piloto" placeholder="Escopo do piloto e condições mensuráveis para avançar...">${esc(pas.piloto)}</textarea></div>
-      <div class="subbox"><label style="margin-top:0;">Etapa 2 — Operação assistida</label><textarea id="b4_1_assist" placeholder="Volume real com revisão reforçada e condições/gate para avançar...">${esc(pas.assistida)}</textarea></div>
-      <div class="subbox"><label style="margin-top:0;">Etapa 3 — Operação plena</label><textarea id="b4_1_plena" placeholder="Novo fluxo como padrão e condições para manter...">${esc(pas.plena)}</textarea></div>
+      <div class="subbox"><label style="margin-top:0;">Etapa 1 — Piloto ${tip('Escopo controlado para aprender. Toda condição para avançar precisa ser mensurável por alguém.')}</label><textarea id="b4_1_piloto" placeholder="Escopo do piloto e condições mensuráveis para avançar...">${esc(pas.piloto)}</textarea></div>
+      <div class="subbox"><label style="margin-top:0;">Etapa 2 — Operação assistida ${tip('Volume real com revisão reforçada. Inclua aqui o gate do Plano Inicial de Governança.')}</label><textarea id="b4_1_assist" placeholder="Volume real com revisão reforçada e condições/gate para avançar...">${esc(pas.assistida)}</textarea></div>
+      <div class="subbox"><label style="margin-top:0;">Etapa 3 — Operação plena ${tip('O novo fluxo vira padrão. Defina quem monitora amostras, alertas e indicadores.')}</label><textarea id="b4_1_plena" placeholder="Novo fluxo como padrão e condições para manter...">${esc(pas.plena)}</textarea></div>
     </div>
 
     <div class="title-row" style="margin-top:18px;">
@@ -1328,11 +1887,11 @@ function renderB4Lab1(){
     <label>Ajustes no roadmap à luz dos cenários</label>
     <textarea id="b4_1_rev" placeholder="O que mudou na ordem ou nas condições do seu roadmap depois de testá-lo nos 3 cenários?">${esc(l1.roadmapRevisado)}</textarea>
     <div class="grid-3">
-      <div><label>Primeiro movimento (uma ação, não a etapa)</label><textarea id="b4_1_pm_acao" placeholder="Ação concreta imediata">${esc(pm.acao)}</textarea></div>
-      <div><label>Interlocutor</label><textarea id="b4_1_pm_int" placeholder="Com quem na empresa você faz esse movimento acontecer?">${esc(pm.interlocutor)}</textarea></div>
-      <div><label>Marco verificável</label><textarea id="b4_1_pm_marco" placeholder="O que alguém de fora consegue verificar para saber se aconteceu?">${esc(pm.marco60d)}</textarea></div>
+      <div><label>Primeiro movimento (uma ação, não a etapa) ${tip('Uma ação concreta que vale em todos os cenários — não confunda com a etapa inteira de piloto.')}</label><textarea id="b4_1_pm_acao" placeholder="Ação concreta imediata">${esc(pm.acao)}</textarea></div>
+      <div><label>Interlocutor ${tip('A pessoa na empresa com quem você fará esse primeiro movimento acontecer.')}</label><textarea id="b4_1_pm_int" placeholder="Com quem na empresa você faz esse movimento acontecer?">${esc(pm.interlocutor)}</textarea></div>
+      <div><label>Marco verificável ${tip('Teste do marco: alguém de fora consegue verificar objetivamente se aconteceu?')}</label><textarea id="b4_1_pm_marco" placeholder="O que alguém de fora consegue verificar para saber se aconteceu?">${esc(pm.marco60d)}</textarea></div>
     </div>
-    <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="salvarB4Lab1UI()">Salvar Laboratório 1 (Roadmap &amp; Cenários)</button></div>
+    <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="flushAutoSave(true)">Salvar Laboratório 1 (Roadmap &amp; Cenários)</button></div>
   </div>`;
 
   syncB4Titulo();
@@ -1410,7 +1969,7 @@ function renderB4Lab2(){
       <div><label>O que a empresa PODE prometer</label><textarea id="b4_2_pode" placeholder="Ex: compartilhar ganhos, planejar realocação antes de automatizar, manter decisões sobre pessoas com alguém com nome...">${esc(comp.podePrometer)}</textarea></div>
       <div><label>O que a empresa NÃO PODE prometer</label><textarea id="b4_2_naopode" placeholder="Ex: que nenhum cargo vai mudar, que o ritmo não mudará, o que depende de cenário externo...">${esc(comp.naoPodePrometer)}</textarea></div>
     </div>
-    <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="salvarB4Lab2UI()">Salvar Laboratório 2 (Comunicação)</button></div>
+    <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="flushAutoSave(true)">Salvar Laboratório 2 (Comunicação)</button></div>
   </div>`;
 }
 function salvarB4Lab2UI(){
@@ -1465,7 +2024,7 @@ function renderB4Debate3(){
     <textarea id="b4_d3_gov" placeholder="Opcional — preencha se houve mudança de dono, alçada ou revisão">${esc(d.atualizaGov)}</textarea>
     <label>4. Em uma linha no rodapé: o que mudou e por quê</label>
     <input type="text" id="b4_d3_rodape" value="${esc(d.rodape)}" placeholder="Síntese em uma frase da mudança feita após o Debate Crítico 3">
-    <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="salvarB4Debate3UI()">Salvar Debate Crítico 3 &amp; Ajuste</button></div>
+    <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="flushAutoSave(true)">Salvar Debate Crítico 3 &amp; Ajuste</button></div>
   </div>`;
 }
 function salvarB4Debate3UI(){
@@ -1495,6 +2054,7 @@ function reimportarNoB5Plano(){
   const pubs = (STATE.b4?.lab2?.publicos || []).filter(p => p.publico);
   if(pubs.length) document.getElementById('b5_pl_com').value = pubs.map(p => `${p.ordem||''} ${p.publico} (quem leva: ${p.quemLeva||'—'})`).join('\n');
   if(l1B4.passagens) document.getElementById('b5_pl_comecar').value = `Piloto: ${l1B4.passagens.piloto||'—'}\nOperação assistida: ${l1B4.passagens.assistida||'—'}\nOperação plena: ${l1B4.passagens.plena||'—'}\n1º movimento: ${l1B4.primeiroMovimento?.acao||'—'}`;
+  saveLocalDraft('b5_plano'); AS_DIRTY = true; setAutoSaveUI('local', '● Rascunho salvo no aparelho · sincronizando...'); scheduleAutoSave(2000);
   toast('Síntese dos blocos anteriores reinserida no Plano AI-first.');
 }
 
@@ -1550,10 +2110,10 @@ function renderB5Plano(){
 
     <h3>2. A conta — Do ganho ao valor (a conta que o conselho quer ver)</h3>
     <div class="grid-2">
-      <div><label>1. Tarefa — Ganho de tempo</label><textarea id="b5_pl_c_tar" placeholder="Horas economizadas por pessoa / equipe">${esc(conta.tarefa)}</textarea></div>
+      <div><label>1. Tarefa — Ganho de tempo ${tip('Horas economizadas por pessoa ou equipe — não pare a conta aqui; converta em processo e linha financeira.')}</label><textarea id="b5_pl_c_tar" placeholder="Horas economizadas por pessoa / equipe">${esc(conta.tarefa)}</textarea></div>
       <div><label>2. Processo — Valor capturado</label><textarea id="b5_pl_c_proc" placeholder="Prazo, retrabalho, capacidade, qualidade">${esc(conta.processo)}</textarea></div>
-      <div><label>3. Financeiro — Onde aparece (DRE)</label><textarea id="b5_pl_c_fin" placeholder="Receita, custo ou capital: em qual linha da DRE aparece?">${esc(conta.financeiro)}</textarea></div>
-      <div><label>4. Custo total — O que se desconta</label><textarea id="b5_pl_c_cus" placeholder="Licenças, tokens, integração, revisão, manutenção, treinamento">${esc(conta.custoTotal)}</textarea></div>
+      <div><label>3. Financeiro — Onde aparece (DRE) ${tip('Mostre em qual linha da DRE o ganho aparece: receita, margem, custo ou capital de giro.')}</label><textarea id="b5_pl_c_fin" placeholder="Receita, custo ou capital: em qual linha da DRE aparece?">${esc(conta.financeiro)}</textarea></div>
+      <div><label>4. Custo total — O que se desconta ${tip('Inclua licenças, tokens, integração, tempo de revisão humana, manutenção e treinamento.')}</label><textarea id="b5_pl_c_cus" placeholder="Licenças, tokens, integração, revisão, manutenção, treinamento">${esc(conta.custoTotal)}</textarea></div>
     </div>
     <label>Quando o caixa vira?</label>
     <input type="text" id="b5_pl_c_caixa" value="${esc(conta.caixaVira)}" placeholder="Ex: Acumulado positivo no fim do ano 2 / em X meses após operação assistida">
@@ -1597,7 +2157,7 @@ function renderB5Plano(){
         </div>
       </div>`;
     }).join('')}
-    <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="salvarB5PlanoUI()">Salvar Plano AI-first &amp; Coerência</button></div>
+    <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="flushAutoSave(true)">Salvar Plano AI-first &amp; Coerência</button></div>
   </div>`;
 }
 function salvarB5PlanoUI(){
@@ -1645,7 +2205,7 @@ function renderB5Pitch(){
     <label>3. Como vamos governar e conduzir — Dono, alçadas, o que não delegamos e a conversa de mudança</label>
     ${refStrip([['Estruturar (Plano AI-first)', pl.oQueEstruturar], ['Comunicar (Plano AI-first)', pl.comoComunicar]])}
     <textarea id="b5_pt_gov">${esc(pt.governarConduzir)}</textarea>
-    <label>4. O pedido — A decisão que preciso do conselho, quem responde pela execução e o primeiro resultado verificável</label>
+    <label>4. O pedido — Decisão do conselho, responsável e 1º resultado verificável ${tip('Regra de ouro: termine sempre com um pedido claro de decisão/orçamento. Pitch sem pedido vira apresentação.')}</label>
     ${refStrip([['Marco verificável (Bloco 4)', l1B4.primeiroMovimento?.marco60d], ['Evidência para ampliar (Plano)', pl.evidencia?.ampliar]])}
     <textarea id="b5_pt_pedido">${esc(pt.pedido)}</textarea>
   </div>
@@ -1654,7 +2214,7 @@ function renderB5Pitch(){
     <label>Perguntas mais difíceis anotadas pela sua Mesa (sobre premissa, conta ou execução)</label>
     <p class="help">Registre as perguntas mais difíceis trazidas pela Mesa para fortalecer a defesa e a execução do seu plano.</p>
     <textarea id="b5_pt_perg" style="min-height:95px;" placeholder="Registre aqui as perguntas entregues pela Mesa ao fim da sua defesa...">${esc(pt.perguntasMesa)}</textarea>
-    <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="salvarB5PitchUI()">Salvar Pitch &amp; Perguntas da Mesa</button></div>
+    <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="flushAutoSave(true)">Salvar Pitch &amp; Perguntas da Mesa</button></div>
   </div>`;
 }
 function salvarB5PitchUI(){
@@ -1712,7 +2272,7 @@ function renderLL(k){
     </details>
     <label>${esc(sp.q1)}</label><textarea id="ll_q1">${esc(reg.q1)}</textarea>
     <label>${esc(sp.q2)}</label><textarea id="ll_q2">${esc(reg.q2)}</textarea>
-    <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="salvarLL('${k}')">Salvar ${esc(sp.campo)}</button></div>
+    <div style="margin-top:16px;"><button class="btn btn-ok no-print" onclick="flushAutoSave(true)">Salvar ${esc(sp.campo)}</button></div>
   </div>`;
 }
 function salvarLL(k){
